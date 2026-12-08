@@ -520,8 +520,8 @@ void syncTests() {
   dartArrayOfDoubles = arrN.toDartDoubleList;
   Expect.equals(dartArrayOfDoubles.length, 1);
   Expect.equals(dartArrayOfDoubles[0], 1.0);
-  Expect.equals(arrN.pop(), 1.0);
-  Expect.equals(dartArrayOfDoubles.length, 0);
+  Expect.equals(arrN.pop(), 1.0.toJS);
+  Expect.equals(arrN.length, 0);
 
   // [JSArray<JSNumber>] <-> [List<int>]
   final listOfInts = <int>[1, 2];
