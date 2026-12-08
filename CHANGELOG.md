@@ -239,6 +239,8 @@ of 3.15 or greater. For more details, see
   `JSPromise` explicitly via `Future.toJS`.
   For more details, see SDK issue [#64996][].
 
+- Added `JSArray.pop()` to parallel `JSArray.add()`.
+
 [#64558]: https://github.com/dart-lang/sdk/issues/64558
 [#64996]: https://github.com/dart-lang/sdk/issues/64996
 

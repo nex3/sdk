@@ -562,6 +562,11 @@ extension type JSArray<T extends JSAny?>._(JSArrayType _jsArray)
   @Since('3.10')
   @JS('push')
   external void add(T value);
+
+  /// Removes a value from the end of this `Array` and returns it, or returns
+  /// `null` if the array is empty.
+  @Since('3.15')
+  external T? pop();
 }
 
 /// A JavaScript `Promise` or a promise-like object.
