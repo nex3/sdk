@@ -34,7 +34,6 @@ extension JSArrayExtension<T extends JSAny?> on JSArray<T> {
   external int indexOf(JSAny? element, [int? fromIndex]);
   external bool includes(JSAny? element, [int? fromIndex]);
   external String join([String? delimiter]);
-  external int pop();
   external int push([T arg1, T arg2, T arg3]);
   external JSArray<T> slice([int? start, int? end]);
   external JSArray<T> splice([
@@ -86,7 +85,7 @@ void main() {
   Expect.equals(6, numList.length);
   Expect.equals(5, numList[5]!.toDartInt);
 
-  Expect.equals(5, numProxy.pop());
+  Expect.equals(5.toJS, numProxy.pop());
   Expect.equals(numList.length, numProxy.length);
   Expect.equals(5, numList.length);
 
