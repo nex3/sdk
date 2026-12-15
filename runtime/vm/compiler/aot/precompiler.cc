@@ -593,10 +593,12 @@ void Precompiler::DoCompileAll() {
         Library& null_library = Library::Handle(Z);
         Class& null_class = Class::Handle(Z);
         Function& null_function = Function::Handle(Z);
+#if !defined(DART_DYNAMIC_MODULES)
         Field& null_field = Field::Handle(Z);
         IG->object_store()->set_pragma_class(null_class);
         IG->object_store()->set_pragma_name(null_field);
         IG->object_store()->set_pragma_options(null_field);
+#endif
         IG->object_store()->set_compiletime_error_class(null_class);
         IG->object_store()->set_growable_list_factory(null_function);
         IG->object_store()->set_simple_instance_of_function(null_function);
@@ -1222,10 +1224,10 @@ void Precompiler::AddConstObject(const class Instance& instance) {
     return;
   }
 
-  if (instance.IsLibraryPrefix()) {
-    const LibraryPrefix& prefix = LibraryPrefix::Cast(instance);
-    ASSERT(prefix.is_deferred_load());
-    const Library& target = Library::Handle(Z, prefix.GetLibrary(0));
+  if (instance.IsLibraryDependency()) {
+    const LibraryDependency& dep = LibraryDependency::Cast(instance);
+    ASSERT(dep.is_deferred());
+    const Library& target = Library::Handle(Z, dep.target());
     cls = target.toplevel_class();
     if (!classes_to_retain_.HasKey(&cls)) {
       classes_to_retain_.Insert(&Class::ZoneHandle(Z, cls.ptr()));
@@ -2762,8 +2764,6 @@ void Precompiler::DropLibraryEntries() {
           used++;
           continue;
         }
-      } else if (entry.IsLibraryPrefix()) {
-        // Always drop.
       } else {
         FATAL("Unexpected library entry: %s", entry.ToCString());
       }

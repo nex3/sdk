@@ -57,6 +57,19 @@ abstract interface class AssertInitializerHandler implements RuleHandler {
   void handleAssertInitializer(AssertInitializer node);
 }
 
+/// The handler of every node kind that is a [Assertion]:
+/// - [AssertInitializer]
+/// - [AssertStatement]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class AssertionHandler implements RuleHandler {
+  void handleAssertion(Assertion node);
+}
+
 /// The handler of [AssertStatement] nodes.
 @experimental
 abstract interface class AssertStatementHandler implements RuleHandler {
@@ -244,6 +257,19 @@ abstract interface class ClassTypeAlias2Handler implements RuleHandler {
   void handleClassTypeAlias2(ClassTypeAlias2 node);
 }
 
+/// The handler of every node kind that is a [Combinator]:
+/// - [HideCombinator]
+/// - [ShowCombinator]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class CombinatorHandler implements RuleHandler {
+  void handleCombinator(Combinator node);
+}
+
 /// The handler of [CombinatorName] nodes.
 @experimental
 abstract interface class CombinatorNameHandler implements RuleHandler {
@@ -308,7 +334,14 @@ abstract interface class ConstantPatternHandler implements RuleHandler {
   void handleConstantPattern(ConstantPattern node);
 }
 
-/// The handler of [ConstructorDeclaration2] nodes.
+/// The handler of every node kind that is a [ConstructorDeclaration2]:
+/// - [InBodyConstructorDeclaration]
+/// - [PrimaryConstructorDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
 @experimental
 abstract interface class ConstructorDeclaration2Handler implements RuleHandler {
   void handleConstructorDeclaration2(ConstructorDeclaration2 node);
@@ -369,6 +402,20 @@ abstract interface class ContinueStatementHandler implements RuleHandler {
 @experimental
 abstract interface class DeclaredIdentifierHandler implements RuleHandler {
   void handleDeclaredIdentifier(DeclaredIdentifier node);
+}
+
+/// The handler of every node kind that is a [DeclaredVariable]:
+/// - [Field2]
+/// - [LocalVariable]
+/// - [TopLevelVariable2]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class DeclaredVariableHandler implements RuleHandler {
+  void handleDeclaredVariable(DeclaredVariable node);
 }
 
 /// The handler of [DeclaredVariablePattern] nodes.
@@ -553,6 +600,19 @@ abstract interface class ForEachPartsWithPatternHandler implements RuleHandler {
 @experimental
 abstract interface class ForElementHandler implements RuleHandler {
   void handleForElement(ForElement node);
+}
+
+/// The handler of every node kind that is a [ForLoop]:
+/// - [ForElement]
+/// - [ForStatement]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class ForLoopHandler implements RuleHandler {
+  void handleForLoop(ForLoop node);
 }
 
 /// The handler of [FormalParameterDefaultClause] nodes.
@@ -759,6 +819,13 @@ abstract interface class ImportPrefixedNameExpressionHandler
 @experimental
 abstract interface class ImportPrefixReferenceHandler implements RuleHandler {
   void handleImportPrefixReference(ImportPrefixReference node);
+}
+
+/// The handler of [InBodyConstructorDeclaration] nodes.
+@experimental
+abstract interface class InBodyConstructorDeclarationHandler
+    implements RuleHandler {
+  void handleInBodyConstructorDeclaration(InBodyConstructorDeclaration node);
 }
 
 /// The handler of [IncrementOrDecrementExpression] nodes.
@@ -1050,6 +1117,19 @@ abstract interface class NameExpressionHandler implements RuleHandler {
   void handleNameExpression(NameExpression node);
 }
 
+/// The handler of every node kind that is a [NamespaceDirective]:
+/// - [ExportDirective]
+/// - [ImportDirective]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class NamespaceDirectiveHandler implements RuleHandler {
+  void handleNamespaceDirective(NamespaceDirective node);
+}
+
 /// The handler of [NameWithTypeParameters] nodes.
 @experimental
 abstract interface class NameWithTypeParametersHandler implements RuleHandler {
@@ -1066,6 +1146,20 @@ abstract interface class NativeClauseHandler implements RuleHandler {
 @experimental
 abstract interface class NativeFunctionBodyHandler implements RuleHandler {
   void handleNativeFunctionBody(NativeFunctionBody node);
+}
+
+/// The handler of every node kind that is a [NonLocalVariablesDeclaration]:
+/// - [FieldsDeclaration]
+/// - [TopLevelVariablesDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class NonLocalVariablesDeclarationHandler
+    implements RuleHandler {
+  void handleNonLocalVariablesDeclaration(NonLocalVariablesDeclaration node);
 }
 
 /// The handler of [NullAssertionExpression] nodes.
@@ -1655,6 +1749,20 @@ abstract interface class UnqualifiedNameAssignmentTargetHandler
 abstract interface class UnqualifiedNameExpressionHandler
     implements RuleHandler {
   void handleUnqualifiedNameExpression(UnqualifiedNameExpression node);
+}
+
+/// The handler of every node kind that is a [VariablesDeclaration]:
+/// - [FieldsDeclaration]
+/// - [LocalVariablesDeclaration]
+/// - [TopLevelVariablesDeclaration]
+///
+/// A handler that also implements the handler interface of one of these node
+/// kinds, or of an overlapping category, gets every method called for the same
+/// node: first the method of the node kind, then the methods of the categories,
+/// each category before its super-categories.
+@experimental
+abstract interface class VariablesDeclarationHandler implements RuleHandler {
+  void handleVariablesDeclaration(VariablesDeclaration node);
 }
 
 /// The handler of [WhenClause] nodes.

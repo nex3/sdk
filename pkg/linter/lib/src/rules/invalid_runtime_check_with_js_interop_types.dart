@@ -12,6 +12,9 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 // ignore: implementation_imports
+import 'package:analyzer/src/dart/element/element.dart'
+    show TypeParameterElementImpl;
+// ignore: implementation_imports
 import 'package:analyzer/src/dart/element/type.dart';
 // ignore: implementation_imports
 import 'package:analyzer/src/dart/element/type_system.dart'
@@ -254,6 +257,10 @@ class InteropTypeChecker extends RecursiveTypeVisitor {
 
   /// Whether [type] is or contains a JS interop type.
   ///
+  /// Extension types are erased to their representation types, so an
+  /// extension type contains a JS interop type if its representation type does,
+  /// e.g. `extension type E(List<JSString> _) {}`.
+  ///
   /// If [includeSupertypes] is true, the declared supertypes of any interface
   /// type in [type] are also checked, e.g. `class D extends R<JSString> {}` is
   /// considered to contain a JS interop type.
@@ -269,15 +276,19 @@ class InteropTypeChecker extends RecursiveTypeVisitor {
   bool visitInterfaceType(InterfaceType type) {
     _hasInteropType |= _isJsInteropType(type, _InteropTypeKind.any);
     var element = type.element;
-    // Any JS interop type in a substituted (not declared) supertype either
-    // comes from the declared supertype or from the type arguments of `type`,
-    // which are visited below. Therefore, it's sufficient to visit the declared
-    // supertypes once per element and add to `_visitedTypes`.
-    if (_includeSupertypes &&
-        !_hasInteropType &&
-        _visitedTypes.add(element.thisType)) {
-      for (var supertype in element.allSupertypes) {
-        supertype.accept(this);
+    // Any JS interop type in a substituted (not declared) supertype or
+    // representation type either comes from the declared type or from the type
+    // arguments of `type`, which are visited below. Therefore, it's sufficient
+    // to visit the declared types once per element and add to `_visitedTypes`,
+    // which also avoids cycles e.g. `class C implements Comparable<C>`.
+    if (!_hasInteropType && _visitedTypes.add(element.thisType)) {
+      if (_includeSupertypes) {
+        for (var supertype in element.allSupertypes) {
+          supertype.accept(this);
+        }
+      }
+      if (element is ExtensionTypeElement) {
+        element.representation.type.accept(this);
       }
     }
     return super.visitInterfaceType(type);
@@ -375,6 +386,10 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
 
   final InteropTypeChecker interopTypeChecker = InteropTypeChecker();
 
+  /// The expansions of type parameters for the current type test, see
+  /// [_expandTypeParameter].
+  final Map<TypeParameterElement, TypeImpl?> _typeParameterExpansions = {};
+
   /// Determines if a type test from [leftType] to [rightType] is a valid test
   /// for JS interop, and if not, returns the [LintCode] associated with the
   /// specific invalid case.
@@ -452,8 +467,10 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
         eraseNonJsInteropTypes.perform(right, keepUserInteropTypes: true),
       );
       // A `FutureOr` is not a single type, so it can't be compared as a whole.
-      // Its alternatives are instead compared as nested type pairs.
-      if (erasedLeft.isDartAsyncFutureOr || erasedRight.isDartAsyncFutureOr) {
+      // Its alternatives are instead compared as nested type pairs. The same
+      // applies to type parameters that are bounded by a `FutureOr`.
+      if (_resolveTypeParameter(erasedLeft).isDartAsyncFutureOr ||
+          _resolveTypeParameter(erasedRight).isDartAsyncFutureOr) {
         return (
           const _NeutralTypeTest(),
           erasedLeftWithUserTypes,
@@ -612,6 +629,7 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
         )) {
       return null;
     }
+    _typeParameterExpansions.clear();
     return switch (checkTypesNested(
       leftType as TypeImpl,
       rightType as TypeImpl,
@@ -841,6 +859,66 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
     return null;
   }
 
+  /// Returns the expansion of [type], which is its bound with each of the
+  /// bound's type arguments or fields replaced with a fresh type parameter that
+  /// is bounded by it.
+  ///
+  /// Returns null if the bound has no nested types, or if it's a JS interop
+  /// type, whose generics are ignored.
+  ///
+  /// A type parameter may be instantiated with any subtype of its bound, so
+  /// each type nested in it may be any subtype of the corresponding type in
+  /// the bound, which is what the fresh type parameters represent. For
+  /// example, `T extends List<JSObject>` expands to `List<T0>` where
+  /// `T0 extends JSObject`, so `List<JSObject> is T` compares `JSObject` and
+  /// `T0`, and is reported just like `JSObject is U` where `U extends JSObject`
+  /// is.
+  ///
+  /// Expansions are cached, and a type parameter that is bounded by another
+  /// type parameter is expanded using the other type parameter's expansion, so
+  /// that relationships between type parameters are kept, e.g. `V` where
+  /// `V extends U` expands to `List<V0>` where `V0 extends U0`.
+  TypeImpl? _expandTypeParameter(TypeParameterTypeImpl type) {
+    var typeParameter = type.element;
+    if (_typeParameterExpansions.containsKey(typeParameter)) {
+      return _typeParameterExpansions[typeParameter];
+    }
+    var bound = type.bound;
+    var structure = bound is TypeParameterTypeImpl
+        ? _expandTypeParameter(bound)
+        : bound;
+    TypeParameterTypeImpl fresh(TypeImpl bound) => TypeParameterTypeImpl(
+      element: TypeParameterElementImpl.synthetic(
+        name: typeParameter.displayName,
+      )..bound = bound,
+      nullabilitySuffix: NullabilitySuffix.none,
+    );
+    var expansion = switch (structure) {
+      null => null,
+      _ when _isJsInteropType(structure, _InteropTypeKind.any) => null,
+      InterfaceTypeImpl(:var element, :var typeArguments)
+          when typeArguments.isNotEmpty =>
+        element.instantiate(
+          typeArguments: [for (var argument in typeArguments) fresh(argument)],
+          nullabilitySuffix: structure.nullabilitySuffix,
+        ),
+      RecordTypeImpl(:var positionalFields, :var namedFields) => RecordTypeImpl(
+        positionalFields: [
+          for (var field in positionalFields)
+            RecordTypePositionalFieldImpl(type: fresh(field.type)),
+        ],
+        namedFields: [
+          for (var field in namedFields)
+            RecordTypeNamedFieldImpl(name: field.name, type: fresh(field.type)),
+        ],
+        nullabilitySuffix: structure.nullabilitySuffix,
+      ),
+      _ => null,
+    };
+    _typeParameterExpansions[typeParameter] = expansion;
+    return expansion;
+  }
+
   DartType? _getTargetType(MethodInvocation node) {
     if (node.realTarget case var target?) {
       return target.staticType;
@@ -886,19 +964,19 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
   /// valid if any of its type pairs is valid, see
   /// [getInvalidJsInteropTypeTest].
   ///
+  /// `FutureOr<T>` is either `T` or `Future<T>`. If [left] is a `FutureOr`, the
+  /// value may be either, so each alternative is its own group. If [right] is
+  /// a `FutureOr`, the type test succeeds if the value is either, so both
+  /// alternatives are in one group.
+  ///
+  /// Type parameters have no nested types, so they're compared using their
+  /// expansions instead, see [_expandTypeParameter].
+  ///
   /// The type arguments of interface types are compared after aligning them to
   /// the same element, so `List<A>` and `Iterable<B>` compare `A` and `B`. Each
   /// pair of type arguments is its own group, as are the fields of records.
   /// Generics of JS interop types are ignored, so they have no nested type
   /// pairs.
-  ///
-  /// `FutureOr<T>` is either `T` or `Future<T>`. If [left] is a `FutureOr`, the
-  /// value may be either, so each alternative is its own group. If [right] is
-  /// a `FutureOr`, the type test succeeds if the value is either, so both
-  /// alternatives are in one group.
-  // TODO(srujzs): Type parameters have no nested type pairs, so e.g.
-  // `T is List<JSObject>` where `T extends List<JSAny>` is not reported. Use
-  // the bounds of type parameters on either side to find nested type pairs.
   List<List<(TypeImpl, TypeImpl)>> _nestedTypePairs(
     TypeImpl left,
     TypeImpl right,
@@ -920,6 +998,18 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
       var future = typeSystem.typeProvider.futureType(base);
       return [
         [(left, base), (left, future)],
+      ];
+    }
+
+    var leftExpansion = left is TypeParameterTypeImpl
+        ? _expandTypeParameter(left)
+        : null;
+    var rightExpansion = right is TypeParameterTypeImpl
+        ? _expandTypeParameter(right)
+        : null;
+    if (leftExpansion != null || rightExpansion != null) {
+      return [
+        [(leftExpansion ?? left, rightExpansion ?? right)],
       ];
     }
 
@@ -965,6 +1055,16 @@ class _Visitor(final MultiAnalysisRule rule, final TypeSystemImpl typeSystem)
     }
 
     return const [];
+  }
+
+  /// Returns the bound of [type] if it's a type parameter, recursively, or
+  /// [type] otherwise.
+  TypeImpl _resolveTypeParameter(TypeImpl type) {
+    var result = type;
+    while (result is TypeParameterTypeImpl) {
+      result = result.bound;
+    }
+    return result;
   }
 
   /// Pairs up [left] and [right], with each pair in its own group.

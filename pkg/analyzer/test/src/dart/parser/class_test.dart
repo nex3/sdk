@@ -436,9 +436,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   name: named
   formalParameters: FormalParameterList
@@ -468,9 +468,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   factoryKeyword: factory
   name: named
@@ -508,9 +508,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   name: new
   formalParameters: FormalParameterList
@@ -540,9 +540,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -570,9 +570,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   factoryKeyword: factory
   formalParameters: FormalParameterList
@@ -606,9 +606,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   name: named
   formalParameters: FormalParameterList
@@ -634,9 +634,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   name: named
   formalParameters: FormalParameterList
@@ -666,9 +666,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   newKeyword: new
   name: named
@@ -696,9 +696,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   name: named
   formalParameters: FormalParameterList
@@ -741,9 +741,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   name: new
   formalParameters: FormalParameterList
@@ -769,9 +769,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -795,9 +795,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -825,9 +825,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   newKeyword: new
   formalParameters: FormalParameterList
@@ -853,9 +853,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -894,9 +894,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -939,9 +939,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -990,9 +990,9 @@ augment class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   augmentKeyword: augment
   factoryKeyword: factory
   typeName: A
@@ -1025,9 +1025,9 @@ augment class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   augmentKeyword: augment
   typeName: A
   period: .
@@ -1061,9 +1061,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   externalKeyword: external
   typeName: A
   formalParameters: FormalParameterList
@@ -1115,9 +1115,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   externalKeyword: external
   typeName: A
   formalParameters: FormalParameterList
@@ -1156,9 +1156,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   externalKeyword: external
   typeName: A
   formalParameters: FormalParameterList
@@ -1200,9 +1200,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: A
   period: .
@@ -1238,9 +1238,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: A
   period: .
@@ -1275,9 +1275,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: A
   formalParameters: FormalParameterList
@@ -1309,9 +1309,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: A
   formalParameters: FormalParameterList
@@ -1343,9 +1343,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: B
   formalParameters: FormalParameterList
@@ -1376,9 +1376,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: A
   formalParameters: FormalParameterList
@@ -1408,9 +1408,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: A
   formalParameters: FormalParameterList
@@ -1441,9 +1441,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1500,9 +1500,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1563,9 +1563,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1620,9 +1620,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1661,9 +1661,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1705,9 +1705,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1767,7 +1767,7 @@ class B extends A {
 
     var node = parseResult.findNode.constructor('B(');
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   typeName: B
   formalParameters: FormalParameterList
@@ -1829,7 +1829,7 @@ class A {
 
     var node = parseResult.findNode.constructor('A()');
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1856,9 +1856,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   period: .
   name: named
@@ -1889,9 +1889,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   period: .
   name: <empty> <synthetic>
@@ -1920,9 +1920,9 @@ class A {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: A
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1951,7 +1951,7 @@ class A {
 
     var node = parseResult.findNode.constructor('B()');
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: B
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -2031,7 +2031,7 @@ ClassDeclaration2
         type: NamedType
           name: int
           question: ?
-        fields
+        variables
           Field
             name: foo
         semicolon: ;
@@ -2081,7 +2081,7 @@ ClassDeclaration2
         type: NamedType
           name: int
           question: ?
-        fields
+        variables
           Field
             name: foo
         semicolon: ;
@@ -2127,7 +2127,7 @@ ClassDeclaration2
         augmentKeyword: augment
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -2179,7 +2179,7 @@ ClassDeclaration2
         covariantKeyword: covariant
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -2232,7 +2232,7 @@ ClassDeclaration2
         lateKeyword: late
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
         semicolon: ;
@@ -2279,7 +2279,7 @@ ClassDeclaration2
         staticKeyword: static
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -2333,7 +2333,7 @@ ClassDeclaration2
         constFinalOrVarKeyword: final
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -2387,7 +2387,7 @@ ClassDeclaration2
         type: NamedType
           name: int
           question: ?
-        fields
+        variables
           Field
             name: foo
         semicolon: ;
@@ -2437,7 +2437,7 @@ ClassDeclaration2
         type: NamedType
           name: int
           question: ?
-        fields
+        variables
           Field
             name: foo
         semicolon: ;

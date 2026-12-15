@@ -1,3 +1,12 @@
+## 0.7.3
+- Support reading DWARF v3 and v4 debugging information, including cross-CU
+  `DW_FORM_ref_addr` references and offset-form `DW_AT_high_pc` values.
+- Fix reading `DW_FORM_flag_present` attributes.
+
+## 0.7.2
+- Fix reading DWARF `.debug_info` sections with multiple compilation units
+  using CU-relative `DW_FORM_ref4` offsets.
+
 ## 0.7.1
 - Support reading the debugging information of PE/COFF snapshots from PDB
   files.

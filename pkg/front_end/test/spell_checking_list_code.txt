@@ -468,6 +468,7 @@ deconstruct
 decoupled
 decreases
 decreasing
+decremented
 dedupe
 deduplicate
 deduplication
@@ -563,6 +564,7 @@ dispatched
 dispose
 disposed
 disposes
+disregards
 distinguished
 distribute
 distributing
@@ -1310,6 +1312,7 @@ ofs
 ogham
 okay
 oked
+omits
 omitting
 onwards
 op
@@ -2310,6 +2313,7 @@ widget
 widgets
 wiki
 wikipedia
+wildcards
 wind
 winds
 wire

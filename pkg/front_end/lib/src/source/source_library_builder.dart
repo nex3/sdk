@@ -206,10 +206,7 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
     Library? target,
     LibraryBuilder? nameOrigin,
     IndexedLibrary? indexedLibrary,
-    bool? referenceIsPartOwner,
     required bool conditionalImportSupported,
-    required bool isAugmentation,
-    required bool isPatch,
     required NameSpace importNameSpace,
     required LibraryNameSpaceBuilder libraryNameSpaceBuilder,
   }) {
@@ -218,9 +215,7 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
               new Library(
                 importUri,
                 fileUri: fileUri,
-                reference: referenceIsPartOwner == true
-                    ? null
-                    : indexedLibrary?.library.reference,
+                reference: indexedLibrary?.library.reference,
               )
           ..setLanguageVersion(packageLanguageVersion.version);
     LibraryName libraryName = new LibraryName(library.reference);
@@ -242,8 +237,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
       nameOrigin: nameOrigin,
       indexedLibrary: indexedLibrary,
       conditionalImportSupported: conditionalImportSupported,
-      isAugmentation: isAugmentation,
-      isPatch: isPatch,
     );
   }
 
@@ -264,8 +257,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
     required LibraryBuilder? nameOrigin,
     required IndexedLibrary? indexedLibrary,
     required bool conditionalImportSupported,
-    required bool isAugmentation,
-    required bool isPatch,
   }) : _packageUri = packageUri,
        _nameOrigin = nameOrigin,
        _libraryNameSpaceBuilder = libraryNameSpaceBuilder,
@@ -335,14 +326,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
   @override
   bool get mayImplementRestrictedTypes =>
       compilationUnit.mayImplementRestrictedTypes;
-
-  // Coverage-ignore(suite): Not run.
-  /// `true` if this is an augmentation library.
-  bool get isAugmentationLibrary => compilationUnit.isAugmenting;
-
-  // Coverage-ignore(suite): Not run.
-  /// `true` if this is a patch library.
-  bool get isPatchLibrary => compilationUnit.forPatchLibrary;
 
   @override
   bool get conditionalImportSupported =>
@@ -502,10 +485,6 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
   Iterable<SourceCompilationUnit> get parts => _parts;
 
   @override
-  // Coverage-ignore(suite): Not run.
-  bool get isPart => compilationUnit.isPart;
-
-  @override
   List<Export> get exporters => compilationUnit.exporters;
 
   @override
@@ -563,6 +542,7 @@ class SourceLibraryBuilder extends LibraryBuilderImpl {
       ),
     );
     library.setLanguageVersion(_languageVersion.version);
+    library.isPart = compilationUnit.isPart;
     compilationUnit.buildOutlineNode(library);
     for (SourceCompilationUnit part in parts) {
       part.buildOutlineNode(library);

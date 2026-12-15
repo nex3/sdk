@@ -78,6 +78,8 @@ base class VMOffsets {
   int get Instructions_kPolymorphicEntryOffsetAOT => throw 'Unknown';
   int get Instructions_kBarePayloadAlignment => throw 'Unknown';
   int get Instructions_kNonBarePayloadAlignment => throw 'Unknown';
+  int get LibraryDependency_kExportBitPos => throw 'Unknown';
+  int get LibraryDependency_kDeferredBitPos => throw 'Unknown';
   int get NativeArguments_kArgcBitsPos => throw 'Unknown';
   int get NativeArguments_kArgcBitsSize => throw 'Unknown';
   int get NativeArguments_kGenericFunctionBitPos => throw 'Unknown';
@@ -548,14 +550,13 @@ base class VMOffsets {
   int get KernelProgramInfo_InstanceSize => throw 'Unknown';
   int get LanguageError_InstanceSize => throw 'Unknown';
   int get Library_InstanceSize => throw 'Unknown';
-  int get LibraryPrefix_InstanceSize => throw 'Unknown';
+  int get LibraryDependency_InstanceSize => throw 'Unknown';
   int get LinkedHashBase_InstanceSize => throw 'Unknown';
   int get LocalHandle_InstanceSize => throw 'Unknown';
   int get MegamorphicCache_InstanceSize => throw 'Unknown';
   int get Mint_InstanceSize => throw 'Unknown';
   int get MirrorReference_InstanceSize => throw 'Unknown';
   int get MonomorphicSmiableCall_InstanceSize => throw 'Unknown';
-  int get Namespace_InstanceSize => throw 'Unknown';
   int get NativeArguments_StructSize => throw 'Unknown';
   int get Number_InstanceSize => throw 'Unknown';
   int get Object_InstanceSize => throw 'Unknown';
@@ -769,7 +770,7 @@ final class Arm64VMOffsets extends VMOffsets {
   @override
   int get Class_kIsIsolateUnsendableBitPos => 0x12;
   @override
-  int get Class_kIsDeeplyImmutableBitPos => 0x14;
+  int get Class_kIsDeeplyImmutableBitPos => 0x13;
   @override
   int get Field_kConstBitPos => 0x0;
   @override
@@ -846,6 +847,10 @@ final class Arm64VMOffsets extends VMOffsets {
   int get Instructions_kBarePayloadAlignment => 0x4;
   @override
   int get Instructions_kNonBarePayloadAlignment => 0x8;
+  @override
+  int get LibraryDependency_kExportBitPos => 0x0;
+  @override
+  int get LibraryDependency_kDeferredBitPos => 0x1;
   @override
   int get NativeArguments_kArgcBitsPos => 0x0;
   @override
@@ -1739,9 +1744,9 @@ final class Arm64VMOffsets extends VMOffsets {
   @override
   int get LanguageError_InstanceSize => 0x30;
   @override
-  int get Library_InstanceSize => 0x98;
+  int get Library_InstanceSize => 0x88;
   @override
-  int get LibraryPrefix_InstanceSize => 0x28;
+  int get LibraryDependency_InstanceSize => 0x38;
   @override
   int get LinkedHashBase_InstanceSize => 0x38;
   @override
@@ -1754,8 +1759,6 @@ final class Arm64VMOffsets extends VMOffsets {
   int get MirrorReference_InstanceSize => 0x10;
   @override
   int get MonomorphicSmiableCall_InstanceSize => 0x18;
-  @override
-  int get Namespace_InstanceSize => 0x28;
   @override
   int get NativeArguments_StructSize => 0x20;
   @override
@@ -1936,7 +1939,7 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   @override
   int get Class_kIsIsolateUnsendableBitPos => 0x12;
   @override
-  int get Class_kIsDeeplyImmutableBitPos => 0x14;
+  int get Class_kIsDeeplyImmutableBitPos => 0x13;
   @override
   int get Field_kConstBitPos => 0x0;
   @override
@@ -2013,6 +2016,10 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   int get Instructions_kBarePayloadAlignment => 0x4;
   @override
   int get Instructions_kNonBarePayloadAlignment => 0x8;
+  @override
+  int get LibraryDependency_kExportBitPos => 0x0;
+  @override
+  int get LibraryDependency_kDeferredBitPos => 0x1;
   @override
   int get NativeArguments_kArgcBitsPos => 0x0;
   @override
@@ -2900,9 +2907,9 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   @override
   int get LanguageError_InstanceSize => 0x30;
   @override
-  int get Library_InstanceSize => 0x98;
+  int get Library_InstanceSize => 0x88;
   @override
-  int get LibraryPrefix_InstanceSize => 0x28;
+  int get LibraryDependency_InstanceSize => 0x38;
   @override
   int get LinkedHashBase_InstanceSize => 0x38;
   @override
@@ -2915,8 +2922,6 @@ final class Arm64ProductVMOffsets extends VMOffsets {
   int get MirrorReference_InstanceSize => 0x10;
   @override
   int get MonomorphicSmiableCall_InstanceSize => 0x18;
-  @override
-  int get Namespace_InstanceSize => 0x28;
   @override
   int get NativeArguments_StructSize => 0x20;
   @override
@@ -2998,7 +3003,6 @@ enum ClassId {
   FieldCid,
   ScriptCid,
   LibraryCid,
-  NamespaceCid,
   KernelProgramInfoCid,
   WeakSerializationReferenceCid,
   WeakArrayCid,
@@ -3031,7 +3035,7 @@ enum ClassId {
   UnhandledExceptionCid,
   UnwindErrorCid,
   InstanceCid,
-  LibraryPrefixCid,
+  LibraryDependencyCid,
   TypeArgumentsCid,
   AbstractTypeCid,
   TypeCid,
@@ -3240,6 +3244,7 @@ enum PcDescriptorKind {
   RuntimeCall,
   OsrEntry,
   Rewind,
+  DebuggerCallReturn,
   Other,
 }
 

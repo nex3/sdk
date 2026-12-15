@@ -17,6 +17,36 @@ main() {
 
 @reflectiveTest
 class EnumDeclarationResolutionTest extends PubPackageResolutionTest {
+  test_constant_argumentList_functionExpression_breakStatement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v(() {
+// [diag.constWithNonConstantArgument][column 5][length 19] Arguments of a constant creation must be constant expressions.
+    break;
+//  ^^^^^
+// [diag.breakOutsideOfLoop] A break statement can't be used outside of a loop or switch statement.
+  });
+
+  const E(Object f);
+}
+''');
+  }
+
+  test_constant_argumentList_functionExpression_continueStatement() async {
+    await resolveTestCodeWithDiagnostics(r'''
+enum E {
+  v(() {
+// [diag.constWithNonConstantArgument][column 5][length 22] Arguments of a constant creation must be constant expressions.
+    continue;
+//  ^^^^^^^^
+// [diag.continueOutsideOfLoop] A continue statement can't be used outside of a loop or switch statement.
+  });
+
+  const E(Object f);
+}
+''');
+  }
+
   test_constant_argumentList_functionExpression_flowAnalysis() async {
     await resolveTestCodeWithDiagnostics(r'''
 enum E {
@@ -654,9 +684,9 @@ enum E {
 }
 ''');
 
-    var node = result.findNode.singleConstructorDeclaration;
+    var node = result.findNode.singleInBodyConstructorDeclaration;
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -687,9 +717,9 @@ enum E {
 }
 ''');
 
-    var node = result.findNode.singleConstructorDeclaration;
+    var node = result.findNode.singleInBodyConstructorDeclaration;
     assertResolvedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   newKeyword: new
   formalParameters: FormalParameterList
@@ -979,7 +1009,7 @@ enum E {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: foo
       equals: =
@@ -1884,7 +1914,7 @@ EnumDeclaration2
           name: int
           element: dart:core::@class::int
           type: int
-        fields
+        variables
           Field
             name: a
             declaredFragment: <testLibraryFragment> a@41
@@ -3205,7 +3235,7 @@ enum A(int foo) {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3246,7 +3276,7 @@ enum A(final int foo) {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3291,7 +3321,7 @@ augment enum A {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3349,7 +3379,7 @@ augment enum A {
     assertResolvedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3427,7 +3457,7 @@ enum A(int foo) {
 FieldsDeclaration
   lateKeyword: late
   constFinalOrVarKeyword: final
-  fields
+  variables
     Field
       name: bar
       equals: =
@@ -3471,7 +3501,7 @@ enum A(int foo) {
 FieldsDeclaration
   staticKeyword: static
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: bar
       equals: =

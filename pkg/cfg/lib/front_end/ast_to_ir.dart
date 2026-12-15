@@ -34,11 +34,7 @@ enum TypeParametersStyle {
 ///
 /// Not implemented yet:
 ///  - non-regular functions;
-///  - parameter type checks;
-///  - tear-offs;
-///  - stack overflow/interrupt checks;
-///  - assert statements;
-///  - deferred libraries.
+///  - tear-offs.
 ///
 class AstToIr extends ast.RecursiveVisitor {
   final CFunction function;
@@ -772,7 +768,43 @@ class AstToIr extends ast.RecursiveVisitor {
     if (!enableAsserts) {
       return;
     }
-    throw 'Unsupported node ${node.runtimeType} with enabled asserts';
+    final (trueBlocks, falseBlocks) = _translateConditionForControl(
+      node.condition,
+    );
+    if (falseBlocks.isNotEmpty) {
+      builder.startBlock(_joinBlocks(falseBlocks));
+      Definition? message;
+      if (node.message != null) {
+        _translateNode(node.message);
+        message = builder.pop();
+      }
+      if (builder.hasOpenBlock) {
+        final fileUri = node.location!.file;
+        final source = node.enclosingComponent!.uriToSource[fileUri]!;
+        // The source text is not available unless it is embedded in kernel.
+        final text = source.text;
+        final conditionSource = node.conditionEndOffset <= text.length
+            ? text.substring(node.conditionStartOffset, node.conditionEndOffset)
+            : '???';
+        final location = source.getLocation(fileUri, node.conditionStartOffset);
+        builder.addConstant(ConstantValue.fromString(conditionSource));
+        builder.addConstant(ConstantValue.fromString(fileUri.toString()));
+        builder.addIntConstant(location.line);
+        builder.addIntConstant(location.column);
+        if (message != null) {
+          builder.push(message);
+        } else {
+          builder.addNullConstant();
+        }
+        builder.currentSourcePosition = SourcePosition(
+          node.conditionStartOffset,
+        );
+        builder.addThrow(.assertionError, 5);
+      }
+    }
+    if (trueBlocks.isNotEmpty) {
+      builder.startBlock(_joinBlocks(trueBlocks));
+    }
   }
 
   @override
@@ -2450,6 +2482,16 @@ class AstToIr extends ast.RecursiveVisitor {
     assert(node.positional.length + node.named.length == type.numFields);
     if (_handleUnreachableExpression(type.numFields)) return;
     builder.addAllocateRecordLiteral(type);
+  }
+
+  @override
+  void visitLoadLibrary(ast.LoadLibrary node) {
+    builder.addDeferredLibraryAction(.loadLibrary, node.import);
+  }
+
+  @override
+  void visitCheckLibraryIsLoaded(ast.CheckLibraryIsLoaded node) {
+    builder.addDeferredLibraryAction(.checkLibraryIsLoaded, node.import);
   }
 }
 

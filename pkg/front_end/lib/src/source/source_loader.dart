@@ -360,7 +360,6 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
   Iterable<Uri> get loadedLibraryImportUris => _loadedLibraryBuilders.keys;
 
   void registerLoadedDillLibraryBuilder(DillLibraryBuilder libraryBuilder) {
-    assert(!libraryBuilder.isPart, "Unexpected part $libraryBuilder.");
     Uri uri = libraryBuilder.importUri;
     _markDartLibraries(uri, libraryBuilder.mainCompilationUnit);
     _compilationUnits[uri] = libraryBuilder.mainCompilationUnit;
@@ -427,14 +426,11 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     Uri? packageUri,
     required Uri originImportUri,
     required LanguageVersion packageLanguageVersion,
-    SourceCompilationUnit? origin,
     IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
-    bool isPatch = false,
-    required bool readAsPart,
+    required SourceCompilationUnitReadKind readKind,
     required bool mayImplementRestrictedTypes,
   }) {
-    final bool isDartLib = importUri.isScheme('dart');
+    final bool isDartLib = originImportUri.isScheme('dart');
     return new SourceCompilationUnitImpl(
       importUri: importUri,
       fileUri: fileUri,
@@ -442,21 +438,15 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       originImportUri: originImportUri,
       packageLanguageVersion: packageLanguageVersion,
       loader: this,
-      augmentationRoot: origin,
       resolveInLibrary: null,
       indexedLibrary: referencesFromIndex,
-      referenceIsPartOwner: referenceIsPartOwner,
       conditionalImportSupported:
-          origin?.conditionalImportSupported ??
-          isDartLib && target.uriTranslator.isLibrarySupported(importUri.path),
-      importability:
-          origin?.importability ??
-          (isDartLib
-              ? target.uriTranslator.isLibraryImportable(importUri.path)
-              : Importability.always),
-      isAugmenting: origin != null,
-      forPatchLibrary: isPatch,
-      readAsPart: readAsPart,
+          isDartLib &&
+          target.uriTranslator.isLibrarySupported(originImportUri.path),
+      importability: (isDartLib
+          ? target.uriTranslator.isLibraryImportable(originImportUri.path)
+          : Importability.always),
+      readKind: readKind,
       mayImplementRestrictedTypes: mayImplementRestrictedTypes,
     );
   }
@@ -528,11 +518,8 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     required Uri uri,
     required Uri? fileUri,
     required Uri? originImportUri,
-    required SourceCompilationUnit? origin,
     required IndexedLibrary? referencesFromIndex,
-    required bool? referenceIsPartOwner,
-    required bool isPatch,
-    required bool readAsPart,
+    required SourceCompilationUnitReadKind readKind,
   }) {
     fileUri = _getFileUri(uri: uri, fileUri: fileUri);
     package_config.Package? packageForLanguageVersion;
@@ -548,7 +535,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     Uri? packageUri;
     Message? packageLanguageVersionProblem;
     if (packageForLanguageVersion != null) {
-      Uri importUri = origin?.importUri ?? uri;
+      Uri importUri = originImportUri ?? uri;
       if (!importUri.isScheme('dart') && !importUri.isScheme('package')) {
         packageUri = new Uri(
           scheme: 'package',
@@ -621,11 +608,8 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       packageUri: packageUri,
       originImportUri: originImportUri,
       packageLanguageVersion: packageLanguageVersion,
-      origin: origin,
       referencesFromIndex: referencesFromIndex,
-      referenceIsPartOwner: referenceIsPartOwner,
-      isPatch: isPatch,
-      readAsPart: readAsPart,
+      readKind: readKind,
       mayImplementRestrictedTypes: target.backendTarget.mayDefineRestrictedType(
         originImportUri,
       ),
@@ -639,7 +623,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       );
     }
 
-    if (!readAsPart) {
+    if (!readKind.readAsPart) {
       _checkForDartCore(uri, compilationUnit);
 
       if (uri.isScheme("dart") && originImportUri == uri) {
@@ -705,19 +689,14 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     Uri? fileUri,
     required CompilationUnit accessor,
     Uri? originImportUri,
-    SourceCompilationUnit? origin,
     IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
-    bool isPatch = false,
   }) {
     CompilationUnit compilationUnit = _read(
       uri,
       fileUri: fileUri,
       originImportUri: originImportUri,
-      origin: origin,
       referencesFromIndex: referencesFromIndex,
-      referenceIsPartOwner: referenceIsPartOwner,
-      isPatch: isPatch,
+      readKind: .library,
     );
     _postReadChecks(compilationUnit, accessor, charOffset, uri);
     return compilationUnit;
@@ -740,10 +719,8 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     Uri? fileUri,
     required SourceCompilationUnit accessor,
     Uri? originImportUri,
-    SourceCompilationUnit? origin,
     IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
-    bool isPatch = false,
+    required SourceCompilationUnitReadKind readKind,
   }) {
     String key = "${accessor.importUri} -> $uri";
     SourceCompilationUnit? compilationUnit = _partCompilationUnits[key];
@@ -752,11 +729,8 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
         uri: uri,
         fileUri: fileUri,
         originImportUri: originImportUri,
-        origin: origin,
         referencesFromIndex: referencesFromIndex,
-        referenceIsPartOwner: referenceIsPartOwner,
-        isPatch: isPatch,
-        readAsPart: true,
+        readKind: readKind,
       );
       _partCompilationUnits[key] = compilationUnit;
       _seenPartCompilationUnits.add(uri);
@@ -779,7 +753,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       accessor.fileUri,
     );
     if (!_hasLibraryAccess(imported: uri, importer: accessor.importUri) &&
-        !accessor.isAugmenting) {
+        !accessor.isPatch) {
       accessor.problemReporting.addProblem(
         diag.platformPrivateLibraryAccess,
         charOffset,
@@ -877,7 +851,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       uri,
       fileUri: fileUri,
       referencesFromIndex: referencesFromIndex,
-      isPatch: false,
+      readKind: .entryPoint,
     );
     roots.add(uri);
     _readAsEntryPointChecks(libraryBuilder, uri);
@@ -955,7 +929,7 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
       uri,
       fileUri: null,
       referencesFromIndex: null,
-      isPatch: false,
+      readKind: .entryPoint,
     );
     _readAsEntryPointChecks(unit, uri);
   }
@@ -1093,10 +1067,8 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
     Uri uri, {
     required Uri? fileUri,
     Uri? originImportUri,
-    SourceCompilationUnit? origin,
     required IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
-    required bool isPatch,
+    required SourceCompilationUnitReadKind readKind,
   }) {
     CompilationUnit? compilationUnit = _compilationUnits[uri];
     if (compilationUnit == null) {
@@ -1108,11 +1080,8 @@ class SourceLoader extends Loader implements ProblemReportingHelper {
           uri: uri,
           fileUri: fileUri,
           originImportUri: originImportUri,
-          origin: origin,
           referencesFromIndex: referencesFromIndex,
-          referenceIsPartOwner: referenceIsPartOwner,
-          isPatch: isPatch,
-          readAsPart: false,
+          readKind: readKind,
         );
       }
       _compilationUnits[uri] = compilationUnit;
@@ -1487,24 +1456,22 @@ severity: $severity
       /// [importUri] of the [LibraryBuilder] since it might be an augmentation
       /// library which is not directly part of the output.
       Uri importUri = compilationUnit.importUri;
-      if (compilationUnit.isAugmenting) {
-        // For patch libraries we create a "fake" import uri.
+      if (compilationUnit.isPatch) {
+        // For patch parts we create a "fake" import uri.
         // We cannot use the import uri from the augmented library because
         // several different files would then have the same import uri,
         // and the VM does not support that. Also, what would, for instance,
         // setting a breakpoint on line 42 of some import uri mean, if the uri
         // represented several files?
-        if (compilationUnit.forPatchLibrary) {
-          // TODO(johnniwinther): Use augmentation-like solution for patching.
-          List<String> newPathSegments = new List<String>.of(
-            compilationUnit.originImportUri.pathSegments,
-          );
-          newPathSegments.add(compilationUnit.fileUri.pathSegments.last);
-          newPathSegments[0] = "${newPathSegments[0]}-patch";
-          importUri = compilationUnit.originImportUri.replace(
-            pathSegments: newPathSegments,
-          );
-        }
+        // TODO(johnniwinther): Use augmentation-like solution for patching.
+        List<String> newPathSegments = new List<String>.of(
+          compilationUnit.originImportUri.pathSegments,
+        );
+        newPathSegments.add(compilationUnit.fileUri.pathSegments.last);
+        newPathSegments[0] = "${newPathSegments[0]}-patch";
+        importUri = compilationUnit.originImportUri.replace(
+          pathSegments: newPathSegments,
+        );
       }
       target.addSourceInformation(
         importUri,
@@ -1899,13 +1866,10 @@ severity: $severity
 
   void resolveParts() {
     List<SourceLibraryBuilder> sourceLibraries = [];
-    List<SourceCompilationUnit> augmentationCompilationUnits = [];
     _compilationUnits.forEach((Uri uri, CompilationUnit compilationUnit) {
       switch (compilationUnit) {
         case SourceCompilationUnit():
-          if (compilationUnit.isAugmenting) {
-            augmentationCompilationUnits.add(compilationUnit);
-          } else {
+          if (!compilationUnit.isPatch) {
             SourceLibraryBuilder sourceLibraryBuilder = compilationUnit
                 .createLibrary();
             sourceLibraries.add(sourceLibraryBuilder);

@@ -69,10 +69,10 @@ class DillCompilationUnitImpl extends DillCompilationUnit {
   Uri get importUri => _dillLibraryBuilder.importUri;
 
   @override
-  bool get isAugmenting => false;
+  bool get isPatch => false;
 
   @override
-  bool get isPart => _dillLibraryBuilder.isPart;
+  bool get isPart => _dillLibraryBuilder.library.isPart;
 
   @override
   bool get isSynthetic => _dillLibraryBuilder.isSynthetic;

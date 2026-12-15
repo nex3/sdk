@@ -124,6 +124,7 @@ static const char* const kInitPrefix = "init:";
 static const intptr_t kInitPrefixLength = strlen(kInitPrefix);
 
 cpp_vtable Object::builtin_vtables_[kNumPredefinedCids] = {};
+classid_t Object::builtin_handle_tags_[kNumPredefinedCids] = {};
 
 #define CHECK_ERROR(error)                                                     \
   {                                                                            \
@@ -634,114 +635,55 @@ void Object::InitNullAndBool(IsolateGroup* isolate_group) {
 }
 
 void Object::InitVtables() {
-  {
-    Object fake_handle;
-    builtin_vtables_[kObjectCid] = fake_handle.vtable();
-  }
+  InitVtable<Object>(kObjectCid);
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    clazz fake_handle;                                                         \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<clazz>(k##clazz##Cid);
   CLASS_LIST_NO_OBJECT_NOR_STRING_NOR_ARRAY_NOR_MAP(INIT_VTABLE)
   INIT_VTABLE(GrowableObjectArray)
 #undef INIT_VTABLE
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    Map fake_handle;                                                           \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<Map>(k##clazz##Cid);
   CLASS_LIST_MAPS(INIT_VTABLE)
 #undef INIT_VTABLE
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    Set fake_handle;                                                           \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<Set>(k##clazz##Cid);
   CLASS_LIST_SETS(INIT_VTABLE)
 #undef INIT_VTABLE
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    Array fake_handle;                                                         \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<Array>(k##clazz##Cid);
   CLASS_LIST_FIXED_LENGTH_ARRAYS(INIT_VTABLE)
 #undef INIT_VTABLE
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    String fake_handle;                                                        \
-    builtin_vtables_[k##clazz##Cid] = fake_handle.vtable();                    \
-  }
+#define INIT_VTABLE(clazz) InitVtable<String>(k##clazz##Cid);
   CLASS_LIST_STRINGS(INIT_VTABLE)
 #undef INIT_VTABLE
 
-  {
-    Instance fake_handle;
-    builtin_vtables_[kFfiNativeTypeCid] = fake_handle.vtable();
-  }
+  InitVtable<Instance>(kFfiNativeTypeCid);
 
-#define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    Instance fake_handle;                                                      \
-    builtin_vtables_[kFfi##clazz##Cid] = fake_handle.vtable();                 \
-  }
+#define INIT_VTABLE(clazz) InitVtable<Instance>(kFfi##clazz##Cid);
   CLASS_LIST_FFI_TYPE_MARKER(INIT_VTABLE)
 #undef INIT_VTABLE
 
-  {
-    Instance fake_handle;
-    builtin_vtables_[kFfiNativeFunctionCid] = fake_handle.vtable();
-  }
-
-  {
-    Pointer fake_handle;
-    builtin_vtables_[kPointerCid] = fake_handle.vtable();
-  }
-
-  {
-    DynamicLibrary fake_handle;
-    builtin_vtables_[kDynamicLibraryCid] = fake_handle.vtable();
-  }
+  InitVtable<Instance>(kFfiNativeFunctionCid);
+  InitVtable<Pointer>(kPointerCid);
+  InitVtable<DynamicLibrary>(kDynamicLibraryCid);
 
 #define INIT_VTABLE(clazz)                                                     \
-  {                                                                            \
-    TypedData fake_internal_handle;                                            \
-    builtin_vtables_[kTypedData##clazz##Cid] = fake_internal_handle.vtable();  \
-    TypedDataView fake_view_handle;                                            \
-    builtin_vtables_[kTypedData##clazz##ViewCid] = fake_view_handle.vtable();  \
-    builtin_vtables_[kUnmodifiableTypedData##clazz##ViewCid] =                 \
-        fake_view_handle.vtable();                                             \
-    ExternalTypedData fake_external_handle;                                    \
-    builtin_vtables_[kExternalTypedData##clazz##Cid] =                         \
-        fake_external_handle.vtable();                                         \
-  }
+  InitVtable<TypedData>(kTypedData##clazz##Cid);                               \
+  InitVtable<TypedDataView>(kTypedData##clazz##ViewCid);                       \
+  InitVtable<TypedDataView>(kUnmodifiableTypedData##clazz##ViewCid);           \
+  InitVtable<ExternalTypedData>(kExternalTypedData##clazz##Cid);
   CLASS_LIST_TYPED_DATA(INIT_VTABLE)
 #undef INIT_VTABLE
 
-  {
-    TypedDataView fake_handle;
-    builtin_vtables_[kByteDataViewCid] = fake_handle.vtable();
-    builtin_vtables_[kUnmodifiableByteDataViewCid] = fake_handle.vtable();
-  }
-
-  {
-    LinkedHashBase fake_handle;
-    builtin_vtables_[kLinkedHashBaseCid] = fake_handle.vtable();
-  }
-
-  {
-    Instance fake_handle;
-    builtin_vtables_[kByteBufferCid] = fake_handle.vtable();
-    builtin_vtables_[kNullCid] = fake_handle.vtable();
-    builtin_vtables_[kDynamicCid] = fake_handle.vtable();
-    builtin_vtables_[kVoidCid] = fake_handle.vtable();
-    builtin_vtables_[kNeverCid] = fake_handle.vtable();
-  }
+  InitVtable<TypedDataView>(kByteDataViewCid);
+  InitVtable<TypedDataView>(kUnmodifiableByteDataViewCid);
+  InitVtable<LinkedHashBase>(kLinkedHashBaseCid);
+  InitVtable<Instance>(kByteBufferCid);
+  InitVtable<Instance>(kNullCid);
+  InitVtable<Instance>(kDynamicCid);
+  InitVtable<Instance>(kVoidCid);
+  InitVtable<Instance>(kNeverCid);
 }
 
 // V(Name, Instruction)
@@ -855,7 +797,6 @@ void Object::Init(IsolateGroup* isolate_group) {
   cls = Class::New<Field, RTN::Field>(isolate_group);
   cls = Class::New<Script, RTN::Script>(isolate_group);
   cls = Class::New<Library, RTN::Library>(isolate_group);
-  cls = Class::New<Namespace, RTN::Namespace>(isolate_group);
   cls = Class::New<KernelProgramInfo, RTN::KernelProgramInfo>(isolate_group);
   cls = Class::New<Code, RTN::Code>(isolate_group);
   cls = Class::New<Instructions, RTN::Instructions>(isolate_group);
@@ -1344,7 +1285,6 @@ void Object::FinishInit(IsolateGroup* isolate_group) {
   SET_CLASS_NAME(kFieldCid, Field);
   SET_CLASS_NAME(kScriptCid, Script);
   SET_CLASS_NAME(kLibraryCid, LibraryClass);
-  SET_CLASS_NAME(kNamespaceCid, Namespace);
   SET_CLASS_NAME(kKernelProgramInfoCid, KernelProgramInfo);
   SET_CLASS_NAME(kWeakSerializationReferenceCid, WeakSerializationReference);
   SET_CLASS_NAME(kWeakArrayCid, WeakArray);
@@ -1487,6 +1427,13 @@ void Object::VerifyBuiltinVtables() {
   for (intptr_t cid = kObjectCid; cid < kNumPredefinedCids; cid++) {
     if (table->HasValidClassAt(cid)) {
       ASSERT(builtin_vtables_[cid] != 0);
+    }
+    if (builtin_vtables_[cid] != 0) {
+      // The handle tag table must match the vtables.
+      char buf[sizeof(Object)];
+      Object* obj = reinterpret_cast<Object*>(&buf);
+      obj->set_vtable(builtin_vtables_[cid]);
+      ASSERT(obj->HandleTag() == builtin_handle_tags_[cid]);
     }
   }
 #endif
@@ -1748,8 +1695,9 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
         zone, Class::New<RecordType, RTN::RecordType>(isolate_group));
     const Class& type_parameter_cls = Class::Handle(
         zone, Class::New<TypeParameter, RTN::TypeParameter>(isolate_group));
-    const Class& library_prefix_cls = Class::Handle(
-        zone, Class::New<LibraryPrefix, RTN::LibraryPrefix>(isolate_group));
+    const Class& library_dependency_cls = Class::Handle(
+        zone,
+        Class::New<LibraryDependency, RTN::LibraryDependency>(isolate_group));
 
     // Pre-allocate the OneByteString class needed by the symbol table.
     cls = Class::NewStringClass(kOneByteStringCid, isolate_group);
@@ -1821,7 +1769,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     Library& isolate_lib = Library::Handle(
         zone, Library::LookupLibrary(thread, Symbols::DartIsolate()));
     if (isolate_lib.IsNull()) {
-      isolate_lib = Library::NewLibraryHelper(Symbols::DartIsolate(), true);
+      isolate_lib = Library::New(Symbols::DartIsolate());
       isolate_lib.SetLoadRequested();
       isolate_lib.Register(thread);
     }
@@ -1900,10 +1848,10 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     cls.set_name(Symbols::Never());
     object_store->set_never_class(cls);
 
-    ASSERT(!library_prefix_cls.IsNull());
-    RegisterPrivateClass(library_prefix_cls, Symbols::_LibraryPrefix(),
+    ASSERT(!library_dependency_cls.IsNull());
+    RegisterPrivateClass(library_dependency_cls, Symbols::_LibraryDependency(),
                          core_lib);
-    pending_classes.Add(library_prefix_cls);
+    pending_classes.Add(library_dependency_cls);
 
     RegisterPrivateClass(type_cls, Symbols::_Type(), core_lib);
     pending_classes.Add(type_cls);
@@ -1964,7 +1912,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     // MirrorReference there rather than the core library.
     lib = Library::LookupLibrary(thread, Symbols::DartMirrors());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartMirrors(), true);
+      lib = Library::New(Symbols::DartMirrors());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -1979,7 +1927,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     // collection classes (_Map, _ConstMap, _Set, _ConstSet) here.
     lib = Library::LookupLibrary(thread, Symbols::DartCompactHash());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartCompactHash(), true);
+      lib = Library::New(Symbols::DartCompactHash());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -2036,7 +1984,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     // Pre-register the collection library.
     lib = Library::LookupLibrary(thread, Symbols::DartCollection());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartCollection(), true);
+      lib = Library::New(Symbols::DartCollection());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -2046,7 +1994,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     // FutureOr there rather than the core library.
     lib = Library::LookupLibrary(thread, Symbols::DartAsync());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartAsync(), true);
+      lib = Library::New(Symbols::DartAsync());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -2069,7 +2017,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     // UserTag there rather than the core library.
     lib = Library::LookupLibrary(thread, Symbols::DartDeveloper());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartDeveloper(), true);
+      lib = Library::New(Symbols::DartDeveloper());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -2089,7 +2037,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     // can be hooked up before compiling it.
     lib = Library::LookupLibrary(thread, Symbols::DartTypedData());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartTypedData(), true);
+      lib = Library::New(Symbols::DartTypedData());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -2340,7 +2288,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
 
     lib = Library::LookupLibrary(thread, Symbols::DartFfi());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartFfi(), true);
+      lib = Library::New(Symbols::DartFfi());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -2402,7 +2350,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
     // FinalizerEntry there rather than the core library.
     lib = Library::LookupLibrary(thread, Symbols::DartInternal());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartInternal(), true);
+      lib = Library::New(Symbols::DartInternal());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -2417,7 +2365,7 @@ ErrorPtr Object::Init(IsolateGroup* isolate_group,
 
     lib = Library::LookupLibrary(thread, Symbols::DartVM());
     if (lib.IsNull()) {
-      lib = Library::NewLibraryHelper(Symbols::DartVM(), true);
+      lib = Library::New(Symbols::DartVM());
       lib.SetLoadRequested();
       lib.Register(thread);
     }
@@ -2959,12 +2907,6 @@ void Class::set_is_isolate_unsendable(bool value) const {
   set_state_bits(IsIsolateUnsendableBit::update(value, state_bits()));
 }
 
-void Class::set_is_isolate_unsendable_due_to_pragma(bool value) const {
-  ASSERT(IsolateGroup::Current()->program_lock()->IsCurrentThreadWriter());
-  set_state_bits(
-      IsIsolateUnsendableDueToPragmaBit::update(value, state_bits()));
-}
-
 void Class::set_is_deeply_immutable(bool value) const {
   ASSERT(IsolateGroup::Current()->program_lock()->IsCurrentThreadWriter());
   set_state_bits(IsDeeplyImmutableBit::update(value, state_bits()));
@@ -3271,8 +3213,9 @@ void Class::set_type_parameters(const TypeParameters& value) const {
          is_declared_in_bytecode() || is_prefinalized());
   if (!value.IsNull() && (declaration_type() != Type::null()) &&
       (Type::Handle(declaration_type()).arguments() == TypeArguments::null())) {
-    // An unfinalized non-generic class may have had its non-generic
-    // declaration_type_ copied during reload before becoming generic.
+    // A non-generic class becoming generic during Phase 2 reload loading may
+    // have had its old non-generic declaration_type_ copied by RegisterClass
+    // before Class::CheckReload rejects the reload.
     untag()->set_declaration_type<std::memory_order_release>(Type::null());
   }
   untag()->set_type_parameters(value.ptr());
@@ -3583,9 +3526,7 @@ UnboxedFieldBitmap Class::CalculateFieldOffsets() const {
     ASSERT(num_native_fields() == 0);
     const intptr_t num_native_fields = super.num_native_fields();
     set_num_native_fields(num_native_fields);
-    if (num_native_fields > 0 || is_isolate_unsendable_due_to_pragma()) {
-      set_is_isolate_unsendable(true);
-    }
+    ASSERT(num_native_fields == 0 || is_isolate_unsendable());
 
     host_bitmap = IsolateGroup::Current()->class_table()->GetUnboxedFieldsMapAt(
         super.id());
@@ -3990,8 +3931,8 @@ bool FindPragmaInMetadata(Thread* T,
                           const String& pragma_name,
                           bool multiple,
                           Object* options) {
-  auto IG = T->isolate_group();
-  auto Z = T->zone();
+  auto* const object_store = T->isolate_group()->object_store();
+  auto* const Z = T->zone();
 
   // If there is a compile-time error while evaluating the metadata, we will
   // simply claim there was no @pragma annotation.
@@ -4000,16 +3941,15 @@ bool FindPragmaInMetadata(Thread* T,
   }
   ASSERT(metadata_obj.IsArray());
 
-  auto& metadata = Array::Cast(metadata_obj);
-  auto& pragma_class = Class::Handle(Z, IG->object_store()->pragma_class());
+  const auto& metadata = Array::Cast(metadata_obj);
+  const auto& pragma_class = Class::Handle(Z, object_store->pragma_class());
   if (pragma_class.IsNull()) {
     // Precompiler may drop pragma class.
     return false;
   }
-  auto& pragma_name_field =
-      Field::Handle(Z, pragma_class.LookupField(Symbols::name()));
-  auto& pragma_options_field =
-      Field::Handle(Z, pragma_class.LookupField(Symbols::options()));
+  const auto& pragma_name_field = Field::Handle(Z, object_store->pragma_name());
+  const auto& pragma_options_field =
+      Field::Handle(Z, object_store->pragma_options());
 
   auto& pragma = Object::Handle(Z);
   bool found = false;
@@ -4790,38 +4730,12 @@ ObjectPtr Class::InvokeGetter(const String& getter_name,
 
   CHECK_ERROR(EnsureIsFinalized(thread));
 
-  // Note static fields do not have implicit getters.
   const Field& field = Field::Handle(zone, LookupStaticField(getter_name));
-
-  if (field.IsNull() || field.IsUninitialized()) {
-    const String& internal_getter_name =
-        String::Handle(zone, Field::GetterName(getter_name));
-    Function& getter =
-        Function::Handle(zone, LookupStaticFunction(internal_getter_name));
-
-    if (getter.IsNull() || (respect_reflectable && !getter.is_reflectable())) {
+  if (!field.IsNull()) {
+    if (respect_reflectable && !field.is_reflectable()) {
       if (for_invocation) {
-        // LookupStaticFunction(getter_name) has already failed in Invoke().
-        // Instead of throwing an NSM, indicate that no getter was found
-        // by returning a value that cannot be returned by a getter (here,
-        // the sentinel value).
         return Object::sentinel().ptr();
-      } else if (getter.IsNull()) {
-        getter = LookupStaticFunction(getter_name);
-        if (!getter.IsNull()) {
-          if (getter.SafeToClosurize()) {
-            if (check_is_entrypoint) {
-              CHECK_ERROR(
-                  getter.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
-            }
-            // Looking for a getter but found a regular method: closurize it.
-            const Function& closure_function =
-                Function::Handle(zone, getter.ImplicitClosureFunction());
-            return closure_function.ImplicitStaticClosure();
-          }
-        }
       }
-
       return ThrowNoSuchMethod(AbstractType::Handle(zone, RareType()),
                                getter_name, Object::null_array(),
                                Object::null_array(), InvocationMirror::kStatic,
@@ -4829,18 +4743,52 @@ ObjectPtr Class::InvokeGetter(const String& getter_name,
     }
 
     if (check_is_entrypoint) {
-      CHECK_ERROR(getter.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+      CHECK_ERROR(field.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
     }
 
-    // Invoke the getter and return the result.
-    return DartEntry::InvokeFunction(getter, Object::empty_array());
+    CHECK_ERROR(field.InitializeStatic());
+    return field.StaticValue();
+  }
+
+  const String& internal_getter_name =
+      String::Handle(zone, Field::GetterName(getter_name));
+  Function& getter =
+      Function::Handle(zone, LookupStaticFunction(internal_getter_name));
+
+  if (getter.IsNull() || (respect_reflectable && !getter.is_reflectable())) {
+    if (for_invocation) {
+      // LookupStaticFunction(getter_name) has already failed in Invoke().
+      // Instead of throwing an NSM, indicate that no getter was found
+      // by returning a value that cannot be returned by a getter (here,
+      // the sentinel value).
+      return Object::sentinel().ptr();
+    } else if (getter.IsNull()) {
+      getter = LookupStaticFunction(getter_name);
+      if (!getter.IsNull()) {
+        if (getter.SafeToClosurize()) {
+          if (check_is_entrypoint) {
+            CHECK_ERROR(getter.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+          }
+          // Looking for a getter but found a regular method: closurize it.
+          const Function& closure_function =
+              Function::Handle(zone, getter.ImplicitClosureFunction());
+          return closure_function.ImplicitStaticClosure();
+        }
+      }
+    }
+
+    return ThrowNoSuchMethod(AbstractType::Handle(zone, RareType()),
+                             getter_name, Object::null_array(),
+                             Object::null_array(), InvocationMirror::kStatic,
+                             InvocationMirror::kGetter);
   }
 
   if (check_is_entrypoint) {
-    CHECK_ERROR(field.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+    CHECK_ERROR(getter.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
   }
 
-  return field.StaticValue();
+  // Invoke the getter and return the result.
+  return DartEntry::InvokeFunction(getter, Object::empty_array());
 }
 
 ObjectPtr Class::InvokeSetter(const String& setter_name,
@@ -5771,10 +5719,8 @@ const char* Class::GenerateUserVisibleName() const {
       return Symbols::Script().ToCString();
     case kLibraryCid:
       return Symbols::Library().ToCString();
-    case kLibraryPrefixCid:
-      return Symbols::LibraryPrefix().ToCString();
-    case kNamespaceCid:
-      return Symbols::Namespace().ToCString();
+    case kLibraryDependencyCid:
+      return Symbols::LibraryDependency().ToCString();
     case kKernelProgramInfoCid:
       return Symbols::KernelProgramInfo().ToCString();
     case kWeakSerializationReferenceCid:
@@ -12703,10 +12649,7 @@ bool Field::IsConsistentWith(const Field& other) const {
 }
 
 bool Field::IsUninitialized() const {
-  Thread* thread = Thread::Current();
-  const FieldTable* field_table = thread->isolate()->field_table();
-  const ObjectPtr raw_value = field_table->At(field_id());
-  return raw_value == Object::sentinel().ptr();
+  return StaticValue() == Object::sentinel().ptr();
 }
 
 FunctionPtr Field::EnsureInitializerFunction() const {
@@ -12855,31 +12798,63 @@ ErrorPtr Field::InitializeInstance(const Instance& instance) const {
   return Error::null();
 }
 
+static ErrorPtr CreateLateFieldError(Exceptions::ExceptionType type,
+                                     const String& field_name) {
+  Thread* thread = Thread::Current();
+  Zone* zone = thread->zone();
+  const Array& args = Array::Handle(zone, Array::New(1));
+  args.SetAt(0, field_name);
+  const Object& exception =
+      Object::Handle(zone, Exceptions::Create(type, args));
+  if (exception.IsError()) {
+    return Error::Cast(exception).ptr();
+  }
+  return UnhandledException::New(Instance::Cast(exception),
+                                 StackTrace::Handle(zone));
+}
+
 ErrorPtr Field::InitializeStatic() const {
   ASSERT(IsOriginal());
   ASSERT(is_static());
-  if (StaticValue() == Object::sentinel().ptr()) {
-    ASSERT(is_late());
-    auto& value = Object::Handle();
+  if (StaticValue() != Object::sentinel().ptr()) {
+    return Error::null();
+  }
+  ASSERT(is_late());
+
+  auto initialize = [&]() -> ErrorPtr {
     if (!has_initializer()) {
-      Exceptions::ThrowLateFieldNotInitialized(String::Handle(name()));
-      UNREACHABLE();
+      return CreateLateFieldError(Exceptions::kLateFieldNotInitialized,
+                                  String::Handle(name()));
     }
-    value = EvaluateInitializer();
+    const auto& value = Object::Handle(EvaluateInitializer());
     if (value.IsError()) {
       return Error::Cast(value).ptr();
     }
     if (is_final() && (StaticValue() != Object::sentinel().ptr())) {
-      Exceptions::ThrowLateFieldAssignedDuringInitialization(
+      return CreateLateFieldError(
+          Exceptions::kLateFieldAssignedDuringInitialization,
           String::Handle(name()));
-      UNREACHABLE();
     }
     ASSERT(value.IsNull() || value.IsInstance());
     SetStaticValue(value.IsNull() ? Instance::null_instance()
                                   : Instance::Cast(value));
     return Error::null();
+  };
+
+  if (is_shared()) {
+    Thread* thread = Thread::Current();
+    // Running the initializer means running arbitrary Dart code that might
+    // yield to a reload safepoint or have its active mutator slot stolen. Make
+    // sure we likewise yield while waiting for the lock to avoid the holder of
+    // the lock being blocked on locker-waiters for reload or a mutator slot.
+    ReloadableStealableWriteRwLocker locker(
+        thread, thread->isolate_group()->shared_field_initializer_rwlock());
+    if (StaticValue() != Object::sentinel().ptr()) {
+      return Error::null();
+    }
+    return initialize();
   }
-  return Error::null();
+  return initialize();
 }
 
 ObjectPtr Field::StaticConstFieldValue() const {
@@ -14176,21 +14151,6 @@ void ClassDictionaryIterator::MoveToNextClass() {
   }
 }
 
-static void ReportTooManyImports(const Library& lib) {
-  const String& url = String::Handle(lib.url());
-  Report::MessageF(Report::kError, Script::Handle(lib.LookupScript(url)),
-                   TokenPosition::kNoSource, Report::AtLocation,
-                   "too many imports in library '%s'", url.ToCString());
-  UNREACHABLE();
-}
-
-void Library::set_num_imports(intptr_t value) const {
-  if (!Utils::IsUint(16, value)) {
-    ReportTooManyImports(*this);
-  }
-  StoreNonPointer(&untag()->num_imports_, value);
-}
-
 void Library::set_name(const String& name) const {
   ASSERT(name.IsSymbol());
   untag()->set_name(name.ptr());
@@ -14255,7 +14215,7 @@ void Library::AddMetadata(const Object& declaration,
 
 void Library::AddMetadata(const Object& declaration,
                           const Object& metadata_value) const {
-#if defined(DART_PRECOMPILED_RUNTIME)
+#if defined(DART_PRECOMPILED_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
   UNREACHABLE();
 #else
   Thread* thread = Thread::Current();
@@ -14264,16 +14224,17 @@ void Library::AddMetadata(const Object& declaration,
   MetadataMap map(metadata());
   map.UpdateOrInsert(declaration, metadata_value);
   set_metadata(map.Release());
-#endif  // defined(DART_PRECOMPILED_RUNTIME)
+#endif  // defined(DART_PRECOMPILED_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
 }
 
 ObjectPtr Library::GetMetadata(const Object& declaration) const {
-#if defined(DART_PRECOMPILED_RUNTIME)
+#if defined(DART_PRECOMPILED_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
   return Object::empty_array().ptr();
 #else
   RELEASE_ASSERT(declaration.IsClass() || declaration.IsField() ||
                  declaration.IsFunction() || declaration.IsLibrary() ||
-                 declaration.IsTypeParameter() || declaration.IsNamespace());
+                 declaration.IsTypeParameter() ||
+                 declaration.IsLibraryDependency());
 
   auto thread = Thread::Current();
   auto zone = thread->zone();
@@ -14289,6 +14250,9 @@ ObjectPtr Library::GetMetadata(const Object& declaration) const {
   Object& value = Object::Handle(zone);
   {
     SafepointReadRwLocker ml(thread, thread->isolate_group()->program_lock());
+    if (metadata() == Array::null()) {
+      return Object::empty_array().ptr();
+    }
     MetadataMap map(metadata());
     value = map.GetOrNull(declaration);
     set_metadata(map.Release());
@@ -14302,6 +14266,10 @@ ObjectPtr Library::GetMetadata(const Object& declaration) const {
     ASSERT(value.IsArray() || value.IsLanguageError());
     return value.ptr();
   }
+#if defined(DART_PRECOMPILED_RUNTIME)
+  UNREACHABLE();
+  return Object::empty_array().ptr();
+#else
   const auto& smi_value = Smi::Cast(value);
   intptr_t kernel_offset = smi_value.Value();
   ASSERT(kernel_offset > 0);
@@ -14309,7 +14277,7 @@ ObjectPtr Library::GetMetadata(const Object& declaration) const {
       zone, kernel::EvaluateMetadata(
                 *this, kernel_offset,
                 /* is_annotations_offset = */ declaration.IsLibrary() ||
-                    declaration.IsNamespace()));
+                    declaration.IsLibraryDependency()));
   if (evaluated_value.IsArray() || evaluated_value.IsNull() ||
       evaluated_value.IsLanguageError()) {
     ASSERT(evaluated_value.ptr() != Object::empty_array().ptr());
@@ -14324,6 +14292,7 @@ ObjectPtr Library::GetMetadata(const Object& declaration) const {
   }
   return evaluated_value.ptr();
 #endif  // defined(DART_PRECOMPILED_RUNTIME)
+#endif  // defined(DART_PRECOMPILED_RUNTIME) && !defined(DART_DYNAMIC_MODULES)
 }
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
@@ -14449,8 +14418,7 @@ void Library::RehashDictionary(const Array& old_dict,
 
 void Library::AddObject(const Object& obj, const String& name) const {
   ASSERT(Thread::Current()->IsDartMutatorThread());
-  ASSERT(obj.IsClass() || obj.IsFunction() || obj.IsField() ||
-         obj.IsLibraryPrefix());
+  ASSERT(obj.IsClass() || obj.IsFunction() || obj.IsField());
   ASSERT(name.Equals(String::Handle(obj.DictionaryName())));
   ASSERT(LookupLocalObject(name) == Object::null());
   const Array& dict = Array::Handle(dictionary());
@@ -14732,14 +14700,6 @@ ClassPtr Library::LookupClassAllowPrivate(const String& name) const {
   return Class::null();
 }
 
-LibraryPrefixPtr Library::LookupLocalLibraryPrefix(const String& name) const {
-  const Object& obj = Object::Handle(LookupLocalObject(name));
-  if (obj.IsLibraryPrefix()) {
-    return LibraryPrefix::Cast(obj).ptr();
-  }
-  return LibraryPrefix::null();
-}
-
 void Library::set_toplevel_class(const Class& value) const {
   ASSERT(untag()->toplevel_class() == Class::null());
   untag()->set_toplevel_class(value.ptr());
@@ -14757,56 +14717,13 @@ void Library::set_metadata(const Array& value) const {
   }
 }
 
-LibraryPtr Library::ImportLibraryAt(intptr_t index) const {
-  Namespace& import = Namespace::Handle(ImportAt(index));
-  if (import.IsNull()) {
-    return Library::null();
-  }
-  return import.target();
-}
-
-NamespacePtr Library::ImportAt(intptr_t index) const {
-  if ((index < 0) || index >= num_imports()) {
-    return Namespace::null();
-  }
-  const Array& import_list = Array::Handle(imports());
-  return Namespace::RawCast(import_list.At(index));
-}
-
 void Library::DropDependenciesAndCaches() const {
-  untag()->set_imports(Object::empty_array().ptr());
-  untag()->set_exports(Object::empty_array().ptr());
-  StoreNonPointer(&untag()->num_imports_, 0);
   untag()->set_loaded_scripts(Array::null());
   untag()->set_dependencies(Array::null());
 #if defined(PRODUCT)
   // used_scripts is only used by vm-service.
   untag()->set_used_scripts(GrowableObjectArray::null());
 #endif
-}
-
-void Library::AddImport(const Namespace& ns) const {
-  Array& imports = Array::Handle(this->imports());
-  intptr_t capacity = imports.Length();
-  if (num_imports() == capacity) {
-    capacity = capacity + kImportsCapacityIncrement + (capacity >> 2);
-    imports = Array::Grow(imports, capacity);
-    untag()->set_imports(imports.ptr());
-  }
-  intptr_t index = num_imports();
-  imports.SetAt(index, ns);
-  set_num_imports(index + 1);
-}
-
-// We add one namespace at a time to the exports array and don't
-// pre-allocate any unused capacity. The assumption is that
-// re-exports are quite rare.
-void Library::AddExport(const Namespace& ns) const {
-  Array& exports = Array::Handle(this->exports());
-  intptr_t num_exports = exports.Length();
-  exports = Array::Grow(exports, num_exports + 1);
-  untag()->set_exports(exports.ptr());
-  exports.SetAt(num_exports, ns);
 }
 
 static ArrayPtr NewDictionary(intptr_t initial_size) {
@@ -14827,20 +14744,13 @@ void Library::InitClassDictionary() const {
   untag()->set_dictionary(dictionary.ptr());
 }
 
-void Library::InitImportList() const {
-  const Array& imports =
-      Array::Handle(Array::New(kInitialImportsCapacity, Heap::kOld));
-  untag()->set_imports(imports.ptr());
-  StoreNonPointer(&untag()->num_imports_, 0);
-}
-
 LibraryPtr Library::New() {
   ASSERT(IsolateGroup::Current()->class_table()->At(kLibraryCid) !=
          Class::null());
   return Object::Allocate<Library>(Heap::kOld);
 }
 
-LibraryPtr Library::NewLibraryHelper(const String& url, bool import_core_lib) {
+LibraryPtr Library::New(const String& url) {
   Thread* thread = Thread::Current();
   Zone* zone = thread->zone();
   ASSERT(thread->IsDartMutatorThread());
@@ -14858,8 +14768,7 @@ LibraryPtr Library::NewLibraryHelper(const String& url, bool import_core_lib) {
   GrowableObjectArray& list = GrowableObjectArray::Handle(zone);
   list = GrowableObjectArray::New(Object::empty_array(), Heap::kOld);
   result.untag()->set_used_scripts(list.ptr());
-  result.untag()->set_imports(Object::empty_array().ptr());
-  result.untag()->set_exports(Object::empty_array().ptr());
+  result.untag()->set_dependencies(Array::null());
   NOT_IN_PRECOMPILED_RUNTIME(
       result.untag()->set_kernel_program_info(KernelProgramInfo::null()));
   result.untag()->set_loaded_scripts(Array::null());
@@ -14886,21 +14795,8 @@ LibraryPtr Library::NewLibraryHelper(const String& url, bool import_core_lib) {
                          UntaggedLibrary::kAllocated);
   result.StoreNonPointer(&result.untag()->index_, -1);
   result.InitClassDictionary();
-  result.InitImportList();
   result.AllocatePrivateKey();
-  if (import_core_lib) {
-    const Library& core_lib = Library::Handle(zone, Library::CoreLibrary());
-    ASSERT(!core_lib.IsNull());
-    const Namespace& ns =
-        Namespace::Handle(zone, Namespace::New(core_lib, Object::null_array(),
-                                               Object::null_array(), result));
-    result.AddImport(ns);
-  }
   return result.ptr();
-}
-
-LibraryPtr Library::New(const String& url) {
-  return NewLibraryHelper(url, false);
 }
 
 void Library::set_flags(uint8_t flags) const {
@@ -14911,8 +14807,7 @@ void Library::InitCoreLibrary(IsolateGroup* isolate_group) {
   Thread* thread = Thread::Current();
   Zone* zone = thread->zone();
   const String& core_lib_url = Symbols::DartCore();
-  const Library& core_lib =
-      Library::Handle(zone, Library::NewLibraryHelper(core_lib_url, false));
+  const Library& core_lib = Library::Handle(zone, Library::New(core_lib_url));
   core_lib.SetLoadRequested();
   core_lib.Register(thread);
   isolate_group->object_store()->set_bootstrap_library(ObjectStore::kCore,
@@ -14964,47 +14859,48 @@ ObjectPtr Library::InvokeGetter(const String& getter_name,
                                 bool for_invocation) const {
   EnsureTopLevelClassIsFinalized();
   Object& obj = Object::Handle(LookupLocalObject(getter_name));
-  Function& getter = Function::Handle();
   if (obj.IsField()) {
     const Field& field = Field::Cast(obj);
-    if (!field.IsUninitialized()) {
-      if (check_is_entrypoint) {
-        CHECK_ERROR(field.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+    if (respect_reflectable && !field.is_reflectable()) {
+      if (for_invocation) {
+        return Object::sentinel().ptr();
       }
-      return field.StaticValue();
+      return ThrowNoSuchMethod(Object::null_string(), getter_name,
+                               Object::null_array(), Object::null_array(),
+                               InvocationMirror::kTopLevel,
+                               InvocationMirror::kGetter);
     }
-    // An uninitialized field was found.  Check for a getter in the field's
-    // owner class.
-    const Class& klass = Class::Handle(field.Owner());
-    const String& internal_getter_name =
-        String::Handle(Field::GetterName(getter_name));
-    getter = klass.LookupStaticFunction(internal_getter_name);
-  } else {
-    // No field found. Check for a getter in the lib.
-    const String& internal_getter_name =
-        String::Handle(Field::GetterName(getter_name));
-    obj = LookupLocalObject(internal_getter_name);
+    if (check_is_entrypoint) {
+      CHECK_ERROR(field.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
+    }
+    CHECK_ERROR(field.InitializeStatic());
+    return field.StaticValue();
+  }
+
+  // No field found. Check for a getter in the lib.
+  Function& getter = Function::Handle();
+  const String& internal_getter_name =
+      String::Handle(Field::GetterName(getter_name));
+  obj = LookupLocalObject(internal_getter_name);
+  if (obj.IsFunction()) {
+    getter = Function::Cast(obj).ptr();
+  } else if (!for_invocation) {
+    // No need to re-lookup the getter name if coming from Invoke(), since
+    // it already failed there.
+    obj = LookupLocalObject(getter_name);
     if (obj.IsFunction()) {
-      getter = Function::Cast(obj).ptr();
-    } else if (!for_invocation) {
-      // No need to re-lookup the getter name if coming from Invoke(), since
-      // it already failed there.
-      obj = LookupLocalObject(getter_name);
-      if (obj.IsFunction()) {
-        const auto& function = Function::Cast(obj);
-        if (function.SafeToClosurize()) {
-          // The main function of the root library always has a retained
-          // implicit static closure.
-          if (check_is_entrypoint &&
-              !IsLookupOfMainFunctionInRootLibrary(*this, getter_name)) {
-            CHECK_ERROR(
-                function.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
-          }
-          // Looking for a getter but found a regular method: closurize it.
-          const auto& closure_function =
-              Function::Handle(function.ImplicitClosureFunction());
-          return closure_function.ImplicitStaticClosure();
+      const auto& function = Function::Cast(obj);
+      if (function.SafeToClosurize()) {
+        // The main function of the root library always has a retained
+        // implicit static closure.
+        if (check_is_entrypoint &&
+            !IsLookupOfMainFunctionInRootLibrary(*this, getter_name)) {
+          CHECK_ERROR(function.VerifyEntryPoint(EntryPointPragma::kGetterOnly));
         }
+        // Looking for a getter but found a regular method: closurize it.
+        const auto& closure_function =
+            Function::Handle(function.ImplicitClosureFunction());
+        return closure_function.ImplicitStaticClosure();
       }
     }
   }
@@ -15171,8 +15067,8 @@ void Library::InitNativeWrappersLibrary(IsolateGroup* isolate_group,
   Thread* thread = Thread::Current();
   Zone* zone = thread->zone();
   const String& native_flds_lib_url = Symbols::DartNativeWrappers();
-  const Library& native_flds_lib = Library::Handle(
-      zone, Library::NewLibraryHelper(native_flds_lib_url, false));
+  const Library& native_flds_lib =
+      Library::Handle(zone, Library::New(native_flds_lib_url));
   const String& native_flds_lib_name = Symbols::DartNativeWrappersLibName();
   native_flds_lib.SetName(native_flds_lib_name);
   native_flds_lib.SetLoadRequested();
@@ -15474,191 +15370,45 @@ const char* Library::ToCString() const {
                      name.ToCString());
 }
 
-LibraryPtr LibraryPrefix::GetLibrary(int index) const {
-  if ((index >= 0) || (index < num_imports())) {
-    const Array& imports = Array::Handle(this->imports());
-    Namespace& import = Namespace::Handle();
-    import ^= imports.At(index);
-    return import.target();
-  }
-  return Library::null();
-}
-
-void LibraryPrefix::AddImport(const Namespace& import) const {
-  intptr_t num_current_imports = num_imports();
-
-  // Prefixes with deferred libraries can only contain one library.
-  ASSERT((num_current_imports == 0) || !is_deferred_load());
-
-  // The library needs to be added to the list.
-  Array& imports = Array::Handle(this->imports());
-  const intptr_t length = (imports.IsNull()) ? 0 : imports.Length();
-  // Grow the list if it is full.
-  if (num_current_imports >= length) {
-    const intptr_t new_length = length + kIncrementSize + (length >> 2);
-    imports = Array::Grow(imports, new_length, Heap::kOld);
-    set_imports(imports);
-  }
-  imports.SetAt(num_current_imports, import);
-  set_num_imports(num_current_imports + 1);
-}
-
-LibraryPrefixPtr LibraryPrefix::New() {
-  return Object::Allocate<LibraryPrefix>(Heap::kOld);
-}
-
-LibraryPrefixPtr LibraryPrefix::New(const String& name,
-                                    const Namespace& import,
-                                    bool deferred_load,
-                                    const Library& importer) {
-  const LibraryPrefix& result = LibraryPrefix::Handle(LibraryPrefix::New());
-  result.set_name(name);
-  result.set_num_imports(0);
-  result.set_importer(importer);
-  result.StoreNonPointer(&result.untag()->is_deferred_load_, deferred_load);
-  result.set_imports(Array::Handle(Array::New(kInitialSize)));
-  result.AddImport(import);
-  return result.ptr();
-}
-
-void LibraryPrefix::set_name(const String& value) const {
-  ASSERT(value.IsSymbol());
-  untag()->set_name(value.ptr());
-}
-
-void LibraryPrefix::set_imports(const Array& value) const {
-  untag()->set_imports(value.ptr());
-}
-
-void LibraryPrefix::set_num_imports(intptr_t value) const {
-  if (!Utils::IsUint(16, value)) {
-    ReportTooManyImports(Library::Handle(importer()));
-  }
-  StoreNonPointer(&untag()->num_imports_, value);
-}
-
-void LibraryPrefix::set_importer(const Library& value) const {
-  untag()->set_importer(value.ptr());
-}
-
-const char* LibraryPrefix::ToCString() const {
-  const String& prefix = String::Handle(name());
-  return prefix.ToCString();
-}
-
-const char* Namespace::ToCString() const {
-  const Library& lib = Library::Handle(target());
-  return OS::SCreate(Thread::Current()->zone(), "Namespace for library '%s'",
-                     lib.ToCString());
-}
-
-bool Namespace::HidesName(const String& name) const {
-  // Quick check for common case with no combinators.
-  if (hide_names() == show_names()) {
-    ASSERT(hide_names() == Array::null());
-    return false;
-  }
-  const String* plain_name = &name;
-  if (Field::IsGetterName(name)) {
-    plain_name = &String::Handle(Field::NameFromGetter(name));
-  } else if (Field::IsSetterName(name)) {
-    plain_name = &String::Handle(Field::NameFromSetter(name));
-  }
-  // Check whether the name is in the list of explicitly hidden names.
-  if (hide_names() != Array::null()) {
-    const Array& names = Array::Handle(hide_names());
-    String& hidden = String::Handle();
-    intptr_t num_names = names.Length();
-    for (intptr_t i = 0; i < num_names; i++) {
-      hidden ^= names.At(i);
-      if (plain_name->Equals(hidden)) {
-        return true;
-      }
-    }
-  }
-  // The name is not explicitly hidden. Now check whether it is in the
-  // list of explicitly visible names, if there is one.
-  if (show_names() != Array::null()) {
-    const Array& names = Array::Handle(show_names());
-    String& shown = String::Handle();
-    intptr_t num_names = names.Length();
-    for (intptr_t i = 0; i < num_names; i++) {
-      shown ^= names.At(i);
-      if (plain_name->Equals(shown)) {
-        return false;
-      }
-    }
-    // There is a list of visible names. The name we're looking for is not
-    // contained in the list, so it is hidden.
-    return true;
-  }
-  // The name is not filtered out.
-  return false;
-}
-
-// Look up object with given name in library and filter out hidden
-// names. Also look up getters and setters.
-ObjectPtr Namespace::Lookup(const String& name,
-                            ZoneGrowableArray<intptr_t>* trail) const {
-  Zone* zone = Thread::Current()->zone();
-  const Library& lib = Library::Handle(zone, target());
-
-  if (trail != nullptr) {
-    // Look for cycle in reexport graph.
-    for (int i = 0; i < trail->length(); i++) {
-      if (trail->At(i) == lib.index()) {
-        for (int j = i + 1; j < trail->length(); j++) {
-          (*trail)[j] = -1;
-        }
-        return Object::null();
-      }
-    }
-  }
-
-  lib.EnsureTopLevelClassIsFinalized();
-
-  intptr_t ignore = 0;
-  // Lookup the name in the library's symbols.
-  Object& obj = Object::Handle(zone, lib.LookupEntry(name, &ignore));
-  if (!Field::IsGetterName(name) && !Field::IsSetterName(name) &&
-      (obj.IsNull() || obj.IsLibraryPrefix())) {
-    String& accessor_name = String::Handle(zone);
-    accessor_name = Field::LookupGetterSymbol(name);
-    if (!accessor_name.IsNull()) {
-      obj = lib.LookupEntry(accessor_name, &ignore);
-    }
-    if (obj.IsNull()) {
-      accessor_name = Field::LookupSetterSymbol(name);
-      if (!accessor_name.IsNull()) {
-        obj = lib.LookupEntry(accessor_name, &ignore);
-      }
-    }
-  }
-
-  if (obj.IsNull() || HidesName(name) || obj.IsLibraryPrefix()) {
-    return Object::null();
-  }
-  return obj.ptr();
-}
-
-NamespacePtr Namespace::New() {
-  ASSERT(IsolateGroup::Current()->class_table()->At(kNamespaceCid) !=
+LibraryDependencyPtr LibraryDependency::New() {
+  ASSERT(IsolateGroup::Current()->class_table()->At(kLibraryDependencyCid) !=
          Class::null());
-  return Object::Allocate<Namespace>(Heap::kOld);
+  return Object::Allocate<LibraryDependency>(Heap::kOld);
 }
 
-NamespacePtr Namespace::New(const Library& target,
-                            const Array& show_names,
-                            const Array& hide_names,
-                            const Library& owner) {
+LibraryDependencyPtr LibraryDependency::New(const Library& target,
+                                            const Library& owner,
+                                            const String& prefix_name,
+                                            const Array& show_names,
+                                            const Array& hide_names,
+                                            bool is_export,
+                                            bool is_deferred) {
+  ASSERT(prefix_name.IsNull() || prefix_name.IsSymbol());
   ASSERT(show_names.IsNull() || (show_names.Length() > 0));
   ASSERT(hide_names.IsNull() || (hide_names.Length() > 0));
-  const Namespace& result = Namespace::Handle(Namespace::New());
+  ASSERT(!is_export || (prefix_name.IsNull() && !is_deferred));
+  const LibraryDependency& result =
+      LibraryDependency::Handle(LibraryDependency::New());
   result.untag()->set_target(target.ptr());
+  result.untag()->set_prefix_name(prefix_name.ptr());
+  result.untag()->set_owner(owner.ptr());
   result.untag()->set_show_names(show_names.ptr());
   result.untag()->set_hide_names(hide_names.ptr());
-  result.untag()->set_owner(owner.ptr());
+  uint8_t flags = 0;
+  flags = UntaggedLibraryDependency::ExportBit::update(is_export, flags);
+  flags = UntaggedLibraryDependency::DeferredBit::update(is_deferred, flags);
+  result.StoreNonPointer(&result.untag()->flags_, flags);
   return result.ptr();
+}
+
+const char* LibraryDependency::ToCString() const {
+  const String& prefix = String::Handle(prefix_name());
+  if (!prefix.IsNull()) {
+    return prefix.ToCString();
+  }
+  const Library& lib = Library::Handle(target());
+  return OS::SCreate(Thread::Current()->zone(),
+                     "LibraryDependency for library '%s'", lib.ToCString());
 }
 
 KernelProgramInfoPtr KernelProgramInfo::New() {
@@ -23678,8 +23428,12 @@ AbstractTypePtr TypeParameter::InstantiateFrom(
       } else {
         result = ptr();
       }
+      // Only a non-nullable type parameter bound can instantiate to Never
+      // (normalizing 'X extends Never' to 'Never'). Other bounds such as
+      // F-bounded types like 'R extends List<R>' cannot instantiate to Never,
+      // and instantiating them here would cause infinite recursion.
       AbstractType& upper_bound = AbstractType::Handle(zone, bound());
-      if (!upper_bound.IsInstantiated()) {
+      if (upper_bound.IsTypeParameter() && upper_bound.IsNonNullable()) {
         upper_bound = upper_bound.InstantiateFrom(
             instantiator_type_arguments, function_type_arguments,
             num_free_fun_type_params, space, function_type_mapping);
@@ -25909,21 +25663,19 @@ const char* Map::ToCString() const {
       Length());
 }
 
+intptr_t LinkedHashBase::ComputeHashMask(intptr_t data_length, bool is_map) {
+  const intptr_t rounded_length = Utils::RoundUpToPowerOfTwo(data_length);
+  const intptr_t index_size_mult = is_map ? 1 : 2;
+  const intptr_t index_size = Utils::Maximum(LinkedHashBase::kInitialIndexSize,
+                                             rounded_length * index_size_mult);
+  ASSERT(Utils::IsPowerOfTwo(index_size));
+  return IndexSizeToHashMask(index_size);
+}
+
 void LinkedHashBase::ComputeAndSetHashMask() const {
   ASSERT(IsImmutable());
   ASSERT_EQUAL(Smi::Value(deleted_keys()), 0);
-  Thread* const thread = Thread::Current();
-  Zone* const zone = thread->zone();
-
-  const auto& data_array = Array::Handle(zone, data());
-  const intptr_t data_length = Utils::RoundUpToPowerOfTwo(data_array.Length());
-  const intptr_t index_size_mult = IsMap() ? 1 : 2;
-  const intptr_t index_size = Utils::Maximum(LinkedHashBase::kInitialIndexSize,
-                                             data_length * index_size_mult);
-  ASSERT(Utils::IsPowerOfTwo(index_size));
-
-  const intptr_t hash_mask = IndexSizeToHashMask(index_size);
-  set_hash_mask(hash_mask);
+  set_hash_mask(ComputeHashMask(Array::LengthOf(data()), IsMap()));
 }
 
 bool LinkedHashBase::CanonicalizeEquals(const Instance& other) const {
@@ -26390,20 +26142,12 @@ FinalizablePersistentHandle* ExternalTypedData::AddFinalizer(
   return dart::AddFinalizer(*this, peer, callback, external_size);
 }
 
-ExternalTypedDataPtr ExternalTypedData::New(
-    intptr_t class_id,
-    uint8_t* data,
-    intptr_t len,
-    Heap::Space space,
-    bool perform_eager_msan_initialization_check) {
+ExternalTypedDataPtr ExternalTypedData::New(intptr_t class_id,
+                                            uint8_t* data,
+                                            intptr_t len,
+                                            Heap::Space space) {
   if (len < 0 || len > ExternalTypedData::MaxElements(class_id)) {
     FATAL("Fatal error in ExternalTypedData::New: invalid len %" Pd "\n", len);
-  }
-
-  if (perform_eager_msan_initialization_check) {
-    // Once the TypedData is created, Dart might read this memory. Check for
-    // initialization at construction to make it easier to track the source.
-    MSAN_CHECK_INITIALIZED(data, len);
   }
 
   const auto& result = ExternalTypedData::Handle(

@@ -1113,13 +1113,9 @@ class DocTestIncrementalCompiler extends IncrementalCompiler {
           loader: loader,
           resolveInLibrary: libraryBuilder,
           conditionalImportSupported: true,
-          isAugmenting: false,
-          forPatchLibrary: false,
-          readAsPart: false,
-          referenceIsPartOwner: null,
+          readKind: .entryPoint,
           packageUri: null,
           indexedLibrary: null,
-          augmentationRoot: null,
           mayImplementRestrictedTypes: false,
           importability: Importability.always,
         );
@@ -1203,11 +1199,8 @@ class DocTestSourceLoader extends SourceLoader {
     Uri? packageUri,
     required Uri originImportUri,
     required LanguageVersion packageLanguageVersion,
-    SourceCompilationUnit? origin,
     IndexedLibrary? referencesFromIndex,
-    bool? referenceIsPartOwner,
-    bool isPatch = false,
-    required bool readAsPart,
+    required SourceCompilationUnitReadKind readKind,
     required bool mayImplementRestrictedTypes,
   }) {
     if (importUri == DocTestIncrementalCompiler.dartDocTestUri) {
@@ -1227,11 +1220,8 @@ class DocTestSourceLoader extends SourceLoader {
       packageUri: packageUri,
       originImportUri: originImportUri,
       packageLanguageVersion: packageLanguageVersion,
-      origin: origin,
       referencesFromIndex: referencesFromIndex,
-      referenceIsPartOwner: referenceIsPartOwner,
-      isPatch: isPatch,
-      readAsPart: readAsPart,
+      readKind: readKind,
       mayImplementRestrictedTypes: mayImplementRestrictedTypes,
     );
   }

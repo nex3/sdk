@@ -56,7 +56,7 @@ extension AstNodeExtension on AstNode {
         case FunctionExpression():
           return node;
         case LocalFunctionDeclaration() ||
-            ConstructorDeclaration2() ||
+            InBodyConstructorDeclaration() ||
             GetterDeclaration() ||
             MethodDeclaration2() ||
             OperatorDeclaration() ||
@@ -93,7 +93,7 @@ extension AstNodeExtension on AstNode {
       if (node is LocalFunctionDeclaration) {
         return node.declaredFragment?.element;
       }
-      if (node is ConstructorDeclaration2) {
+      if (node is InBodyConstructorDeclaration) {
         return node.declaredFragment?.element;
       }
       if (node is MethodDeclarationV1OriginImpl) {
@@ -334,7 +334,7 @@ extension FieldDeclarationExtension on FieldDeclaration {
 }
 
 extension FieldsDeclarationExtension on FieldsDeclaration {
-  Element get firstVariableElement => fields.first.declaredFragment!.element;
+  Element get firstVariableElement => variables.first.declaredFragment!.element;
 }
 
 extension InterpolationExpressionExtension on InterpolationExpression {

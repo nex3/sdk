@@ -479,6 +479,32 @@ class IsolateGroup : public IntrusiveDListEntry<IsolateGroup> {
                    kWordSize);
     return OFFSET_OF(IsolateGroup, cached_class_table_bases_ta_);
   }
+
+  classid_t** cached_class_table_interfaces() {
+    return cached_class_table_interfaces_.load();
+  }
+  void set_cached_class_table_interfaces(
+      classid_t** cached_class_table_interfaces) {
+    cached_class_table_interfaces_.store(cached_class_table_interfaces);
+  }
+  static intptr_t cached_class_table_interfaces_offset() {
+    COMPILE_ASSERT(sizeof(IsolateGroup::cached_class_table_interfaces_) ==
+                   kWordSize);
+    return OFFSET_OF(IsolateGroup, cached_class_table_interfaces_);
+  }
+
+  ArrayPtr* cached_class_table_interfaces_ta() {
+    return cached_class_table_interfaces_ta_.load();
+  }
+  void set_cached_class_table_interfaces_ta(
+      ArrayPtr* cached_class_table_interfaces_ta) {
+    cached_class_table_interfaces_ta_.store(cached_class_table_interfaces_ta);
+  }
+  static intptr_t cached_class_table_interfaces_ta_offset() {
+    COMPILE_ASSERT(sizeof(IsolateGroup::cached_class_table_interfaces_ta_) ==
+                   kWordSize);
+    return OFFSET_OF(IsolateGroup, cached_class_table_interfaces_ta_);
+  }
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
 
   void set_object_store(ObjectStore* object_store);
@@ -937,6 +963,8 @@ class IsolateGroup : public IntrusiveDListEntry<IsolateGroup> {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   AcqRelAtomic<classid_t**> cached_class_table_bases_;
   AcqRelAtomic<ArrayPtr*> cached_class_table_bases_ta_;
+  AcqRelAtomic<classid_t**> cached_class_table_interfaces_;
+  AcqRelAtomic<ArrayPtr*> cached_class_table_interfaces_ta_;
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
   // End accessed from generated code.
 
@@ -1549,7 +1577,7 @@ class Isolate : public IntrusiveDListEntry<Isolate> {
 
   static void DisableIsolateCreation();
   static void EnableIsolateCreation();
-  static bool IsolateCreationEnabled();
+  static bool IsolateCreationEnabled() { return creation_enabled_; }
   static bool IsSystemIsolate(const Isolate* isolate) {
     return IsolateGroup::IsSystemIsolateGroup(isolate->group());
   }
@@ -1559,8 +1587,8 @@ class Isolate : public IntrusiveDListEntry<Isolate> {
   void DeferredMarkLiveTemporaries();
 
   void init_loaded_prefixes_set_storage();
-  bool IsPrefixLoaded(const LibraryPrefix& prefix) const;
-  void SetPrefixIsLoaded(const LibraryPrefix& prefix);
+  bool IsPrefixLoaded(const LibraryDependency& dep) const;
+  void SetPrefixIsLoaded(const LibraryDependency& dep);
 
   bool SetOwnerThread(ThreadId expected_old_owner, ThreadId new_owner);
 
@@ -1790,9 +1818,11 @@ class Isolate : public IntrusiveDListEntry<Isolate> {
     return accepts_messages_;
   }
 
-  // This monitor protects [creation_enabled_] and [pending_shutdowns_].
+  // This monitor protects [pending_shutdowns_] and serializes writes to
+  // [creation_enabled_]. Reads of [creation_enabled_] don't need it, which
+  // matters because [IsolateCreationEnabled] is called on every FFI callback.
   static Monitor* isolate_creation_monitor_;
-  static bool creation_enabled_;
+  static RelaxedAtomic<bool> creation_enabled_;
   static intptr_t pending_shutdowns_;
 
   ArrayPtr loaded_prefixes_set_storage_;

@@ -84,7 +84,7 @@ class _UnitApiSignatureComputer {
   void _addClass(ClassDeclaration2Impl node) {
     _addTokens(node.beginToken, node.body.beginToken);
     bool hasConstConstructor = node.body.members.any(
-      (m) => m is ConstructorDeclaration2Impl && m.constKeyword != null,
+      (m) => m is InBodyConstructorDeclarationImpl && m.constKeyword != null,
     );
     _addClassMembers(node.body.members, hasConstConstructor);
   }
@@ -92,7 +92,7 @@ class _UnitApiSignatureComputer {
   void _addClassMembers(List<AnnotatedNode> members, bool hasConstConstructor) {
     signature.addInt(members.length);
     for (var member in members) {
-      if (member is ConstructorDeclaration2Impl) {
+      if (member is InBodyConstructorDeclarationImpl) {
         _addConstructorDeclaration(member);
       } else if (member is FieldsDeclaration) {
         _addFieldsDeclaration(member, hasConstConstructor);
@@ -106,7 +106,7 @@ class _UnitApiSignatureComputer {
     }
   }
 
-  void _addConstructorDeclaration(ConstructorDeclaration2Impl node) {
+  void _addConstructorDeclaration(InBodyConstructorDeclarationImpl node) {
     signature.addInt(_kindConstructorDeclaration);
     _addTokens(node.beginToken, node.formalParameters.endToken);
     _addNodeList(node.initializers);
@@ -153,7 +153,7 @@ class _UnitApiSignatureComputer {
         hasConstConstructor &&
             node.staticKeyword == null &&
             node.finalKeyword != null;
-    var fields = node.fields;
+    var fields = node.variables;
     signature.addInt(fields.length);
 
     for (var field in fields) {

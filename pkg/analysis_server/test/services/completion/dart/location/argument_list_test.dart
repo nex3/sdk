@@ -161,11 +161,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -279,11 +279,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -296,9 +296,9 @@ void f(Object? o) => f(^);
 suggestions
   false
     kind: keyword
-  null
-    kind: keyword
   true
+    kind: keyword
+  null
     kind: keyword
   const
     kind: keyword
@@ -498,6 +498,72 @@ suggestions
 ''');
   }
 
+  Future<void> test_enum_named() async {
+    await computeSuggestions('''
+void f({required E0 e}) {}
+
+enum E0 { v0, v1 }
+
+class C0 {}
+
+void g() {
+  f(e: ^);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListMethodNamed
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  E0.v1
+    kind: enumConstant
+  C0
+    kind: class
+  C0
+    kind: constructorInvocation
+  const
+    kind: keyword
+  switch
+    kind: keyword
+''');
+  }
+
+  Future<void> test_enum_unnamed() async {
+    await computeSuggestions('''
+void f(E0 e) {}
+
+enum E0 { v0, v1 }
+
+class C0 {}
+
+void g() {
+  f(^);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListMethodUnnamed
+suggestions
+  E0
+    kind: enum
+  E0.v0
+    kind: enumConstant
+  E0.v1
+    kind: enumConstant
+  C0
+    kind: constructorInvocation
+  C0
+    kind: class
+  const
+    kind: keyword
+  switch
+    kind: keyword
+''');
+  }
+
   Future<void> test_field_afterThis_constructor() async {
     allowedIdentifiers = {'a', 'b'};
     await computeSuggestions('''
@@ -601,11 +667,11 @@ suggestions
     kind: keyword
   false
     kind: keyword
+  true
+    kind: keyword
   null
     kind: keyword
   switch
-    kind: keyword
-  true
     kind: keyword
 ''');
   }
@@ -710,6 +776,90 @@ suggestions
 ''');
   }
 
+  Future<void> test_staticMember_named() async {
+    await computeSuggestions('''
+void f({required C0 c}) {}
+
+class C0 {
+  static const v0 = C0._();
+  static final v1 = C0._();
+  static C0 get g0 => C0._();
+  const C0._();
+}
+
+class C1 {}
+
+void g() {
+  f(c: ^);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListMethodNamed
+suggestions
+  C0.g0
+    kind: getter
+  C0.v0
+    kind: field
+  C0.v1
+    kind: field
+  C0
+    kind: class
+  C0._
+    kind: constructorInvocation
+  C1
+    kind: class
+  C1
+    kind: constructorInvocation
+  const
+    kind: keyword
+  switch
+    kind: keyword
+''');
+  }
+
+  Future<void> test_staticMember_unnamed() async {
+    await computeSuggestions('''
+void f(C0 c) {}
+
+class C0 {
+  static const v0 = C0._();
+  static final v1 = C0._();
+  static C0 get g0 => C0._();
+  const C0._();
+}
+
+class C1 {}
+
+void g() {
+  f(^);
+}
+''');
+    printerConfiguration.withLocationName = true;
+    assertResponse(r'''
+location: argumentListMethodUnnamed
+suggestions
+  C0.g0
+    kind: getter
+  C0.v0
+    kind: field
+  C0.v1
+    kind: field
+  C0._
+    kind: constructorInvocation
+  C0
+    kind: class
+  C1
+    kind: constructorInvocation
+  C1
+    kind: class
+  const
+    kind: keyword
+  switch
+    kind: keyword
+''');
+  }
+
   Future<void> test_staticMethod_constConstructor_const() async {
     allowedIdentifiers = {'new', 'other', 'staticMethod'};
     await computeSuggestions('''
@@ -757,9 +907,9 @@ suggestions
     kind: keyword
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }
@@ -806,9 +956,9 @@ suggestions
     kind: typeParameter
   void
     kind: keyword
-  covariant
-    kind: keyword
   dynamic
+    kind: keyword
+  covariant
     kind: keyword
 ''');
   }

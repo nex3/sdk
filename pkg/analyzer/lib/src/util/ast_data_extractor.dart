@@ -168,12 +168,6 @@ abstract class AstDataExtractor<T> extends UnifyingAstVisitor2<void>
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    computeForMember(node, createMemberId(node));
-    super.visitConstructorDeclaration2(node);
-  }
-
-  @override
   void visitField2(Field2 node) {
     computeForMember(node, createMemberId(node));
     super.visitField2(node);
@@ -203,6 +197,12 @@ abstract class AstDataExtractor<T> extends UnifyingAstVisitor2<void>
   void visitIfElement(IfElement node) {
     computeForNode(node, computeDefaultNodeId(node));
     super.visitIfElement(node);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    computeForMember(node, createMemberId(node));
+    super.visitInBodyConstructorDeclaration(node);
   }
 
   @override
@@ -322,8 +322,6 @@ abstract class AstDataExtractor<T> extends UnifyingAstVisitor2<void>
     } else if (node is TypeQualifiedConstructorInvocation) {
       offset = node.argumentList.leftParenthesis.offset;
     } else if (node is FunctionInvocation) {
-      offset = node.argumentList.leftParenthesis.offset;
-    } else if (node is InvocationExpression) {
       offset = node.argumentList.leftParenthesis.offset;
     } else if (node is ReceiverPropertyExtraction) {
       offset = node.name.offset;

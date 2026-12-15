@@ -157,7 +157,7 @@ class FlowAnalysisHelper {
       getExpressionInfo(expression),
       subExpressionType: SharedTypeView(expression.typeOrThrow),
       castType: SharedTypeView(typeAnnotation.typeOrThrow),
-      offset: node.asOperator.offset,
+      offset: typeAnnotation.endToken.offset,
     );
   }
 
@@ -177,60 +177,17 @@ class FlowAnalysisHelper {
     }
   }
 
-  /// Computes the [FlowAnalysisPrePass] map for the given [node].
-  FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
-  computeFlowAnalysisPrePass(
+  /// This method is called whenever the [TypeAnalyzer] enters a closure (a
+  /// function expression or local function declaration) inside a flow
+  /// analysis root.
+  ///
+  /// The closure's [parameters] are declared to flow analysis at [offset].
+  void closure_enter(
     AstNodeImpl node,
     List<FormalParameterElementImpl>? parameters, {
-    bool retainDataForTesting = false,
-    void Function(AstVisitor2<Object?> visitor)? visit,
-  }) {
-    FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
-    flowAnalysisPrePass = retainDataForTesting
-        ? FlowAnalysisPrePassForTesting()
-        : FlowAnalysisPrePass();
-    var flowAnalysisPrePassVisitor = _FlowAnalysisPrePassVisitor(
-      flowAnalysisPrePass,
-      typeAnalyzerOptions: typeAnalyzerOptions,
-    );
-    flowAnalysisPrePassVisitor._declareParameters(parameters);
-    if (visit != null) {
-      visit(flowAnalysisPrePassVisitor);
-    } else {
-      node.visitChildren2(flowAnalysisPrePassVisitor);
-    }
-    flowAnalysisPrePass.finish();
-    return flowAnalysisPrePass;
-  }
-
-  void continueStatement(ContinueStatement node) {
-    var target = getLabelTarget(node, node.label?.element, isBreak: false);
-    flow!.handleContinue(target, offset: node.semicolon.offset);
-  }
-
-  void declarePrimaryConstructorParameters(
-    List<FormalParameterElementImpl> primaryConstructorParameters, {
     required int offset,
   }) {
-    for (var parameter in primaryConstructorParameters) {
-      flow!.declare(
-        parameter,
-        SharedTypeView(parameter.type),
-        initialized: true,
-        offset: offset,
-      );
-    }
-  }
-
-  void executableDeclaration_enter(
-    AstNodeImpl node,
-    List<FormalParameterElementImpl>? parameters, {
-    required bool isClosure,
-    required int offset,
-  }) {
-    if (isClosure) {
-      flow!.functionExpression_begin(node, offset: offset);
-    }
+    flow!.functionExpression_begin(node, offset: offset);
 
     if (parameters != null) {
       for (var parameter in parameters) {
@@ -242,6 +199,32 @@ class FlowAnalysisHelper {
         );
       }
     }
+  }
+
+  /// Computes the [FlowAnalysisPrePass] for the code that [visit] visits.
+  FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
+  computeFlowAnalysisPrePass(
+    List<FormalParameterElementImpl>? parameters, {
+    bool retainDataForTesting = false,
+    required void Function(AstVisitor2<Object?> visitor) visit,
+  }) {
+    FlowAnalysisPrePass<AstNodeImpl, PromotableElementImpl>
+    flowAnalysisPrePass = retainDataForTesting
+        ? FlowAnalysisPrePassForTesting()
+        : FlowAnalysisPrePass();
+    var flowAnalysisPrePassVisitor = _FlowAnalysisPrePassVisitor(
+      flowAnalysisPrePass,
+      typeAnalyzerOptions: typeAnalyzerOptions,
+    );
+    flowAnalysisPrePassVisitor._declareParameters(parameters);
+    visit(flowAnalysisPrePassVisitor);
+    flowAnalysisPrePass.finish();
+    return flowAnalysisPrePass;
+  }
+
+  void continueStatement(ContinueStatement node) {
+    var target = getLabelTarget(node, node.label?.element, isBreak: false);
+    flow!.handleContinue(target, offset: node.semicolon.offset);
   }
 
   void executableDeclaration_exit(
@@ -264,15 +247,19 @@ class FlowAnalysisHelper {
   ///
   /// [node] is the flow analysis root that is being entered. [parameters] is
   /// the formal parameter list of [node], or `null` if [node] doesn't have a
-  /// formal parameter list.
+  /// formal parameter list. The parameters are declared to flow analysis (and
+  /// to the pre-traversal), at [offset].
   ///
-  /// [visit] is a callback that can be used to visit the region of code rooted
-  /// at [node]. This is used to compute assigned variables information within
-  /// the region. If `null`, the entire [node] will be visited.
+  /// [visit] is a callback that visits the region of code rooted at [node].
+  /// This is used to compute assigned variables information within the
+  /// region. It must visit exactly the parts of [node] that are analyzed while
+  /// flow analysis is active for [node] (so, for example, not metadata that's
+  /// resolved before this method is called). If that's all of [node]'s
+  /// children, pass `node.visitChildren2`.
   void flowAnalysisRoot_enter(
     FlowAnalysisRootImpl node,
     List<FormalParameterElementImpl>? parameters, {
-    void Function(AstVisitor2<Object?> visitor)? visit,
+    required void Function(AstVisitor2<Object?> visitor) visit,
     required int offset,
   }) {
     inferenceLogWriter?.enterFlowAnalysisRoot(node);
@@ -280,7 +267,6 @@ class FlowAnalysisHelper {
     assert(_flowAnalysisRoot == null);
     _flowAnalysisRoot = node;
     flowAnalysisPrePass = computeFlowAnalysisPrePass(
-      node,
       parameters,
       retainDataForTesting: dataForTesting != null,
       visit: visit,
@@ -306,6 +292,18 @@ class FlowAnalysisHelper {
             enableLog: enableLog,
           )
           ..checkOffset(offset);
+    if (parameters != null) {
+      // The pre-traversal declares the parameters (see
+      // [computeFlowAnalysisPrePass]), so flow analysis must declare them too.
+      for (var parameter in parameters) {
+        flow!.declare(
+          parameter,
+          SharedTypeView(parameter.type),
+          initialized: true,
+          offset: offset,
+        );
+      }
+    }
   }
 
   /// This method is called whenever the [TypeAnalyzer] leaves a *flow
@@ -462,18 +460,25 @@ class FlowAnalysisHelper {
   ///
   /// If flow analysis is already active, reuses it. Otherwise this method makes
   /// [node] a flow analysis root, and closes the resulting flow analysis region
-  /// after [operation].
+  /// after [operation]. In that case, [visit] is passed to
+  /// [flowAnalysisRoot_enter].
   T withFlowAnalysis<T>({
     required FlowAnalysisRootImpl node,
     required List<FormalParameterElementImpl>? formalParameters,
     required T Function() operation,
+    required void Function(AstVisitor2<Object?> visitor) visit,
     required int offset,
   }) {
     if (isActive) {
       return operation();
     }
 
-    flowAnalysisRoot_enter(node, formalParameters, offset: offset);
+    flowAnalysisRoot_enter(
+      node,
+      formalParameters,
+      visit: visit,
+      offset: offset,
+    );
     flow!.checkOffset(offset);
     var result = operation();
     flowAnalysisRoot_exit();
@@ -1178,11 +1183,6 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    throw StateError('Should not visit top level declarations');
-  }
-
-  @override
   void visitDirectAssignment(DirectAssignment node) {
     super.visitDirectAssignment(node);
     _writeAssignmentTarget(node.target);
@@ -1249,6 +1249,11 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
   @override
   void visitIfStatement(covariant IfStatementImpl node) {
     _visitIf(node);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    throw StateError('Should not visit top level declarations');
   }
 
   @override
@@ -1432,6 +1437,17 @@ class _FlowAnalysisPrePassVisitor extends RecursiveAstVisitor2<void> {
     flowAnalysisPrePass.endExclusiveGroup();
 
     finallyBlock?.accept2(this);
+  }
+
+  @override
+  void visitUnqualifiedFunctionInvocation(
+    covariant UnqualifiedFunctionInvocationImpl node,
+  ) {
+    // Invoking a local variable or formal parameter reads it.
+    if (node.scopeLookupResult?.getter case PromotableElementImpl element) {
+      flowAnalysisPrePass.read(element);
+    }
+    super.visitUnqualifiedFunctionInvocation(node);
   }
 
   @override

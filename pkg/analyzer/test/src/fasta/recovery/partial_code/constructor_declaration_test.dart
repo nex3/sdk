@@ -35,7 +35,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -64,7 +64,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -128,7 +128,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -157,7 +157,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -221,7 +221,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -289,7 +289,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -311,7 +311,7 @@ CompilationUnit
                 rightBracket: }
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -370,7 +370,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -392,7 +392,7 @@ CompilationUnit
                 rightBracket: }
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -457,7 +457,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -479,7 +479,7 @@ CompilationUnit
                 rightBracket: }
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -544,7 +544,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -632,7 +632,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -729,7 +729,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -824,7 +824,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -919,7 +919,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -989,7 +989,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1011,7 +1011,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -1072,7 +1072,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1101,7 +1101,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -1167,7 +1167,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1203,7 +1203,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -1275,7 +1275,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1358,7 +1358,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1387,7 +1387,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -1454,7 +1454,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1483,7 +1483,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -1556,7 +1556,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1585,7 +1585,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -1658,7 +1658,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1757,7 +1757,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1865,7 +1865,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -1975,7 +1975,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2081,7 +2081,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2151,7 +2151,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2173,7 +2173,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -2234,7 +2234,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2256,7 +2256,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2323,7 +2323,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2345,7 +2345,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2412,7 +2412,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2502,7 +2502,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2537,7 +2537,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -2605,7 +2605,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2683,7 +2683,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2711,7 +2711,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -2774,7 +2774,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2802,7 +2802,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2871,7 +2871,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2899,7 +2899,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -2968,7 +2968,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3066,7 +3066,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3173,7 +3173,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3278,7 +3278,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3381,7 +3381,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3480,7 +3480,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3577,7 +3577,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3672,7 +3672,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3694,7 +3694,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3761,7 +3761,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3783,7 +3783,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -3850,7 +3850,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -3936,7 +3936,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4031,7 +4031,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4126,7 +4126,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4153,7 +4153,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -4215,7 +4215,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4279,7 +4279,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4299,7 +4299,7 @@ CompilationUnit
               semicolon: ;
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -4356,7 +4356,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4376,7 +4376,7 @@ CompilationUnit
               semicolon: ;
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4439,7 +4439,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4459,7 +4459,7 @@ CompilationUnit
               semicolon: ;
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -4522,7 +4522,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4606,7 +4606,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4699,7 +4699,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4790,7 +4790,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4881,7 +4881,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4973,7 +4973,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4998,7 +4998,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -5063,7 +5063,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5094,7 +5094,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -5162,7 +5162,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5236,7 +5236,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5260,7 +5260,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -5327,7 +5327,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5401,7 +5401,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5425,7 +5425,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -5493,7 +5493,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5582,7 +5582,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5681,7 +5681,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5781,7 +5781,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5877,7 +5877,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5941,7 +5941,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5959,7 +5959,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -6018,7 +6018,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6036,7 +6036,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6101,7 +6101,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6119,7 +6119,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6184,7 +6184,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6268,7 +6268,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6361,7 +6361,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6454,7 +6454,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6485,7 +6485,7 @@ CompilationUnit
                 name: SimpleIdentifier
                   token: annotation
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -6554,7 +6554,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6629,7 +6629,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6653,7 +6653,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: var
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
@@ -6717,7 +6717,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6741,7 +6741,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: const
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6811,7 +6811,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6835,7 +6835,7 @@ CompilationUnit
                 rightBracket: } <synthetic>
           FieldsDeclaration
             constFinalOrVarKeyword: final
-            fields
+            variables
               Field
                 name: f
                 equals: =
@@ -6905,7 +6905,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -6996,7 +6996,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -7096,7 +7096,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -7198,7 +7198,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -7294,7 +7294,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (

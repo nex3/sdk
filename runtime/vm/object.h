@@ -391,14 +391,25 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
 
   virtual intptr_t HandleTag() const { return kObjectCid; }
 
+  // The handle tag of a handle for an object with class id [cid]. Callers
+  // handle null separately, since a null handle takes the tag of its type.
+  static DART_FORCE_INLINE intptr_t HandleTagOf(intptr_t cid) {
+    ASSERT(cid != kFreeListElement);
+    ASSERT(cid != kForwardingCorpse);
+    return cid >= kNumPredefinedCids ? kInstanceCid : builtin_handle_tags_[cid];
+  }
+
 #define DEFINE_LEAF_CHECK(clazz)                                               \
+  static DART_FORCE_INLINE bool Is##clazz##HandleTag(intptr_t tag) {           \
+    return tag == k##clazz##Cid;                                               \
+  }                                                                            \
   bool Is##clazz() const {                                                     \
-    return HandleTag() == k##clazz##Cid;                                       \
+    return Is##clazz##HandleTag(HandleTag());                                  \
   }
   LEAF_HANDLE_LIST(DEFINE_LEAF_CHECK)
 #undef DEFINE_LEAF_CHECK
-  bool IsTypedDataBase() const {
-    switch (HandleTag()) {
+  static DART_FORCE_INLINE bool IsTypedDataBaseHandleTag(intptr_t tag) {
+    switch (tag) {
       case kTypedDataBaseCid:
       case kTypedDataCid:
       case kExternalTypedDataCid:
@@ -408,8 +419,9 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
         return false;
     }
   }
-  bool IsFinalizerBase() const {
-    switch (HandleTag()) {
+  bool IsTypedDataBase() const { return IsTypedDataBaseHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsFinalizerBaseHandleTag(intptr_t tag) {
+    switch (tag) {
       case kFinalizerBaseCid:
       case kFinalizerCid:
       case kNativeFinalizerCid:
@@ -418,23 +430,39 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
         return false;
     }
   }
-  bool IsCallSiteData() const { return IsCallSiteDataClassId(HandleTag()); }
-  bool IsError() const { return IsErrorClassId(HandleTag()); }
-  bool IsNumber() const { return IsNumberClassId(HandleTag()); }
-  bool IsInteger() const { return IsIntegerClassId(HandleTag()); }
-  bool IsInstance() const { return HandleTag() >= kInstanceCid; }
-  bool IsAbstractType() const { return IsAbstractTypeClassId(HandleTag()); }
+  bool IsFinalizerBase() const { return IsFinalizerBaseHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsCallSiteDataHandleTag(intptr_t tag) {
+    return IsCallSiteDataClassId(tag);
+  }
+  bool IsCallSiteData() const { return IsCallSiteDataHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsErrorHandleTag(intptr_t tag) {
+    return IsErrorClassId(tag);
+  }
+  bool IsError() const { return IsErrorHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsNumberHandleTag(intptr_t tag) {
+    return IsNumberClassId(tag);
+  }
+  bool IsNumber() const { return IsNumberHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsIntegerHandleTag(intptr_t tag) {
+    return IsIntegerClassId(tag);
+  }
+  bool IsInteger() const { return IsIntegerHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsInstanceHandleTag(intptr_t tag) {
+    return tag >= kInstanceCid;
+  }
+  bool IsInstance() const { return IsInstanceHandleTag(HandleTag()); }
+  static DART_FORCE_INLINE bool IsAbstractTypeHandleTag(intptr_t tag) {
+    return IsAbstractTypeClassId(tag);
+  }
+  bool IsAbstractType() const { return IsAbstractTypeHandleTag(HandleTag()); }
 
 // Class testers.
 #define DEFINE_CLASS_TESTER(clazz)                                             \
-  static bool Is##clazz##NoHandle(ObjectPtr ptr) {                             \
-    /* Use a stack handle to make RawCast safe in contexts where handles   */  \
-    /* should not be allocated, such as GC or runtime transitions. Not     */  \
-    /* using Object's constructor to avoid Is##clazz being de-virtualized. */  \
-    char buf[sizeof(Object)];                                                  \
-    Object* obj = reinterpret_cast<Object*>(&buf);                             \
-    initializeHandle(obj, ptr);                                                \
-    return obj->IsNull() || obj->Is##clazz();                                  \
+  static DART_FORCE_INLINE bool Is##clazz##NoHandle(ObjectPtr ptr) {           \
+    /* Uses no handle, so RawCast is safe in contexts where handles should */  \
+    /* not be allocated, such as GC or runtime transitions.                */  \
+    const intptr_t cid = ptr->GetClassId();                                    \
+    return cid == kNullCid || Is##clazz##HandleTag(HandleTagOf(cid));          \
   }
   CLASS_LIST_FOR_HANDLES(DEFINE_CLASS_TESTER);
 #undef DEFINE_CLASS_TESTER
@@ -1053,6 +1081,19 @@ class KNOWN_VTABLE_DISCRIMINATOR Object {
   }
 
   static cpp_vtable builtin_vtables_[kNumPredefinedCids];
+  // The handle tag of builtin_vtables_[cid], for answering class tests
+  // without setting up a handle. Only RawCast's assertions use it, but it
+  // is defined in all builds: release builds still compile the conditions
+  // of assertions, which refer to it.
+  static classid_t builtin_handle_tags_[kNumPredefinedCids];
+
+  // Sets the vtable and handle tag for [cid] to those of [FakeObject].
+  template <class FakeObject>
+  static void InitVtable(intptr_t cid) {
+    FakeObject fake_handle;
+    builtin_vtables_[cid] = fake_handle.vtable();
+    builtin_handle_tags_[cid] = static_cast<classid_t>(fake_handle.HandleTag());
+  }
 
   friend void ClassTable::Register(const Class& cls);
   friend void UntaggedObject::Validate(IsolateGroup* isolate_group) const;
@@ -2128,17 +2169,12 @@ class Class : public Object {
   // Whether instances of the class cannot be sent across ports.
   //
   // Will be true iff
-  //    - class is marked with `@pragma('vm:isolate-unsendable')
+  //    - class is marked with `@pragma('vm:isolate-unsendable')`
   //    - super class / super interface classes are marked as unsendable.
   //    - class has native fields.
   using IsIsolateUnsendableBit = BitField<uint32_t, bool, FinalBit::kNextBit>;
   static constexpr intptr_t kIsIsolateUnsendableBitPos =
       IsIsolateUnsendableBit::shift();
-
-  // True if this class has `@pragma('vm:isolate-unsendable')` annotation or
-  // base class or implemented interfaces has this bit.
-  using IsIsolateUnsendableDueToPragmaBit =
-      BitField<uint32_t, bool, IsIsolateUnsendableBit::kNextBit>;
 
   // Will be set to 1 for the following classes:
   //
@@ -2150,7 +2186,7 @@ class Class : public Object {
   //
   // See also ImmutableBit in raw_object.h.
   using IsDeeplyImmutableBit =
-      BitField<uint32_t, bool, IsIsolateUnsendableDueToPragmaBit::kNextBit>;
+      BitField<uint32_t, bool, IsIsolateUnsendableBit::kNextBit>;
   static constexpr intptr_t kIsDeeplyImmutableBitPos =
       IsDeeplyImmutableBit::shift();
 
@@ -2212,13 +2248,8 @@ class Class : public Object {
 
   void set_is_isolate_unsendable(bool value) const;
   bool is_isolate_unsendable() const {
-    ASSERT(is_finalized());  // This bit is initialized in class finalizer.
+    ASSERT(is_type_finalized());  // This bit is initialized in class finalizer.
     return IsIsolateUnsendableBit::decode(state_bits());
-  }
-
-  void set_is_isolate_unsendable_due_to_pragma(bool value) const;
-  bool is_isolate_unsendable_due_to_pragma() const {
-    return IsIsolateUnsendableDueToPragmaBit::decode(state_bits());
   }
 
   void set_is_deeply_immutable(bool value) const;
@@ -5385,7 +5416,6 @@ class Library : public Object {
   // more regular.
   void AddClass(const Class& cls) const;
   void AddObject(const Object& obj, const String& name) const;
-  LibraryPrefixPtr LookupLocalLibraryPrefix(const String& name) const;
 
   // These lookups are local within the library.
   ClassPtr LookupClass(const String& name) const;
@@ -5401,8 +5431,6 @@ class Library : public Object {
   // for Dart core libraries and a 'file:' scheme otherwise.
   ScriptPtr LookupScript(const String& url, bool useResolvedUri = false) const;
   ArrayPtr LoadedScripts() const;
-
-  void AddExport(const Namespace& ns) const;
 
   void AddMetadata(const Object& declaration, intptr_t kernel_offset) const;
   void AddMetadata(const Object& declaration,
@@ -5440,14 +5468,6 @@ class Library : public Object {
   GrowableObjectArrayPtr used_scripts() const {
     return untag()->used_scripts();
   }
-
-  // Library imports.
-  ArrayPtr imports() const { return untag()->imports(); }
-  ArrayPtr exports() const { return untag()->exports(); }
-  void AddImport(const Namespace& ns) const;
-  intptr_t num_imports() const { return untag()->num_imports_; }
-  NamespacePtr ImportAt(intptr_t index) const;
-  LibraryPtr ImportLibraryAt(intptr_t index) const;
 
   ArrayPtr dependencies() const { return untag()->dependencies(); }
   void set_dependencies(const Array& deps) const;
@@ -5611,9 +5631,6 @@ class Library : public Object {
   void EnsureTopLevelClassIsFinalized() const;
 
  private:
-  static constexpr int kInitialImportsCapacity = 4;
-  static constexpr int kImportsCapacityIncrement = 8;
-
   static LibraryPtr New();
 
   // These methods are only used by the Precompiler to obfuscate
@@ -5622,7 +5639,6 @@ class Library : public Object {
   void set_url(const String& url) const;
   void set_private_key(const String& key) const;
 
-  void set_num_imports(intptr_t value) const;
   void set_flags(uint8_t flags) const;
   ArrayPtr loaded_scripts() const { return untag()->loaded_scripts(); }
   ArrayPtr metadata() const {
@@ -5634,9 +5650,7 @@ class Library : public Object {
   ArrayPtr dictionary() const { return untag()->dictionary(); }
   void InitClassDictionary() const;
 
-  void InitImportList() const;
   void RehashDictionary(const Array& old_dict, intptr_t new_dict_size) const;
-  static LibraryPtr NewLibraryHelper(const String& url, bool import_core_lib);
   ObjectPtr LookupEntry(const String& name, intptr_t* index) const;
   ObjectPtr LookupLocalObject(const String& name) const;
   ObjectPtr LookupLocalObjectAllowPrivate(const String& name) const;
@@ -5651,38 +5665,7 @@ class Library : public Object {
   friend class DictionaryIterator;
   friend class Isolate;
   friend class LibraryDeserializationCluster;
-  friend class Namespace;
   friend class Object;
-  friend class Precompiler;
-};
-
-// A Namespace contains the names in a library dictionary, filtered by
-// the show/hide combinators.
-class Namespace : public Object {
- public:
-  LibraryPtr target() const { return untag()->target(); }
-  ArrayPtr show_names() const { return untag()->show_names(); }
-  ArrayPtr hide_names() const { return untag()->hide_names(); }
-  LibraryPtr owner() const { return untag()->owner(); }
-
-  static intptr_t InstanceSize() {
-    return RoundedAllocationSize(sizeof(UntaggedNamespace));
-  }
-
-  bool HidesName(const String& name) const;
-  ObjectPtr Lookup(const String& name,
-                   ZoneGrowableArray<intptr_t>* trail = nullptr) const;
-
-  static NamespacePtr New(const Library& library,
-                          const Array& show_names,
-                          const Array& hide_names,
-                          const Library& owner);
-
- private:
-  static NamespacePtr New();
-
-  FINAL_HEAP_OBJECT_IMPLEMENTATION(Namespace, Object);
-  friend class Class;
   friend class Precompiler;
 };
 
@@ -8946,41 +8929,45 @@ class Instance : public Object {
   friend class Obfuscator;  // RawGetFieldAtOffset, RawSetFieldAtOffset
 };
 
-class LibraryPrefix : public Instance {
+// Represents an import or export directive of a library, including
+// optional prefix, show/hide combinators, and deferred flag.
+class LibraryDependency : public Instance {
  public:
-  StringPtr name() const { return untag()->name(); }
-  virtual StringPtr DictionaryName() const { return name(); }
+  static constexpr intptr_t kExportBitPos =
+      UntaggedLibraryDependency::ExportBit::shift();
+  static constexpr intptr_t kDeferredBitPos =
+      UntaggedLibraryDependency::DeferredBit::shift();
 
-  ArrayPtr imports() const { return untag()->imports(); }
-  intptr_t num_imports() const { return untag()->num_imports_; }
-  LibraryPtr importer() const { return untag()->importer(); }
+  LibraryPtr target() const { return untag()->target(); }
+  StringPtr prefix_name() const { return untag()->prefix_name(); }
+  LibraryPtr owner() const { return untag()->owner(); }
+  ArrayPtr show_names() const { return untag()->show_names(); }
+  ArrayPtr hide_names() const { return untag()->hide_names(); }
 
-  LibraryPtr GetLibrary(int index) const;
-  void AddImport(const Namespace& import) const;
-
-  bool is_deferred_load() const { return untag()->is_deferred_load_; }
-
-  static intptr_t InstanceSize() {
-    return RoundedAllocationSize(sizeof(UntaggedLibraryPrefix));
+  bool is_export() const {
+    return UntaggedLibraryDependency::ExportBit::decode(untag()->flags_);
+  }
+  bool is_import() const { return !is_export(); }
+  bool is_deferred() const {
+    return UntaggedLibraryDependency::DeferredBit::decode(untag()->flags_);
   }
 
-  static LibraryPrefixPtr New(const String& name,
-                              const Namespace& import,
-                              bool deferred_load,
-                              const Library& importer);
+  static intptr_t InstanceSize() {
+    return RoundedAllocationSize(sizeof(UntaggedLibraryDependency));
+  }
+
+  static LibraryDependencyPtr New(const Library& target,
+                                  const Library& owner,
+                                  const String& prefix_name,
+                                  const Array& show_names,
+                                  const Array& hide_names,
+                                  bool is_export,
+                                  bool is_deferred);
 
  private:
-  static constexpr int kInitialSize = 2;
-  static constexpr int kIncrementSize = 2;
+  static LibraryDependencyPtr New();
 
-  void set_name(const String& value) const;
-  void set_imports(const Array& value) const;
-  void set_num_imports(intptr_t value) const;
-  void set_importer(const Library& value) const;
-
-  static LibraryPrefixPtr New();
-
-  FINAL_HEAP_OBJECT_IMPLEMENTATION(LibraryPrefix, Instance);
+  FINAL_HEAP_OBJECT_IMPLEMENTATION(LibraryDependency, Instance);
   friend class Class;
 };
 
@@ -12306,12 +12293,10 @@ class ExternalTypedData : public TypedDataBase {
     return (kSmiMax / ElementSizeInBytes(class_id));
   }
 
-  static ExternalTypedDataPtr New(
-      intptr_t class_id,
-      uint8_t* data,
-      intptr_t len,
-      Heap::Space space = Heap::kNew,
-      bool perform_eager_msan_initialization_check = true);
+  static ExternalTypedDataPtr New(intptr_t class_id,
+                                  uint8_t* data,
+                                  intptr_t len,
+                                  Heap::Space space = Heap::kNew);
 
   static ExternalTypedDataPtr NewFinalizeWithFree(uint8_t* data, intptr_t len);
 
@@ -12338,6 +12323,7 @@ class ExternalTypedData : public TypedDataBase {
  private:
   FINAL_HEAP_OBJECT_IMPLEMENTATION(ExternalTypedData, TypedDataBase);
   friend class Class;
+  friend class DeferredObject;
 };
 
 class TypedDataView : public TypedDataBase {
@@ -12650,6 +12636,7 @@ class LinkedHashBase : public Instance {
   // We do not compute the indices in the VM, but we do precompute the hash
   // mask to avoid a load acquire barrier on reading the combination of index
   // and hash mask.
+  static intptr_t ComputeHashMask(intptr_t data_length, bool is_map);
   void ComputeAndSetHashMask() const;
 
   virtual bool CanonicalizeEquals(const Instance& other) const;
@@ -13915,9 +13902,9 @@ void Field::SetOffset(intptr_t host_offset_in_bytes,
 
 ObjectPtr Field::StaticValue() const {
   ASSERT(is_static());  // Valid only for static dart fields.
-  return is_shared()
-             ? IsolateGroup::Current()->shared_field_table()->At(field_id())
-             : Isolate::Current()->field_table()->At(field_id());
+  return is_shared() ? IsolateGroup::Current()->shared_field_table()->At(
+                           field_id(), /*concurrent_use=*/true)
+                     : Isolate::Current()->field_table()->At(field_id());
 }
 
 inline intptr_t Field::field_id() const {

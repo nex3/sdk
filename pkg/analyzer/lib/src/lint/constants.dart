@@ -28,7 +28,7 @@ import 'package:analyzer/src/utilities/extensions/ast.dart';
 bool _hasInvalidNamedReadInFieldInitializers(List<AnnotatedNode> members) {
   for (var member in members) {
     if (member is FieldsDeclaration && member.staticKeyword == null) {
-      for (var variable in member.fields) {
+      for (var variable in member.variables) {
         if (variable.initializer?._hasInvalidNamedRead ?? false) {
           return true;
         }
@@ -144,7 +144,16 @@ extension AstNodeExtension on AstNode {
   }
 }
 
-extension ConstructorDeclaration2Extension on ConstructorDeclaration2 {
+@V1Ast('The V2 counterpart is InBodyConstructorDeclarationExtension.')
+extension ConstructorDeclarationExtension on ConstructorDeclaration {
+  bool get canBeConst {
+    var self = this as ConstructorDeclarationImpl;
+    return self.v1ProjectionOrigin.canBeConst;
+  }
+}
+
+extension InBodyConstructorDeclarationExtension
+    on InBodyConstructorDeclaration {
   bool get canBeConst {
     var element = declaredFragment!.element;
 
@@ -153,7 +162,7 @@ extension ConstructorDeclaration2Extension on ConstructorDeclaration2 {
       return false;
     }
 
-    var self = this as ConstructorDeclaration2Impl;
+    var self = this as InBodyConstructorDeclarationImpl;
     if (_hasInvalidNamedReadInFieldInitializers(self.parent2.classMembers2)) {
       return false;
     }
@@ -167,14 +176,6 @@ extension ConstructorDeclaration2Extension on ConstructorDeclaration2 {
       temporaryConstConstructorElements[element] = null;
       self.constKeyword = oldKeyword;
     }
-  }
-}
-
-@V1Ast('The V2 counterpart is ConstructorDeclaration2Extension.')
-extension ConstructorDeclarationExtension on ConstructorDeclaration {
-  bool get canBeConst {
-    var self = this as ConstructorDeclarationImpl;
-    return self.v1ProjectionOrigin.canBeConst;
   }
 }
 

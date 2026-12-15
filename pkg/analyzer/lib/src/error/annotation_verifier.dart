@@ -104,8 +104,8 @@ class AnnotationVerifier {
     } else if (parent is TopLevelSetterDeclaration) {
       var type = parent.declaredFragment?.element.type;
       checkType(type?.returnType);
-    } else if (parent case FieldsDeclaration(:var fields)) {
-      for (var field in fields) {
+    } else if (parent case FieldsDeclaration(:var variables)) {
+      for (var field in variables) {
         checkType(field.declaredElement.type, errorNode: field);
       }
     } else if (parent case TopLevelVariablesDeclaration(:var variables)) {
@@ -235,7 +235,7 @@ class AnnotationVerifier {
       // result, and the parser has already reported it.
       var isValidFunction =
           parameterList.parent2 is MethodDeclarationV1OriginImpl ||
-          parameterList.parent2 is ConstructorDeclaration2 ||
+          parameterList.parent2 is InBodyConstructorDeclaration ||
           parameterList.parent2 is TopLevelFunctionDeclaration ||
           parameterList.parent2 is TopLevelGetterDeclaration ||
           parameterList.parent2 is TopLevelSetterDeclaration;
@@ -340,7 +340,7 @@ class AnnotationVerifier {
         }
       }
     } else if (parent is FieldsDeclaration) {
-      for (var variable in parent.fields) {
+      for (var variable in parent.variables) {
         var element = variable.declaredElement;
         if (element.isPrivate) {
           _diagnosticReporter.report(
@@ -348,7 +348,7 @@ class AnnotationVerifier {
           );
         }
       }
-    } else if (parent is ConstructorDeclaration2) {
+    } else if (parent is InBodyConstructorDeclaration) {
       var element = parent.declaredFragment!.element;
       if (element.isPrivate || element.enclosingElement.isPrivate) {
         _diagnosticReporter.report(
@@ -406,7 +406,7 @@ class AnnotationVerifier {
   /// `@literal` annotation.
   void _checkLiteral(Annotation node) {
     var parent = node.parent2;
-    if (parent is ConstructorDeclaration2) {
+    if (parent is InBodyConstructorDeclaration) {
       if (parent.constKeyword == null) {
         _diagnosticReporter.report(
           diag.invalidLiteralAnnotation.at(node.nameEntity),
@@ -518,38 +518,32 @@ class AnnotationVerifier {
   /// Reports a warning if [node], a `@UseResult` annotation, references an
   /// unknown parameter as an argument to 'unless'.
   void _checkUseResult(Annotation node, ElementAnnotation element) {
-    var parent = node.parent2!;
+    var target = _useResultTarget(node.parent2!);
+    if (target == null) {
+      return;
+    }
+
     var undefinedParameter = _findUndefinedUseResultParameter(
       element,
       node,
-      parent,
+      target.formalParameters,
     );
-    if (undefinedParameter != null) {
-      String? name;
-      if (parent is LocalFunctionDeclaration) {
-        name = parent.name.lexeme;
-      } else if (parent is MethodDeclarationV1OriginImpl) {
-        name = parent.nameToken.lexeme;
-      } else if (parent is TopLevelFunctionDeclaration) {
-        name = parent.name.lexeme;
-      } else if (parent is TopLevelSetterDeclaration) {
-        name = parent.name.lexeme;
-      }
-      if (name != null) {
-        var parameterName = undefinedParameter is SimpleStringLiteral
-            ? undefinedParameter.value
-            : undefinedParameter.correspondingParameter?.name;
-        _diagnosticReporter.report(
-          diag.undefinedReferencedParameter
-              .withArguments(
-                undefinedParameterName:
-                    parameterName ?? undefinedParameter.toString(),
-                targetedMemberName: name,
-              )
-              .at(undefinedParameter),
-        );
-      }
+    if (undefinedParameter == null) {
+      return;
     }
+
+    var parameterName = undefinedParameter is SimpleStringLiteral
+        ? undefinedParameter.value
+        : undefinedParameter.correspondingParameter?.name;
+    _diagnosticReporter.report(
+      diag.undefinedReferencedParameter
+          .withArguments(
+            undefinedParameterName:
+                parameterName ?? undefinedParameter.toString(),
+            targetedMemberName: target.name,
+          )
+          .at(undefinedParameter),
+    );
   }
 
   /// Reports a warning at [node] if it is not a valid target for a visibility
@@ -585,7 +579,7 @@ class AnnotationVerifier {
         }
       }
     } else if (parent is FieldsDeclaration) {
-      for (var variable in parent.fields) {
+      for (var variable in parent.variables) {
         var fieldElement = variable.declaredElement;
         if (parent.staticKeyword != null && element.isVisibleForOverriding) {
           // This is reported by `_checkKinds`.
@@ -632,7 +626,7 @@ class AnnotationVerifier {
 
     AstNode? containedDeclaration;
     switch (node.parent2) {
-      case ConstructorDeclaration2 constructorDeclaration:
+      case InBodyConstructorDeclaration constructorDeclaration:
         containedDeclaration = constructorDeclaration;
       case EnumConstantDeclaration2 enumConstant:
         containedDeclaration = enumConstant;
@@ -691,7 +685,7 @@ class AnnotationVerifier {
   Expression? _findUndefinedUseResultParameter(
     ElementAnnotation element,
     Annotation node,
-    AstNode parent,
+    FormalParameterList formalParameters,
   ) {
     var isUnless = switch (node.expression) {
       TypeQualifiedConstructorInvocation(
@@ -714,43 +708,22 @@ class AnnotationVerifier {
       return null;
     }
 
-    Expression? checkParams(FormalParameterList? parameterList) {
-      if (parameterList == null) {
+    for (var parameter in formalParameters.allFormalParameters) {
+      if (parameter.declaredFragment!.element.name == unlessParam) {
         return null;
       }
+    }
 
-      for (var parameter in parameterList.allFormalParameters) {
-        if (parameter.name?.lexeme == unlessParam) {
-          return null;
-        }
-      }
-
-      // Find and return the parameter value node.
-      var arguments = node.argumentList?.arguments2;
-      if (arguments == null) {
-        return null;
-      }
-
-      for (var arg in arguments) {
-        if (arg is NamedArgument && arg.name.lexeme == 'parameterDefined') {
-          return arg.argumentExpression2;
-        }
-      }
-
+    // Find and return the parameter value node.
+    var arguments = node.argumentList?.arguments2;
+    if (arguments == null) {
       return null;
     }
 
-    if (parent is LocalFunctionDeclarationImpl) {
-      return checkParams(parent.formalParameters);
-    }
-    if (parent is TopLevelFunctionDeclarationImpl) {
-      return checkParams(parent.formalParameters);
-    }
-    if (parent is TopLevelSetterDeclarationImpl) {
-      return checkParams(parent.formalParameters);
-    }
-    if (parent is MethodDeclarationV1OriginImpl) {
-      return checkParams(parent.writtenFormalParameters);
+    for (var arg in arguments) {
+      if (arg is NamedArgument && arg.name.lexeme == 'parameterDefined') {
+        return arg.argumentExpression2;
+      }
     }
 
     return null;
@@ -799,9 +772,9 @@ class AnnotationVerifier {
   /// can correspond to multiple element targets.
   List<Element> _targetElements(AstNode target) {
     switch (target) {
-      case FieldsDeclaration(:var fields):
+      case FieldsDeclaration(:var variables):
         return [
-          for (var variable in fields) ?variable.declaredFragment?.element,
+          for (var variable in variables) ?variable.declaredFragment?.element,
         ];
       case FormalParameter():
         var element = target.declaredFragment?.element;
@@ -821,6 +794,55 @@ class AnnotationVerifier {
         return const [];
     }
   }
+
+  /// Returns the declaration that a `@UseResult` annotation with the [parent]
+  /// is on, or `null` if it is not on a declaration with formal parameters.
+  static _UseResultTarget? _useResultTarget(AstNode parent) {
+    switch (parent) {
+      case InBodyConstructorDeclarationImpl():
+        return _UseResultTarget(
+          name: parent.declaredFragment!.element.displayName,
+          formalParameters: parent.formalParameters,
+        );
+      case PrimaryConstructorBody2Impl(:var declaration?):
+        return _UseResultTarget(
+          name: declaration.declaredFragment!.element.displayName,
+          formalParameters: declaration.formalParameters,
+        );
+      case LocalFunctionDeclarationImpl():
+        return _UseResultTarget(
+          name: parent.name.lexeme,
+          formalParameters: parent.formalParameters,
+        );
+      case MethodDeclarationV1OriginImpl(:var writtenFormalParameters?):
+        return _UseResultTarget(
+          name: parent.nameToken.lexeme,
+          formalParameters: writtenFormalParameters,
+        );
+      case TopLevelFunctionDeclarationImpl():
+        return _UseResultTarget(
+          name: parent.name.lexeme,
+          formalParameters: parent.formalParameters,
+        );
+      case TopLevelSetterDeclarationImpl():
+        return _UseResultTarget(
+          name: parent.name.lexeme,
+          formalParameters: parent.formalParameters,
+        );
+    }
+    return null;
+  }
+}
+
+/// The declaration that a `@UseResult` annotation is on.
+class _UseResultTarget {
+  /// The name of the declaration, used in diagnostics.
+  final String name;
+
+  /// The formal parameters that `UseResult.unless` can reference.
+  final FormalParameterList formalParameters;
+
+  new({required this.name, required this.formalParameters});
 }
 
 extension on ClassElement {

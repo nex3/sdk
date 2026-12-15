@@ -26,10 +26,12 @@ dart/byte_array_optimized_test: Pass, Slow
 dart/byte_array_test: Pass, Slow # Uses --opt-counter-threshold=10
 dart/data_uri_import_test/none: SkipByDesign
 dart/disassemble_aot_test: Pass, Slow # Spawns several subprocesses
+dart/dwarf_aranges_test: Pass, Slow # Spawns several subprocesses
 dart/emit_aot_size_info_flag_test: Pass, Slow # Spawns several subprocesses
 dart/ffi_trampoline_overwritten_snapshot_linux_test: Pass, Slow # Spawns several subprocesses
 dart/gc/*: Pass, Slow # Tests that involve expensive heap verification steps
 dart/gen_snapshot_include_resolved_urls_test: Pass, Slow # Spawns several subprocesses
+dart/gen_snapshot_non_ascii_path_test: Pass, Slow # Spawns several subprocesses
 dart/hash_map_probes_limit_test: Pass, Slow # Test includes large program compilation.
 dart/incompatible_loading_unit_test: Pass, Slow # Spawns several subprocesses
 dart/isolates/*: Pass, Slow # Tests use many isolates and take a longer time.
@@ -95,11 +97,8 @@ cc/FullSnapshot: SkipByDesign # JIT compilation is not supported from bytecode.
 cc/FunctionSourceFingerprint: SkipByDesign # Source fingerprints are not computed for functions declared in bytecode.
 cc/IRTest_*: SkipByDesign # Building flow graph is not supported from bytecode.
 cc/Inliner_*: SkipByDesign # Building flow graph is not supported from bytecode.
-cc/IsolateReload_ChangeInstanceFormat7: SkipByDesign # Bytecode doesn't support changing type parameters even in unused classes.
 cc/IsolateReload_EnumWithSet: SkipByDesign # Bytecode doesn't support KernelProgramInfo.
 cc/IsolateReload_RegressB179030011: SkipByDesign # Bytecode doesn't support concatenated kernel programs.
-cc/IsolateReload_SuperclassBaseTables_UnfinalizedSubclassInOtherLib: SkipByDesign # Bytecode doesn't support changing type parameters even in unused classes.
-cc/IsolateReload_SuperclassBaseTables_UnfinalizedTypeParamGrow: SkipByDesign # Bytecode doesn't support changing type parameters even in unused classes.
 cc/IsolateReload_TypeIdentityParameter: SkipByDesign # dart:mirrors is not supported.
 cc/LICM_Deopt_*: SkipByDesign # JIT compilation is not supported from bytecode.
 cc/LoadOptimizer_Redundant*: SkipByDesign # Building flow graph is not supported from bytecode.
@@ -402,6 +401,7 @@ dart/snapshot_version_test: RuntimeError # Please triage.
 [ $compiler == dartk && ($hot_reload || $hot_reload_rollback) ]
 dart/awaiter_stacks/sync_async_start_pkg_test_test: SkipSlow
 dart/data_uri_spawn_test: SkipSlow
+dart/dwarf_aranges_test: SkipSlow
 dart/hash_map_probes_limit_test: SkipSlow
 dart/heap_snapshot_on_oom_test: SkipSlow
 dart/heap_snapshot_referrers_test: SkipSlow
@@ -461,6 +461,7 @@ dart/entrypoints_verification_test: SkipByDesign # Enough to test on x64 Linux.
 dart/emit_aot_size_info_flag_test: SkipByDesign # The test itself cannot determine the location of gen_snapshot (only tools/test.py knows where it is).
 dart/ffi_trampoline_overwritten_snapshot_linux_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot.
 dart/gen_snapshot_include_resolved_urls_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot.
+dart/gen_snapshot_non_ascii_path_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot.
 dart/sdk_hash_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot
 dart/split_aot_kernel_generation2_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot
 dart/split_aot_kernel_generation_test: SkipByDesign # The test doesn't know location of cross-platform gen_snapshot
@@ -486,6 +487,7 @@ dart/generated/*: SkipSlow
 [ $runtime == dart_precompiled || $runtime == vm && $simulator ]
 dart/data_uri_spawn_test: SkipByDesign # Isolate.spawnUri
 dart/finalizer/finalizer_isolate_groups_run_gc_test: SkipByDesign # uses spawnUri.
+dart/isolates/regress_65235_test: SkipByDesign # uses spawnUri
 dart/isolates/send_object_to_spawn_uri_isolate_test: SkipByDesign # uses spawnUri
 dart/issue32950_test: SkipByDesign # uses spawnUri.
 

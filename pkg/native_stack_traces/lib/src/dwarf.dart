@@ -352,9 +352,10 @@ class _IndirectFormValue {
 
   _IndirectFormValue._(this.form, this.value);
 
-  static _IndirectFormValue fromReader(Reader reader, {int? addressSize}) {
+  static _IndirectFormValue fromReader(Reader reader,
+      {CompilationUnitHeader? header, int? addressSize}) {
     final form = _AttributeForm.fromReader(reader)!;
-    final value = form.read(reader, addressSize: addressSize);
+    final value = form.read(reader, header: header, addressSize: addressSize);
     return _IndirectFormValue._(form, value);
   }
 
@@ -444,7 +445,8 @@ enum _AttributeForm {
     return unrecognized;
   }
 
-  Object read(Reader reader, {int? addressSize}) {
+  Object read(Reader reader,
+      {CompilationUnitHeader? header, int? addressSize}) {
     switch (this) {
       case _AttributeForm.string:
         return reader.readNullTerminatedString();
@@ -465,8 +467,9 @@ enum _AttributeForm {
         }
         return debugLineStringTable[offset]!;
       case _AttributeForm.flag:
-      case _AttributeForm.flag_present:
         return reader.readByte() != 0;
+      case _AttributeForm.flag_present:
+        return true;
       case _AttributeForm.addr:
         if (addressSize == null) {
           throw FormatException('No address size available');
@@ -485,37 +488,44 @@ enum _AttributeForm {
         final length = reader.readBytes(4);
         return reader.readRawBytes(length);
       case _AttributeForm.data1:
-      case _AttributeForm.ref1:
         return reader.readByte();
       case _AttributeForm.data2:
-      case _AttributeForm.ref2:
         return reader.readBytes(2);
+      case _AttributeForm.ref_addr:
+        // DWARF v2 uses address-sized references; v3+ uses DWARF offset size.
+        return reader.readBytes(header!.version == 2 ? header.addressSize : 4);
       case _AttributeForm.data4:
-      case _AttributeForm.ref4:
-      case _AttributeForm.ref_addr: // Assumed 32-bit DWARF
       case _AttributeForm.ref_sup4:
       case _AttributeForm.sec_offset: // Assumed 32-bit DWARF
         return reader.readBytes(4);
       case _AttributeForm.data8:
-      case _AttributeForm.ref8:
       case _AttributeForm.ref_sup8:
         return reader.readBytes(8);
+      case _AttributeForm.ref1:
+        return header!.startOffset + reader.readByte();
+      case _AttributeForm.ref2:
+        return header!.startOffset + reader.readBytes(2);
+      case _AttributeForm.ref4:
+        return header!.startOffset + reader.readBytes(4);
+      case _AttributeForm.ref8:
+        return header!.startOffset + reader.readBytes(8);
       case _AttributeForm.sdata:
         return reader.readLEB128EncodedInteger(signed: true);
       case _AttributeForm.ref_udata:
+        return header!.startOffset + reader.readLEB128EncodedInteger();
       case _AttributeForm.udata:
         return reader.readLEB128EncodedInteger();
       case _AttributeForm.data16:
         return reader.readRawBytes(16);
       case _AttributeForm.indirect:
-        return _IndirectFormValue.fromReader(reader, addressSize: addressSize);
+        return _IndirectFormValue.fromReader(reader,
+            header: header, addressSize: addressSize);
       default:
         throw FormatException('Reading $this values not currently handled');
     }
   }
 
-  String valueToString(Object value,
-      {CompilationUnit? unit, int? addressSize}) {
+  String valueToString(Object value, {DebugInfo? debugInfo, int? addressSize}) {
     switch (this) {
       case _AttributeForm.string:
       case _AttributeForm.strp:
@@ -535,6 +545,7 @@ enum _AttributeForm {
       case _AttributeForm.sdata:
       case _AttributeForm.udata:
         return value.toString();
+      case _AttributeForm.ref_addr:
       case _AttributeForm.ref1:
       case _AttributeForm.ref2:
       case _AttributeForm.ref4:
@@ -542,7 +553,8 @@ enum _AttributeForm {
       case _AttributeForm.ref_udata:
         final intValue = value as int;
         final unresolvedValue = paddedHex(intValue, dataSize);
-        final name = unit?.nameOfOrigin(intValue) ?? '<unresolved>';
+        final name =
+            debugInfo?.referenceTable[intValue]?.name ?? '<unresolved>';
         return '0x$unresolvedValue (origin: $name)';
       case _AttributeForm.data16:
         final bdata = value as ByteData;
@@ -597,15 +609,17 @@ class _Attribute {
     return _Attribute._(name, form, implicit);
   }
 
-  Object read(Reader reader, {int? addressSize}) =>
-      implicit ?? form.read(reader, addressSize: addressSize);
+  Object read(Reader reader,
+          {int? addressSize, CompilationUnitHeader? header}) =>
+      implicit ?? form.read(reader, addressSize: addressSize, header: header);
 
   String valueToString(Object value,
-          {CompilationUnit? unit, int? addressSize}) =>
+          {DebugInfo? debugInfo, int? addressSize}) =>
       // Implicit values are signed LEB128 data, so equivalent to sdata.
       implicit != null
           ? _AttributeForm.sdata.valueToString(value)
-          : form.valueToString(value, unit: unit, addressSize: addressSize);
+          : form.valueToString(value,
+              debugInfo: debugInfo, addressSize: addressSize);
 }
 
 enum _AbbreviationChildren {
@@ -725,6 +739,15 @@ class DebugInformationEntry {
 
   DebugInformationEntry._(this.code, this.attributes, this.children);
 
+  static Map<int, DebugInformationEntry> readAll(
+          Reader reader, CompilationUnitHeader header) =>
+      {
+        for (var e in reader.readRepeatedWithOffsets(
+            (r) => DebugInformationEntry.fromReader(r, header),
+            absolute: true))
+          e.key + header.startOffset: e.value
+      };
+
   static DebugInformationEntry? fromReader(
       Reader reader, CompilationUnitHeader header) {
     final code = reader.readLEB128EncodedInteger();
@@ -736,15 +759,12 @@ class DebugInformationEntry {
     final abbreviation = header.abbreviations[code]!;
     final attributes = <_Attribute, Object>{};
     for (final attribute in abbreviation.attributes) {
-      attributes[attribute] =
-          attribute.read(reader, addressSize: header.addressSize);
+      attributes[attribute] = attribute.read(reader,
+          addressSize: header.addressSize, header: header);
     }
-    final children = <int, DebugInformationEntry>{};
-    if (abbreviation.hasChildren) {
-      children.addEntries(reader.readRepeatedWithOffsets(
-          (r) => DebugInformationEntry.fromReader(r, header),
-          absolute: true));
-    }
+    final children = abbreviation.hasChildren
+        ? readAll(reader, header)
+        : <int, DebugInformationEntry>{};
     return DebugInformationEntry._(code, attributes, children);
   }
 
@@ -769,7 +789,16 @@ class DebugInformationEntry {
 
   int? get lowPC => this[_AttributeName.low_pc] as int?;
 
-  int? get highPC => this[_AttributeName.high_pc] as int?;
+  int? get highPC {
+    final attr = _namedAttribute(_AttributeName.high_pc);
+    if (attr == null) return null;
+    final value = attributes[attr] as int;
+    // In DWARF v4+, a non-address DW_AT_high_pc is an offset from DW_AT_low_pc.
+    if (attr.form.classes.contains(_FormClass.address)) {
+      return value;
+    }
+    return lowPC! + value;
+  }
 
   bool get isArtificial => (this[_AttributeName.artificial] ?? false) as bool;
 
@@ -784,8 +813,8 @@ class DebugInformationEntry {
 
   int? get callColumn => this[_AttributeName.call_column] as int?;
 
-  List<CallInfo>? callInfo(
-      CompilationUnit unit, LineNumberProgram lineNumberProgram, int address) {
+  List<CallInfo>? callInfo(DebugInfo debugInfo, CompilationUnit unit,
+      LineNumberProgram lineNumberProgram, int address) {
     String callFilename(int index) =>
         lineNumberProgram.header.filesInfo[index]?.name ?? '<unknown file>';
     if (!containsPC(address)) return null;
@@ -793,14 +822,15 @@ class DebugInformationEntry {
     final tag = unit.header.abbreviations[code]!.tag;
     final inlined = tag == _Tag.inlined_subroutine;
     for (final child in children.values) {
-      final callInfo = child.callInfo(unit, lineNumberProgram, address);
+      final callInfo =
+          child.callInfo(debugInfo, unit, lineNumberProgram, address);
       if (callInfo == null) continue;
 
       if (tag == _Tag.compile_unit) return callInfo;
 
       return callInfo
         ..add(DartCallInfo(
-            function: unit.nameOfOrigin(abstractOrigin ?? -1),
+            function: debugInfo.nameOfOrigin(abstractOrigin ?? -1),
             inlined: inlined,
             internal: isArtificial,
             filename: callFilename(child.callFileIndex ?? -1),
@@ -815,7 +845,7 @@ class DebugInformationEntry {
     final column = lineNumberProgram.column(address)!;
     return [
       DartCallInfo(
-          function: unit.nameOfOrigin(abstractOrigin ?? -1),
+          function: debugInfo.nameOfOrigin(abstractOrigin ?? -1),
           inlined: inlined,
           // Don't hide artificial (invisible) methods which appear as
           // Future listeners. This is because tear-offs of static methods
@@ -829,7 +859,7 @@ class DebugInformationEntry {
   }
 
   void writeToStringBuffer(StringBuffer buffer,
-      {CompilationUnit? unit, String indent = ''}) {
+      {DebugInfo? debugInfo, String indent = ''}) {
     buffer
       ..write(indent)
       ..write('Abbreviation code: ')
@@ -841,7 +871,7 @@ class DebugInformationEntry {
         ..write('  ')
         ..write(attribute.name)
         ..write(' => ')
-        ..writeln(attribute.valueToString(value, unit: unit));
+        ..writeln(attribute.valueToString(value, debugInfo: debugInfo));
     });
     if (children.isNotEmpty) {
       buffer
@@ -861,7 +891,8 @@ class DebugInformationEntry {
           ..write(' (at offset 0x')
           ..write(paddedHex(offset))
           ..writeln('):');
-        child.writeToStringBuffer(buffer, unit: unit, indent: '$indent  ');
+        child.writeToStringBuffer(buffer,
+            debugInfo: debugInfo, indent: '$indent  ');
       }
     }
   }
@@ -875,6 +906,7 @@ class DebugInformationEntry {
 }
 
 class CompilationUnitHeader {
+  final int startOffset;
   final int size;
   final int version;
   final int abbreviationsOffset;
@@ -882,19 +914,24 @@ class CompilationUnitHeader {
   // ignore: library_private_types_in_public_api
   final _AbbreviationsTable abbreviations;
 
-  CompilationUnitHeader._(this.size, this.version, this.abbreviationsOffset,
-      this.addressSize, this.abbreviations);
+  CompilationUnitHeader._(this.startOffset, this.size, this.version,
+      this.abbreviationsOffset, this.addressSize, this.abbreviations);
+
+  static const lengthSize = 4; // Assumed 32-bit DWARF.
+  static const headerSize = 4 + 2 + 4 + 1; // Assumed 32-bit DWARF.
 
   static CompilationUnitHeader? fromReader(
       Reader reader,
       // ignore: library_private_types_in_public_api
       Map<int, _AbbreviationsTable> abbreviationsTables) {
+    final startOffset = reader.offset;
     final size = _initialLengthValue(reader);
+    assert(reader.offset - startOffset == lengthSize);
     // An empty unit is an ending marker.
     if (size == 0) return null;
     final version = reader.readBytes(2);
-    if (version != 2) {
-      throw FormatException('Expected DWARF version 2, got $version');
+    if (version < 2 || version > 4) {
+      throw FormatException('Expected DWARF version 2-4, got $version');
     }
     final abbreviationsOffset = reader.readBytes(4);
     final abbreviationsTable = abbreviationsTables[abbreviationsOffset];
@@ -903,9 +940,13 @@ class CompilationUnitHeader {
           '0x${paddedHex(abbreviationsOffset, 4)}');
     }
     final addressSize = reader.readByte();
-    return CompilationUnitHeader._(
-        size, version, abbreviationsOffset, addressSize, abbreviationsTable);
+    assert(reader.offset - startOffset == headerSize);
+    return CompilationUnitHeader._(startOffset, size + lengthSize, version,
+        abbreviationsOffset, addressSize, abbreviationsTable);
   }
+
+  Reader shrink(Reader reader) =>
+      reader.shrink(startOffset, size)..seek(headerSize);
 
   void writeToStringBuffer(StringBuffer buffer) {
     buffer
@@ -931,10 +972,13 @@ class CompilationUnitHeader {
 
 /// A class representing a DWARF compilation unit.
 class CompilationUnit {
-  CompilationUnitHeader header;
-  Map<int, DebugInformationEntry> referenceTable;
+  final CompilationUnitHeader header;
+  final List<DebugInformationEntry> topLevelEntries;
 
-  CompilationUnit._(this.header, this.referenceTable);
+  // Indexed by absolute offset
+  final Map<int, DebugInformationEntry> referenceTable;
+
+  CompilationUnit._(this.header, this.topLevelEntries, this.referenceTable);
 
   static CompilationUnit? fromReader(
       Reader reader,
@@ -943,12 +987,12 @@ class CompilationUnit {
     final header =
         CompilationUnitHeader.fromReader(reader, abbreviationsTables);
     if (header == null) return null;
-
-    final referenceTable = Map.fromEntries(reader.readRepeatedWithOffsets(
-        (r) => DebugInformationEntry.fromReader(r, header),
-        absolute: true));
+    final referenceTable =
+        DebugInformationEntry.readAll(header.shrink(reader), header);
+    reader.seek(header.startOffset + header.size, absolute: true);
+    final topLevelEntries = referenceTable.values.toList();
     _addChildEntries(referenceTable);
-    return CompilationUnit._(header, referenceTable);
+    return CompilationUnit._(header, topLevelEntries, referenceTable);
   }
 
   static void _addChildEntries(Map<int, DebugInformationEntry> table) {
@@ -965,33 +1009,26 @@ class CompilationUnit {
     }
   }
 
-  Iterable<CallInfo>? callInfo(LineNumberInfo lineNumberInfo, int address) {
-    for (final die in referenceTable.values) {
+  Iterable<CallInfo>? callInfo(
+      DebugInfo debugInfo, LineNumberInfo lineNumberInfo, int address) {
+    for (final die in topLevelEntries) {
       final lineNumberProgram = lineNumberInfo[die.sectionOffset ?? -1];
       if (lineNumberProgram == null) continue;
-      final callInfo = die.callInfo(this, lineNumberProgram, address);
+      final callInfo =
+          die.callInfo(debugInfo, this, lineNumberProgram, address);
       if (callInfo != null) return callInfo;
     }
     return null;
   }
 
-  String nameOfOrigin(int offset) {
-    final origin = referenceTable[offset];
-    if (origin == null) {
-      throw ArgumentError(
-          '${paddedHex(offset)} is not the offset of an abbreviated unit');
-    }
-    return origin[_AttributeName.nameValue] as String;
-  }
-
-  void writeToStringBuffer(StringBuffer buffer) {
+  void writeToStringBuffer(StringBuffer buffer, {DebugInfo? debugInfo}) {
     header.writeToStringBuffer(buffer);
     referenceTable.forEach((offset, die) {
       buffer
         ..write('Debug information entry at offset 0x')
         ..write(paddedHex(offset))
         ..writeln(':');
-      die.writeToStringBuffer(buffer, unit: this);
+      die.writeToStringBuffer(buffer, debugInfo: debugInfo);
       buffer.writeln();
     });
   }
@@ -1007,23 +1044,35 @@ class CompilationUnit {
 /// A class representing a DWARF `.debug_info` section.
 class DebugInfo {
   final List<CompilationUnit> units;
+  final Map<int, DebugInformationEntry> referenceTable;
 
-  DebugInfo._(this.units);
+  DebugInfo._(this.units, this.referenceTable);
 
   static DebugInfo fromReader(
       Reader reader,
       // ignore: library_private_types_in_public_api
       Map<int, _AbbreviationsTable> abbreviationsTable) {
     final units = reader
-        .readRepeated(
-            (r) => CompilationUnit.fromReader(reader, abbreviationsTable))
+        .readRepeated((r) => CompilationUnit.fromReader(r, abbreviationsTable))
         .toList();
-    return DebugInfo._(units);
+    final referenceTable = <int, DebugInformationEntry>{
+      for (final unit in units) ...unit.referenceTable,
+    };
+    return DebugInfo._(units, referenceTable);
+  }
+
+  String nameOfOrigin(int offset) {
+    final origin = referenceTable[offset];
+    if (origin == null) {
+      throw ArgumentError(
+          '${paddedHex(offset)} is not the offset of an abbreviated unit');
+    }
+    return origin[_AttributeName.nameValue] as String;
   }
 
   Iterable<CallInfo>? callInfo(LineNumberInfo lineNumberInfo, int address) {
     for (final unit in units) {
-      final callInfo = unit.callInfo(lineNumberInfo, address);
+      final callInfo = unit.callInfo(this, lineNumberInfo, address);
       if (callInfo != null) return callInfo;
     }
     return null;
@@ -1031,7 +1080,7 @@ class DebugInfo {
 
   void writeToStringBuffer(StringBuffer buffer) {
     for (final unit in units) {
-      unit.writeToStringBuffer(buffer);
+      unit.writeToStringBuffer(buffer, debugInfo: this);
       buffer.writeln();
     }
   }
@@ -1377,6 +1426,7 @@ class LineNumberProgramHeader {
   final int version;
   final int headerLength;
   final int minimumInstructionLength;
+  final int maximumOperationsPerInstruction;
   final bool defaultIsStatement;
   final int lineBase;
   final int lineRange;
@@ -1391,6 +1441,7 @@ class LineNumberProgramHeader {
       this.version,
       this.headerLength,
       this.minimumInstructionLength,
+      this.maximumOperationsPerInstruction,
       this.defaultIsStatement,
       this.lineBase,
       this.lineRange,
@@ -1421,6 +1472,15 @@ class LineNumberProgramHeader {
     // header.
     final offsetAfterHeaderLength = reader.offset;
     final minimumInstructionLength = reader.readByte();
+    // DWARF v4+ adds maximum_operations_per_instruction after
+    // minimum_instruction_length.
+    final maximumOperationsPerInstruction =
+        version >= 4 ? reader.readByte() : 1;
+    if (maximumOperationsPerInstruction != 1) {
+      throw FormatException(
+          'Unexpected value for maximum_operations_per_instruction: '
+          '$maximumOperationsPerInstruction');
+    }
     final isStmtByte = reader.readByte();
     if (isStmtByte < 0 || isStmtByte > 1) {
       throw FormatException(
@@ -1481,6 +1541,7 @@ class LineNumberProgramHeader {
         version,
         headerLength,
         minimumInstructionLength,
+        maximumOperationsPerInstruction,
         defaultIsStatement,
         lineBase,
         lineRange,
@@ -1500,7 +1561,13 @@ class LineNumberProgramHeader {
       ..write('  Header length: ')
       ..writeln(headerLength)
       ..write('  Min instruction length: ')
-      ..writeln(minimumInstructionLength)
+      ..writeln(minimumInstructionLength);
+    if (version >= 4) {
+      buffer
+        ..write('  Max operations per instruction: ')
+        ..writeln(maximumOperationsPerInstruction);
+    }
+    buffer
       ..write('  Default value of is_stmt: ')
       ..writeln(defaultIsStatement)
       ..write('  Line base: ')
@@ -1605,9 +1672,11 @@ class LineNumberProgram {
             case 3: // DW_LNE_define_file
               throw FormatException(
                   'DW_LNE_define_file instruction not handled');
+            case 4: // DW_LNE_set_discriminator
+              state.discriminator = reader.readLEB128EncodedInteger();
+              break;
             default:
-              throw FormatException(
-                  'Extended opcode $subOpcode not in DWARF 2');
+              throw FormatException('Extended opcode $subOpcode not handled');
           }
           break;
         case 1: // DW_LNS_copy
@@ -1643,17 +1712,24 @@ class LineNumberProgram {
         case 9: // DW_LNS_fixed_advance_pc
           state.address += reader.readBytes(2);
           break;
-        case 10: // DW_LNS_set_prologue_end (DWARF5)
+        case 10: // DW_LNS_set_prologue_end (DWARF3)
           state.prologueEnd = true;
           break;
-        case 11: // DW_LNS_set_epilogue_begin (DWARF5)
+        case 11: // DW_LNS_set_epilogue_begin (DWARF3)
           state.epilogueBegin = true;
           break;
-        case 12: // DW_LNS_set_isa (DWARF5)
+        case 12: // DW_LNS_set_isa (DWARF3)
           state.isa = reader.readLEB128EncodedInteger();
           break;
         default:
-          throw FormatException('Standard opcode $opcode not in DWARF 2');
+          final numOperands = header.standardOpcodeLengths[opcode];
+          if (numOperands == null) {
+            throw FormatException('Standard opcode $opcode not handled');
+          }
+          for (var i = 0; i < numOperands; i++) {
+            reader.readLEB128EncodedInteger();
+          }
+          break;
       }
     }
     // Adjust the original reader to be at the same offset.

@@ -13,6 +13,7 @@ import 'package:cfg/ir/visitor.dart';
 import 'package:cfg/passes/pass.dart';
 import 'package:cfg/utils/misc.dart';
 import 'package:kernel/ast.dart' as ast;
+import 'package:native_compiler/runtime/constant_objects.dart';
 import 'package:native_compiler/runtime/object_layout.dart';
 import 'package:native_compiler/runtime/type_utils.dart';
 
@@ -101,6 +102,28 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
           '_throwLocalAssignedDuringInitialization',
         ),
       );
+
+  late final CFunction _throwAssertionError = functionRegistry.getFunction(
+    GlobalContext.instance.coreLibraries.getProcedure(
+      'dart:core',
+      '_AssertionError',
+      '_throwNewSource',
+    ),
+  );
+
+  late final CFunction _loadLibrary = functionRegistry.getFunction(
+    GlobalContext.instance.coreLibraries.getTopLevelProcedure(
+      'dart:core',
+      '_loadLibrary',
+    ),
+  );
+
+  late final CFunction _checkLoaded = functionRegistry.getFunction(
+    GlobalContext.instance.coreLibraries.getTopLevelProcedure(
+      'dart:core',
+      '_checkLoaded',
+    ),
+  );
 
   late final _emptyList = ConstantValue(
     ast.ListConstant(const ast.DynamicType(), ast.ConstantList.empty),
@@ -519,20 +542,24 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
       .lateLocalAlreadyInitialized => _throwLocalAlreadyInitialized,
       .lateLocalAssignedDuringInitialization =>
         _throwLocalAssignedDuringInitialization,
+      .assertionError => _throwAssertionError,
       _ => null,
     };
     if (target == null) {
       return;
     }
+    final inputCount = instr.inputCount;
     final replacement = DirectCall(
       graph,
       instr.sourcePosition,
       target,
       const NeverType(),
-      inputCount: 1,
-      argumentsShape: functionRegistry.getArgumentsShape(1),
+      inputCount: inputCount,
+      argumentsShape: functionRegistry.getArgumentsShape(inputCount),
     );
-    replacement.setInputAt(0, instr.inputDefAt(0));
+    for (var i = 0; i < inputCount; ++i) {
+      replacement.setInputAt(i, instr.inputDefAt(i));
+    }
     _insertCallBefore(replacement, instr);
     // Terminate basic block with Unreachable after Throw is removed.
     final unreachable = Unreachable(
@@ -541,6 +568,31 @@ final class Lowering extends Pass with DefaultInstructionVisitor<void> {
       '$target should not return',
     );
     unreachable.insertBefore(instr);
+    instr.removeFromGraph();
+  }
+
+  @override
+  void visitDeferredLibraryAction(DeferredLibraryAction instr) {
+    final target = switch (instr.op) {
+      .loadLibrary => _loadLibrary,
+      .checkLibraryIsLoaded => _checkLoaded,
+    };
+    final replacement = DirectCall(
+      graph,
+      instr.sourcePosition,
+      target,
+      instr.type,
+      inputCount: 1,
+      argumentsShape: functionRegistry.getArgumentsShape(1),
+    );
+    replacement.setInputAt(
+      0,
+      graph.getConstant(
+        ConstantValue(LibraryDependencyConstant(instr.dependency)),
+      ),
+    );
+    _insertCallBefore(replacement, instr);
+    instr.replaceUsesWith(replacement);
     instr.removeFromGraph();
   }
 }

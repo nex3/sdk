@@ -428,12 +428,14 @@ final class AnnotationImpl extends AstNodeImpl
   }
 
   @generated
+  @experimental
   @override
   ExpressionImpl get expression => _expression;
 
   @DoNotGenerate(
     reason: 'Wires a V2-only child in a node shared by both AST views',
   )
+  @experimental
   set expression(ExpressionImpl expression) {
     _expression = _becomeParentOf2(expression);
   }
@@ -1318,6 +1320,7 @@ base mixin ArgumentImpl on AstNodeImpl implements Argument {
   @override
   ExpressionImpl get argumentExpression;
 
+  @experimental
   @override
   ExpressionImpl get argumentExpression2;
 
@@ -2022,6 +2025,7 @@ final class AssertInitializerImpl extends ConstructorInitializerImpl
 
 /// An assertion, either in a block or in the initializer list of a constructor.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 abstract final class Assertion implements AstNode {
   /// The token representing the `assert` keyword.
   Token get assertKeyword;
@@ -5745,6 +5749,7 @@ final class CascadeExpressionImpl extends ExpressionImpl
   ExpressionImpl _target2;
 
   @generated
+  @experimental
   @override
   final NodeListImpl<CascadeSectionImpl> sections = NodeListImpl._();
 
@@ -7053,8 +7058,13 @@ final class CastPatternImpl extends DartPatternImpl implements CastPattern {
     SharedMatchContext context,
   ) {
     inferenceLogWriter?.enterPattern(this);
-    type.accept2(typeAnalyzer);
+    // The type was already resolved to a type by `ScopeAnalyzer`, so
+    // `requiredType` is available now. But the type may contain expressions
+    // (e.g. in annotations), so it's visited after the inner pattern, matching
+    // the order of the flow analysis pre-pass (which visits them in source
+    // order).
     var requiredType = type.typeOrThrow;
+    var wasReachable = typeAnalyzer.flow.isReachable;
 
     var analysisResult = typeAnalyzer.analyzeCastPattern(
       context: context,
@@ -7062,6 +7072,21 @@ final class CastPatternImpl extends DartPatternImpl implements CastPattern {
       innerPattern: pattern,
       requiredType: SharedTypeView(requiredType),
     );
+    if (wasReachable && !typeAnalyzer.flow.isReachable) {
+      // The cast or the inner pattern can't succeed, so flow analysis now
+      // considers the code after them to be unreachable. But the type isn't
+      // part of the runtime execution flow, so it doesn't make sense to
+      // classify it as live or dead; it should simply inherit the liveness of
+      // the cast pattern that contains it (which is reachable), so that editors
+      // don't display it as dead code. (If the cast pattern was already
+      // unreachable, the type is inside a dead code range that began earlier,
+      // so it inherits that range's deadness without any special treatment.)
+      typeAnalyzer.nullSafetyDeadCodeVerifier.withTrackingSuppressed(
+        () => type.accept2(typeAnalyzer),
+      );
+    } else {
+      type.accept2(typeAnalyzer);
+    }
 
     typeAnalyzer.checkPatternNeverMatchesValueType(
       context: context,
@@ -7768,9 +7793,6 @@ abstract final class ClassDeclaration2 implements InstanceDeclaration {
   /// The `abstract` keyword, or `null` if the keyword was absent.
   Token? get abstractKeyword;
 
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
 
@@ -7828,7 +7850,7 @@ abstract final class ClassDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class ClassDeclaration2Impl extends TopLevelDeclarationImpl
+final class ClassDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements ClassDeclaration2 {
   @generated
@@ -8520,6 +8542,10 @@ sealed class ClassMemberImpl extends DeclarationImpl implements ClassMember {
 /// The name of a class, enum, or extension type declaration.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 sealed class ClassNamePart implements AstNode {
+  @experimental
+  @override
+  InstanceDeclaration get parent2;
+
   /// The name of the type being declared.
   Token get typeName;
 
@@ -8528,6 +8554,11 @@ sealed class ClassNamePart implements AstNode {
 }
 
 sealed class ClassNamePartImpl extends AstNodeImpl implements ClassNamePart {
+  @experimental
+  @override
+  InstanceDeclarationImpl get parent2 =>
+      super.parent2 as InstanceDeclarationImpl;
+
   @override
   TypeParameterListImpl? get typeParameters;
 }
@@ -8609,9 +8640,6 @@ abstract final class ClassTypeAlias2 implements InstanceDeclaration {
   /// The `abstract` keyword, or `null` if the keyword was absent.
   Token? get abstractKeyword;
 
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
 
@@ -8672,7 +8700,7 @@ abstract final class ClassTypeAlias2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class ClassTypeAlias2Impl extends TopLevelDeclarationImpl
+final class ClassTypeAlias2Impl extends InstanceDeclarationImpl
     implements ClassTypeAlias2 {
   @generated
   @override
@@ -9292,6 +9320,7 @@ base mixin CollectionElementImpl on AstNodeImpl implements CollectionElement {
 ///         [HideCombinator]
 ///       | [ShowCombinator]
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class Combinator implements AstNode {
   /// The `hide` or `show` keyword specifying what kind of processing is to be
   /// done on the names.
@@ -9312,6 +9341,7 @@ sealed class CombinatorImpl extends AstNodeImpl implements Combinator {
   @override
   Token get beginToken => keyword;
 
+  @experimental
   @override
   NodeListImpl<CombinatorNameImpl> get names;
 }
@@ -9909,11 +9939,13 @@ final class CommentReferenceComponentImpl extends AstNodeImpl
 final class CommentReferenceImpl extends AstNodeImpl
     implements CommentReference {
   @generated
+  @experimental
   @override
   final NodeListImpl<CommentReferenceComponentImpl> components =
       NodeListImpl._();
 
   @generated
+  @experimental
   @override
   final Token? question;
 
@@ -9945,6 +9977,7 @@ final class CommentReferenceImpl extends AstNodeImpl
     throw StateError('Expected at least one non-null');
   }
 
+  @experimental
   @override
   Element? get element => components.last.element;
 
@@ -10443,6 +10476,7 @@ final class CompilationUnitImpl extends AstNodeImpl
   @override
   NodeListImpl<CompilationUnitMemberImpl> get declarations => _declarations;
 
+  @experimental
   @override
   NodeListImpl<TopLevelDeclarationImpl> get declarations2 => _declarations2;
 
@@ -11823,7 +11857,7 @@ final class ConstantPatternImpl extends DartPatternImpl
 ///
 ///     initializerList ::=
 ///         ':' [ConstructorInitializer] (',' [ConstructorInitializer])*
-@V1Ast('The V2 counterpart is ConstructorDeclaration2.')
+@V1Ast('The V2 counterpart is InBodyConstructorDeclaration.')
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ConstructorDeclaration implements ClassMember {
   /// The `augment` keyword, or `null` if the keyword was absent.
@@ -11905,38 +11939,12 @@ abstract final class ConstructorDeclaration implements ClassMember {
   Token? get typeName2;
 }
 
-/// A constructor declaration.
-///
-///     constructorDeclaration ::=
-///         constructorSignature [FunctionBody]?
-///       | constructorName formalParameterList ':' 'this'
-///         ('.' [SimpleIdentifier])? arguments
-///
-///     constructorSignature ::=
-///         'external'? constructorName formalParameterList initializerList?
-///       | 'external'? 'factory' factoryName formalParameterList
-///         initializerList?
-///       | 'external'? 'const' constructorName formalParameterList
-///         initializerList?
-///
-///     constructorName ::=
-///         [SimpleIdentifier] ('.' name)?
-///
-///     factoryName ::=
-///         [Identifier] ('.' [SimpleIdentifier])?
-///
-///     initializerList ::=
-///         ':' [ConstructorInitializer] (',' [ConstructorInitializer])*
+/// A constructor declaration: an [InBodyConstructorDeclaration] in the body of
+/// a type declaration, or a [PrimaryConstructorDeclaration] in its header.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class ConstructorDeclaration2
-    implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
-  /// The body of the constructor.
-  FunctionBody get body;
-
+@RuleHandlerCategory()
+sealed class ConstructorDeclaration2 implements FragmentDeclaringNode {
   /// The `const` keyword, or `null` if the constructor isn't a const
   /// constructor.
   Token? get constKeyword;
@@ -11948,433 +11956,17 @@ abstract final class ConstructorDeclaration2
   /// declaration, accounting for named and unnamed constructors.
   SourceRange get errorRange;
 
-  /// The `external` keyword, or `null` if the keyword was absent.
-  Token? get externalKeyword;
-
-  /// The `factory` keyword, or `null` if the constructor isn't a factory
-  /// constructor.
-  Token? get factoryKeyword;
-
-  /// The constructor to which this factory redirects, or `null` if this isn't
-  /// a redirecting factory constructor.
-  ConstructorReference2? get factoryRedirectionTarget;
-
   /// The formal parameters of the constructor.
   FormalParameterList get formalParameters;
-
-  /// The initializers associated with the constructor.
-  NodeList<ConstructorInitializer> get initializers;
-
-  /// Whether this constructor declaration is complete for augmentation
-  /// purposes.
-  ///
-  /// A constructor declaration is complete if it is external, has a body, has a
-  /// redirection or initializer list, or has a field or super formal parameter.
-  bool get isComplete;
-
-  /// The name of the constructor, or `null` if the constructor being declared
-  /// is unnamed.
-  Token? get name;
-
-  /// The `new` keyword, or `null` if the keyword is absent, so either
-  /// [factoryKeyword] is not `null`, or the syntax with [typeName] is used.
-  Token? get newKeyword;
-
-  /// The period before the constructor name, or `null` if the constructor
-  /// being declared is unnamed.
-  Token? get period;
-
-  /// The separator (colon or equals) before the initializer list or
-  /// redirection, or `null` if there are neither initializers nor a
-  /// redirection.
-  Token? get separator;
-
-  /// The name of the enclosing type, e.g. `C` in `C() {}` or `C.named() {}`.
-  ///
-  /// Or `null` if the declaration uses [newKeyword] or [factoryKeyword]
-  /// without it.
-  Token? get typeName;
 }
 
-@GenerateNodeImpl(
-  api: AstNodeApi.v2,
-  childEntitiesOrder: [
-    GenerateNodeProperty('augmentKeyword', tokenGroupId: 0),
-    GenerateNodeProperty('externalKeyword', tokenGroupId: 0),
-    GenerateNodeProperty('constKeyword', tokenGroupId: 0, isTokenFinal: false),
-    GenerateNodeProperty('factoryKeyword', tokenGroupId: 0),
-    GenerateNodeProperty('newKeyword', tokenGroupId: 0),
-    GenerateNodeProperty('typeName'),
-    GenerateNodeProperty('period'),
-    GenerateNodeProperty('name'),
-    GenerateNodeProperty('formalParameters'),
-    GenerateNodeProperty('separator'),
-    GenerateNodeProperty('initializers'),
-    GenerateNodeProperty('factoryRedirectionTarget'),
-    GenerateNodeProperty('body'),
-  ],
-)
-final class ConstructorDeclaration2Impl extends MemberDeclarationImpl
-    with FlowAnalysisRootImpl
-    implements ConstructorDeclaration2 {
-  @generated
+sealed class ConstructorDeclaration2Impl
+    implements AstNodeImpl, ConstructorDeclaration2 {
   @override
-  final Token? augmentKeyword;
-
-  @generated
-  @override
-  final Token? externalKeyword;
-
-  @generated
-  @override
-  Token? constKeyword;
-
-  @generated
-  @override
-  final Token? factoryKeyword;
-
-  @generated
-  @override
-  final Token? newKeyword;
-
-  @generated
-  @override
-  final Token? typeName;
-
-  @generated
-  @override
-  final Token? period;
-
-  @generated
-  @override
-  final Token? name;
-
-  @generated
-  FormalParameterListImpl _formalParameters;
-
-  @generated
-  @override
-  final Token? separator;
-
-  @generated
-  @override
-  final NodeListImpl<ConstructorInitializerImpl> initializers =
-      NodeListImpl._();
-
-  @generated
-  ConstructorReference2Impl? _factoryRedirectionTarget;
-
-  @generated
-  FunctionBodyImpl _body;
+  ConstructorFragmentImpl? get declaredFragment;
 
   @override
-  ConstructorFragmentImpl? declaredFragment;
-
-  Scope? formalParameterInitializerScope;
-
-  /// The fields that are not initialized by the constructor.
-  List<FieldElement>? notInitializedFields;
-
-  @V1Ast()
-  ConstructorDeclarationImpl? _v1Projection;
-
-  @generated
-  new({
-    required super.comment,
-    required super.metadata,
-    required this.augmentKeyword,
-    required this.externalKeyword,
-    required this.constKeyword,
-    required this.factoryKeyword,
-    required this.newKeyword,
-    required this.typeName,
-    required this.period,
-    required this.name,
-    required FormalParameterListImpl formalParameters,
-    required this.separator,
-    required List<ConstructorInitializerImpl> initializers,
-    required ConstructorReference2Impl? factoryRedirectionTarget,
-    required FunctionBodyImpl body,
-  }) : _formalParameters = formalParameters,
-       _factoryRedirectionTarget = factoryRedirectionTarget,
-       _body = body {
-    _becomeParentOf2(formalParameters);
-    this.initializers._initialize(this, initializers);
-    _becomeParentOf2(factoryRedirectionTarget);
-    _becomeParentOf2(body);
-  }
-
-  @generated
-  @override
-  FunctionBodyImpl get body => _body;
-
-  @generated
-  set body(FunctionBodyImpl body) {
-    _body = _becomeParentOf2(body);
-  }
-
-  @generated
-  @override
-  Token get endToken {
-    return body.endToken;
-  }
-
-  @override
-  SourceRange get errorRange {
-    var startEntity = typeName ?? (newKeyword ?? factoryKeyword)!;
-    var endEntity = name ?? startEntity;
-    return SourceRange(startEntity.offset, endEntity.end - startEntity.offset);
-  }
-
-  @generated
-  @override
-  ConstructorReference2Impl? get factoryRedirectionTarget =>
-      _factoryRedirectionTarget;
-
-  @generated
-  set factoryRedirectionTarget(
-    ConstructorReference2Impl? factoryRedirectionTarget,
-  ) {
-    _factoryRedirectionTarget = _becomeParentOf2(factoryRedirectionTarget);
-  }
-
-  @generated
-  @override
-  Token get firstTokenAfterCommentAndMetadata {
-    if (AstNodeImpl._lexicallyFirst(
-          augmentKeyword,
-          externalKeyword,
-          constKeyword,
-          factoryKeyword,
-          newKeyword,
-        )
-        case var result?) {
-      return result;
-    }
-    if (typeName case var typeName?) {
-      return typeName;
-    }
-    if (period case var period?) {
-      return period;
-    }
-    if (name case var name?) {
-      return name;
-    }
-    return formalParameters.beginToken;
-  }
-
-  @generated
-  @override
-  FormalParameterListImpl get formalParameters => _formalParameters;
-
-  @generated
-  set formalParameters(FormalParameterListImpl formalParameters) {
-    _formalParameters = _becomeParentOf2(formalParameters);
-  }
-
-  @override
-  bool get isComplete {
-    if (externalKeyword != null) return true;
-    if (body is! EmptyFunctionBody) return true;
-    if (factoryRedirectionTarget != null || initializers.isNotEmpty) {
-      return true;
-    }
-    return formalParameters.allFormalParameters.any((parameter) {
-      return parameter is FieldFormalParameterImpl ||
-          parameter is SuperFormalParameterImpl;
-    });
-  }
-
-  bool get isGenerative {
-    return factoryKeyword == null;
-  }
-
-  /// Whether this is a trivial constructor.
-  ///
-  /// A trivial constructor is a generative constructor that isn't a redirecting
-  /// constructor, declares no parameters, has no initializer list, has no body,
-  /// and isn't external.
-  bool get isTrivial =>
-      factoryRedirectionTarget == null &&
-      formalParameters.allFormalParameters.isEmpty &&
-      initializers.isEmpty &&
-      body is EmptyFunctionBody &&
-      externalKeyword == null;
-
-  @V1Ast()
-  ConstructorDeclarationImpl get v1Projection =>
-      _v1Projection ??= ConstructorDeclarationImpl.v1Projection(this);
-
-  @generated
-  @override
-  AstNodeApi get _astNodeApi => AstNodeApi.v2;
-
-  @DoNotGenerate(reason: 'This node is not in the V1 AST view')
-  @V1Ast('The V2 counterpart is _childEntities2.')
-  @override
-  ChildEntities get _childEntities => super._childEntities;
-
-  @generated
-  @override
-  ChildEntities get _childEntities2 => super._childEntities2
-    ..addToken('augmentKeyword', augmentKeyword)
-    ..addToken('externalKeyword', externalKeyword)
-    ..addToken('constKeyword', constKeyword)
-    ..addToken('factoryKeyword', factoryKeyword)
-    ..addToken('newKeyword', newKeyword)
-    ..addToken('typeName', typeName)
-    ..addToken('period', period)
-    ..addToken('name', name)
-    ..addNode('formalParameters', formalParameters)
-    ..addToken('separator', separator)
-    ..addNodeList('initializers', initializers)
-    ..addNode('factoryRedirectionTarget', factoryRedirectionTarget)
-    ..addNode('body', body);
-
-  @generated
-  @V1Ast('The V2 counterpart is accept2.')
-  @override
-  E? accept<E>(AstVisitor<E> visitor) {
-    throw StateError('ConstructorDeclaration2 is not in the V1 AST view.');
-  }
-
-  @generated
-  @experimental
-  @override
-  E? accept2<E>(AstVisitor2<E> visitor) =>
-      visitor.visitConstructorDeclaration2(this);
-
-  @generated
-  @override
-  void removeChild(AstNodeImpl oldNode) {
-    if (identical(formalParameters, oldNode)) {
-      throw UnsupportedError(
-        "Cannot remove required child 'formalParameters'.",
-      );
-    }
-    if (initializers.containsChild(oldNode)) {
-      throw UnsupportedError(
-        "Cannot remove child 'initializers' because NodeList cannot be resized.",
-      );
-    }
-    if (identical(factoryRedirectionTarget, oldNode)) {
-      factoryRedirectionTarget = null;
-      return;
-    }
-    if (identical(body, oldNode)) {
-      throw UnsupportedError("Cannot remove required child 'body'.");
-    }
-    super.removeChild(oldNode);
-  }
-
-  @generated
-  @override
-  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
-    if (identical(formalParameters, oldNode)) {
-      formalParameters = newNode as FormalParameterListImpl;
-      return;
-    }
-    if (initializers.replaceChild(oldNode, newNode)) {
-      return;
-    }
-    if (identical(factoryRedirectionTarget, oldNode)) {
-      factoryRedirectionTarget = newNode as ConstructorReference2Impl?;
-      return;
-    }
-    if (identical(body, oldNode)) {
-      body = newNode as FunctionBodyImpl;
-      return;
-    }
-    super.replaceChild(oldNode, newNode);
-  }
-
-  @generated
-  @V1Ast('The V2 counterpart is visitChildren2.')
-  @override
-  void visitChildren(AstVisitor visitor) {
-    throw StateError('ConstructorDeclaration2 is not in the V1 AST view.');
-  }
-
-  @generated
-  @experimental
-  @override
-  void visitChildren2(AstVisitor2 visitor) {
-    _visitCommentAndAnnotations2(visitor);
-    formalParameters.accept2(visitor);
-    initializers.accept2(visitor);
-    factoryRedirectionTarget?.accept2(visitor);
-    body.accept2(visitor);
-  }
-
-  /// Visits the children of this node.
-  ///
-  /// If a specific hook is provided for a child, it is called instead of
-  /// dispatching the [visitor] to the child. It is the responsibility of the
-  /// hook to visit the child.
-  @generated
-  @experimental
-  void visitChildrenWithHooks(
-    AstVisitor2 visitor, {
-    void Function(FormalParameterListImpl)? visitFormalParameters,
-    void Function(NodeListImpl<ConstructorInitializerImpl>)? visitInitializers,
-    void Function(ConstructorReference2Impl)? visitFactoryRedirectionTarget,
-    void Function(FunctionBodyImpl)? visitBody,
-  }) {
-    _visitCommentAndAnnotations2(visitor);
-    if (visitFormalParameters != null) {
-      visitFormalParameters(formalParameters);
-    } else {
-      formalParameters.accept2(visitor);
-    }
-    if (visitInitializers != null) {
-      visitInitializers(initializers);
-    } else {
-      initializers.accept2(visitor);
-    }
-    if (factoryRedirectionTarget case var factoryRedirectionTarget?) {
-      if (visitFactoryRedirectionTarget != null) {
-        visitFactoryRedirectionTarget(factoryRedirectionTarget);
-      } else {
-        factoryRedirectionTarget.accept2(visitor);
-      }
-    }
-    if (visitBody != null) {
-      visitBody(body);
-    } else {
-      body.accept2(visitor);
-    }
-  }
-
-  @generated
-  @V1Ast('The V2 counterpart is _childContainingRange2.')
-  @override
-  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
-    throw StateError('ConstructorDeclaration2 is not in the V1 AST view.');
-  }
-
-  @generated
-  @override
-  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
-    if (super._childContainingRange2(rangeOffset, rangeEnd) case var result?) {
-      return result;
-    }
-    if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
-      return formalParameters;
-    }
-    if (initializers._elementContainingRange(rangeOffset, rangeEnd)
-        case var result?) {
-      return result;
-    }
-    if (factoryRedirectionTarget case var factoryRedirectionTarget?) {
-      if (factoryRedirectionTarget._containsOffset(rangeOffset, rangeEnd)) {
-        return factoryRedirectionTarget;
-      }
-    }
-    if (body._containsOffset(rangeOffset, rangeEnd)) {
-      return body;
-    }
-    return null;
-  }
+  FormalParameterListImpl get formalParameters;
 }
 
 @GenerateNodeImpl(
@@ -12396,7 +11988,7 @@ final class ConstructorDeclaration2Impl extends MemberDeclarationImpl
     GenerateNodeProperty('body'),
   ],
 )
-@V1Ast('The V2 counterpart is ConstructorDeclaration2.')
+@V1Ast('The V2 counterpart is InBodyConstructorDeclaration.')
 final class ConstructorDeclarationImpl extends ClassMemberImpl
     implements ConstructorDeclaration {
   @generated
@@ -12433,7 +12025,7 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
       NodeListImpl._();
 
   @override
-  final ConstructorDeclaration2Impl _v1ProjectionOrigin;
+  final InBodyConstructorDeclarationImpl _v1ProjectionOrigin;
 
   late final SimpleIdentifierImpl? _v1TypeName = switch (typeName2) {
     var typeName? => _becomeParentOf1(
@@ -12442,7 +12034,7 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
     _ => null,
   };
 
-  new v1Projection(ConstructorDeclaration2Impl origin)
+  new v1Projection(InBodyConstructorDeclarationImpl origin)
     : augmentKeyword = origin.augmentKeyword,
       externalKeyword = origin.externalKeyword,
       factoryKeyword = origin.factoryKeyword,
@@ -12482,6 +12074,7 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
   @override
   SourceRange get errorRange => _v1ProjectionOrigin.errorRange;
 
+  @experimental
   @override
   ConstructorReference2Impl? get factoryRedirectionTarget =>
       _v1ProjectionOrigin.factoryRedirectionTarget;
@@ -12539,11 +12132,13 @@ final class ConstructorDeclarationImpl extends ClassMemberImpl
     return result;
   }
 
+  @experimental
   @override
   Token? get typeName2 => _v1ProjectionOrigin.typeName;
 
   /// The canonical V2 declaration of this projection.
-  ConstructorDeclaration2Impl get v1ProjectionOrigin => _v1ProjectionOrigin;
+  InBodyConstructorDeclarationImpl get v1ProjectionOrigin =>
+      _v1ProjectionOrigin;
 
   @generated
   @override
@@ -12714,6 +12309,7 @@ final class ConstructorFieldInitializerImpl extends ConstructorInitializerImpl
   final Token? period;
 
   @generated
+  @experimental
   @override
   final Token fieldName2;
 
@@ -12775,9 +12371,11 @@ final class ConstructorFieldInitializerImpl extends ConstructorInitializerImpl
     _expression2 = _becomeParentOf2AndExisting1(expression2);
   }
 
+  @experimental
   @override
   InternalFieldElement? get fieldElement => _fieldElement;
 
+  @experimental
   set fieldElement(InternalFieldElement? value) {
     _fieldElement = value;
   }
@@ -12917,12 +12515,19 @@ sealed class ConstructorInitializerImpl extends AstNodeImpl
 /// [SuperConstructorInvocation] and [RedirectingConstructorInvocation].
 ///
 /// The expression of an annotation with arguments, such as `@C()`, is also a
-/// constructor invocation, resolved like the same invocation in a constant
-/// context. To skip annotations, check whether [parent2] is an [Annotation].
+/// constructor invocation, always a [TypeQualifiedConstructorInvocation],
+/// resolved like the same invocation in a constant context. To skip
+/// annotations, check whether [parent2] is an [Annotation].
+///
+/// A fix must not replace such an invocation with another kind of
+/// expression, such as a literal: after `@`, the grammar allows only a name
+/// or a type-qualified constructor invocation, so the result would be a
+/// syntax error. An invocation in the arguments of an annotation, as in
+/// `@W(C())`, is an ordinary expression.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 @RuleHandlerCategory()
-abstract final class ConstructorInvocation implements Expression {
+sealed class ConstructorInvocation implements Expression {
   /// The list of arguments to the constructor.
   ArgumentList get argumentList;
 
@@ -13597,6 +13202,7 @@ final class ConstructorSelectorImpl extends AstNodeImpl
   final Token period;
 
   @generated
+  @experimental
   @override
   final Token name2;
 
@@ -14683,6 +14289,34 @@ final class DeclaredIdentifierImpl extends DeclarationImpl
     }
     return null;
   }
+}
+
+/// A variable in a [VariablesDeclaration]: a field, a top-level variable, or
+/// a local variable, with an optional initializer.
+///
+/// The variable of a for-each loop is a [DeclaredIdentifier], and the
+/// variables of patterns are [DeclaredVariablePattern]s.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class DeclaredVariable implements FragmentDeclaringNode {
+  @override
+  VariableFragment? get declaredFragment;
+
+  /// The equal sign separating the name from the initializer, or `null` if
+  /// there is no initializer.
+  Token? get equals;
+
+  /// The expression used to compute the initial value of the variable, or
+  /// `null` if there is no initializer.
+  Expression? get initializer;
+
+  /// The name of the variable.
+  Token get name;
+
+  @experimental
+  @override
+  VariablesDeclaration get parent2;
 }
 
 /// A variable pattern that declares a variable.
@@ -18277,9 +17911,6 @@ abstract final class EnumDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class EnumDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   EnumDeclarationBody get body;
 
@@ -18311,7 +17942,7 @@ abstract final class EnumDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class EnumDeclaration2Impl extends TopLevelDeclarationImpl
+final class EnumDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements EnumDeclaration2 {
   @generated
@@ -19391,6 +19022,7 @@ sealed class ExpressionImpl extends InstanceReceiverImpl
   @override
   ExpressionImpl get argumentExpression => this;
 
+  @experimental
   @override
   ExpressionImpl get argumentExpression2 => this;
 
@@ -19449,6 +19081,7 @@ sealed class ExpressionImpl extends InstanceReceiverImpl
   @override
   ExpressionImpl get fieldExpression => this;
 
+  @experimental
   @override
   ExpressionImpl get fieldExpression2 => this;
 
@@ -20168,9 +19801,6 @@ abstract final class ExtensionDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ExtensionDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   ExtensionFragment? get declaredFragment;
 
@@ -20199,7 +19829,7 @@ abstract final class ExtensionDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class ExtensionDeclaration2Impl extends TopLevelDeclarationImpl
+final class ExtensionDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements ExtensionDeclaration2 {
   @generated
@@ -21349,9 +20979,6 @@ abstract final class ExtensionTypeDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class ExtensionTypeDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   ExtensionTypeFragment? get declaredFragment;
 
@@ -21381,7 +21008,7 @@ abstract final class ExtensionTypeDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class ExtensionTypeDeclaration2Impl extends TopLevelDeclarationImpl
+final class ExtensionTypeDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements ExtensionTypeDeclaration2 {
   @generated
@@ -21823,21 +21450,11 @@ final class ExtensionTypeDeclarationImpl extends CompilationUnitMemberImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class Field2 implements FragmentDeclaringNode {
+abstract final class Field2 implements DeclaredVariable {
   @override
   FieldFragment? get declaredFragment;
 
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the field, or `null`
-  /// if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the field.
-  Token get name;
-
+  @experimental
   @override
   FieldsDeclaration get parent2;
 }
@@ -21913,6 +21530,7 @@ final class Field2Impl extends AstNodeImpl
   @override
   ExpressionImpl? get initializer2 => initializer;
 
+  @experimental
   @override
   FieldsDeclarationImpl get parent2 => super.parent2 as FieldsDeclarationImpl;
 
@@ -22544,45 +22162,17 @@ final class FieldFormalParameterImpl extends FormalParameterImpl
 ///             <identifierList>
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class FieldsDeclaration implements MemberDeclaration {
-  /// The `abstract` keyword, or `null` if the keyword isn't used.
-  Token? get abstractKeyword;
-
-  /// The `augment` keyword, or `null` if the keyword isn't used.
-  Token? get augmentKeyword;
-
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
+abstract final class FieldsDeclaration
+    implements MemberDeclaration, NonLocalVariablesDeclaration {
   /// The `covariant` keyword, or `null` if the keyword isn't used.
   Token? get covariantKeyword;
-
-  /// The `external` keyword, or `null` if the keyword isn't used.
-  Token? get externalKeyword;
-
-  /// The fields being declared.
-  NodeList<Field2> get fields;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The semicolon terminating the declaration.
-  Token get semicolon;
 
   /// The `static` keyword, or `null` if the keyword isn't used.
   Token? get staticKeyword;
 
-  /// The type of the fields, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
+  /// The fields being declared.
+  @override
+  NodeList<Field2> get variables;
 }
 
 @GenerateNodeImpl(
@@ -22596,7 +22186,7 @@ abstract final class FieldsDeclaration implements MemberDeclaration {
     GenerateNodeProperty('lateKeyword', tokenGroupId: 0),
     GenerateNodeProperty('constFinalOrVarKeyword', tokenGroupId: 0),
     GenerateNodeProperty('type'),
-    GenerateNodeProperty('fields'),
+    GenerateNodeProperty('variables'),
     GenerateNodeProperty('semicolon'),
   ],
 )
@@ -22635,7 +22225,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
 
   @generated
   @override
-  final NodeListImpl<Field2Impl> fields = NodeListImpl._();
+  final NodeListImpl<Field2Impl> variables = NodeListImpl._();
 
   @generated
   @override
@@ -22659,11 +22249,11 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     required this.lateKeyword,
     required this.constFinalOrVarKeyword,
     required TypeAnnotationImpl? type,
-    required List<Field2Impl> fields,
+    required List<Field2Impl> variables,
     required this.semicolon,
   }) : _type = type {
     _becomeParentOf2(type);
-    this.fields._initialize(this, fields);
+    this.variables._initialize(this, variables);
   }
 
   @override
@@ -22706,7 +22296,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     if (type case var type?) {
       return type.beginToken;
     }
-    if (fields.beginToken case var result?) {
+    if (variables.beginToken case var result?) {
       return result;
     }
     return semicolon;
@@ -22729,9 +22319,6 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   @override
   VariableDeclarationListImpl get v1VariableList =>
       _v1VariableList ??= VariableDeclarationListImpl.v1Projection(this);
-
-  @override
-  NodeListImpl<Field2Impl> get variables => fields;
 
   @override
   Token? get varKeyword {
@@ -22761,7 +22348,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
     ..addToken('lateKeyword', lateKeyword)
     ..addToken('constFinalOrVarKeyword', constFinalOrVarKeyword)
     ..addNode('type', type)
-    ..addNodeList('fields', fields)
+    ..addNodeList('variables', variables)
     ..addToken('semicolon', semicolon);
 
   @generated
@@ -22788,9 +22375,9 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
       type = null;
       return;
     }
-    if (fields.containsChild(oldNode)) {
+    if (variables.containsChild(oldNode)) {
       throw UnsupportedError(
-        "Cannot remove child 'fields' because NodeList cannot be resized.",
+        "Cannot remove child 'variables' because NodeList cannot be resized.",
       );
     }
     super.removeChild(oldNode);
@@ -22803,7 +22390,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
       type = newNode as TypeAnnotationImpl?;
       return;
     }
-    if (fields.replaceChild(oldNode, newNode)) {
+    if (variables.replaceChild(oldNode, newNode)) {
       return;
     }
     super.replaceChild(oldNode, newNode);
@@ -22822,7 +22409,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   void visitChildren2(AstVisitor2 visitor) {
     _visitCommentAndAnnotations2(visitor);
     type?.accept2(visitor);
-    fields.accept2(visitor);
+    variables.accept2(visitor);
   }
 
   /// Visits the children of this node.
@@ -22835,7 +22422,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
   void visitChildrenWithHooks(
     AstVisitor2 visitor, {
     void Function(TypeAnnotationImpl)? visitType,
-    void Function(NodeListImpl<Field2Impl>)? visitFields,
+    void Function(NodeListImpl<Field2Impl>)? visitVariables,
   }) {
     _visitCommentAndAnnotations2(visitor);
     if (type case var type?) {
@@ -22845,10 +22432,10 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
         type.accept2(visitor);
       }
     }
-    if (visitFields != null) {
-      visitFields(fields);
+    if (visitVariables != null) {
+      visitVariables(variables);
     } else {
-      fields.accept2(visitor);
+      variables.accept2(visitor);
     }
   }
 
@@ -22870,7 +22457,7 @@ final class FieldsDeclarationImpl extends MemberDeclarationImpl
         return type;
       }
     }
-    if (fields._elementContainingRange(rangeOffset, rangeEnd)
+    if (variables._elementContainingRange(rangeOffset, rangeEnd)
         case var result?) {
       return result;
     }
@@ -23242,12 +22829,14 @@ final class ForEachPartsWithIdentifierImpl extends ForEachPartsImpl
       );
 
   @generated
+  @experimental
   @override
   UnqualifiedNameAssignmentTargetImpl get target => _target;
 
   @DoNotGenerate(
     reason: 'Wires a V2-only child in a node shared by both AST views',
   )
+  @experimental
   set target(UnqualifiedNameAssignmentTargetImpl target) {
     _target = _becomeParentOf2(target);
   }
@@ -23621,6 +23210,7 @@ abstract final class ForElement
   CollectionElement get body;
 
   @experimental
+  @override
   CollectionElement get body2;
 }
 
@@ -23854,13 +23444,18 @@ final class ForElementImpl extends AstNodeImpl
 
 /// A for or for-each statement or collection element.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class ForLoop<Body extends AstNode> implements AstNode {
   /// The token representing the `await` keyword, or `null` if there's no
   /// `await` keyword.
   Token? get awaitKeyword;
 
   /// The body of the loop.
+  @V1Ast('The V2 counterpart is body2.')
   Body get body;
+
+  @experimental
+  Body get body2;
 
   /// The token representing the `for` keyword.
   Token get forKeyword;
@@ -23878,7 +23473,12 @@ sealed class ForLoop<Body extends AstNode> implements AstNode {
 sealed class ForLoopImpl<Body extends AstNode, BodyImpl extends Body>
     implements AstNodeImpl, ForLoop<Body> {
   @override
+  @V1Ast('The V2 counterpart is body2.')
   BodyImpl get body;
+
+  @experimental
+  @override
+  BodyImpl get body2;
 }
 
 /// The parts of a for or for-each loop that control the iteration.
@@ -24550,6 +24150,7 @@ final class FormalParameterListImpl extends AstNodeImpl
   final Token leftParenthesis;
 
   @generated
+  @experimental
   @override
   final NodeListImpl<FormalParameterImpl> requiredPositionalFormalParameters =
       NodeListImpl._();
@@ -24863,6 +24464,7 @@ sealed class ForPartsImpl extends ForLoopPartsImpl implements ForParts {
   @override
   ExpressionImpl? get condition2 => _condition2;
 
+  @experimental
   set condition2(ExpressionImpl? condition2) {
     _condition2 = _becomeParentOf2AndExisting1(condition2);
   }
@@ -25639,6 +25241,7 @@ abstract final class ForStatement implements Statement, ForLoop<Statement> {
   Statement get body;
 
   @experimental
+  @override
   Statement get body2;
 }
 
@@ -27663,9 +27266,6 @@ abstract final class FunctionTypeAlias implements TypeAlias {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class FunctionTypeAlias2
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   TypeAliasFragment? get declaredFragment;
 
@@ -28767,9 +28367,6 @@ abstract final class GenericTypeAlias implements TypeAlias {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class GenericTypeAlias2
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   @override
   TypeAliasFragment? get declaredFragment;
 
@@ -29191,9 +28788,6 @@ final class GenericTypeAliasImpl extends TypeAliasImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class GetterDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the getter.
   FunctionBody get body;
 
@@ -30333,6 +29927,7 @@ sealed class IfElementOrStatementImpl<E extends AstNodeImpl>
   /// The expression used to either determine which of the statements is
   /// executed next or to compute the value matched against the pattern in the
   /// `case` clause.
+  @experimental
   ExpressionImpl get expression2;
 
   /// The node that is executed if the condition evaluates to `false`.
@@ -31976,6 +31571,7 @@ final class ImportDirectiveImpl extends NamespaceDirectiveImpl
   final Token? asKeyword;
 
   @generated
+  @experimental
   @override
   final Token? prefixName;
 
@@ -32907,8 +32503,488 @@ final class ImportPrefixReferenceImpl extends AstNodeImpl
   }
 }
 
-/// A prefix or postfix increment or decrement expression.
+/// A constructor declaration in the body of a type declaration, as opposed to
+/// a [PrimaryConstructorDeclaration] in its header.
 ///
+/// This includes factory constructors, and constructors of declarations without
+/// a primary constructor.
+///
+///     constructorDeclaration ::=
+///         constructorSignature [FunctionBody]?
+///       | constructorName formalParameterList ':' 'this'
+///         ('.' [SimpleIdentifier])? arguments
+///
+///     constructorSignature ::=
+///         'external'? constructorName formalParameterList initializerList?
+///       | 'external'? 'factory' factoryName formalParameterList
+///         initializerList?
+///       | 'external'? 'const' constructorName formalParameterList
+///         initializerList?
+///
+///     constructorName ::=
+///         [SimpleIdentifier] ('.' name)?
+///
+///     factoryName ::=
+///         [Identifier] ('.' [SimpleIdentifier])?
+///
+///     initializerList ::=
+///         ':' [ConstructorInitializer] (',' [ConstructorInitializer])*
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+abstract final class InBodyConstructorDeclaration
+    implements ConstructorDeclaration2, MemberDeclaration {
+  /// The body of the constructor.
+  FunctionBody get body;
+
+  /// The `const` keyword, or `null` if the constructor isn't a const
+  /// constructor.
+  @override
+  Token? get constKeyword;
+
+  @override
+  ConstructorFragment? get declaredFragment;
+
+  /// The offset and length to use as an error range for this constructor
+  /// declaration, accounting for named and unnamed constructors.
+  @override
+  SourceRange get errorRange;
+
+  /// The `external` keyword, or `null` if the keyword was absent.
+  Token? get externalKeyword;
+
+  /// The `factory` keyword, or `null` if the constructor isn't a factory
+  /// constructor.
+  Token? get factoryKeyword;
+
+  /// The constructor to which this factory redirects, or `null` if this isn't
+  /// a redirecting factory constructor.
+  ConstructorReference2? get factoryRedirectionTarget;
+
+  /// The formal parameters of the constructor.
+  @override
+  FormalParameterList get formalParameters;
+
+  /// The initializers associated with the constructor.
+  NodeList<ConstructorInitializer> get initializers;
+
+  /// Whether this constructor declaration is complete for augmentation
+  /// purposes.
+  ///
+  /// A constructor declaration is complete if it is external, has a body, has a
+  /// redirection or initializer list, or has a field or super formal parameter.
+  bool get isComplete;
+
+  /// The name of the constructor, or `null` if the constructor being declared
+  /// is unnamed.
+  Token? get name;
+
+  /// The `new` keyword, or `null` if the keyword is absent, so either
+  /// [factoryKeyword] is not `null`, or the syntax with [typeName] is used.
+  Token? get newKeyword;
+
+  /// The period before the constructor name, or `null` if the constructor
+  /// being declared is unnamed.
+  Token? get period;
+
+  /// The separator (colon or equals) before the initializer list or
+  /// redirection, or `null` if there are neither initializers nor a
+  /// redirection.
+  Token? get separator;
+
+  /// The name of the enclosing type, e.g. `C` in `C() {}` or `C.named() {}`.
+  ///
+  /// Or `null` if the declaration uses [newKeyword] or [factoryKeyword]
+  /// without it.
+  Token? get typeName;
+}
+
+@GenerateNodeImpl(
+  api: AstNodeApi.v2,
+  childEntitiesOrder: [
+    GenerateNodeProperty('augmentKeyword', tokenGroupId: 0),
+    GenerateNodeProperty('externalKeyword', tokenGroupId: 0),
+    GenerateNodeProperty('constKeyword', tokenGroupId: 0, isTokenFinal: false),
+    GenerateNodeProperty('factoryKeyword', tokenGroupId: 0),
+    GenerateNodeProperty('newKeyword', tokenGroupId: 0),
+    GenerateNodeProperty('typeName'),
+    GenerateNodeProperty('period'),
+    GenerateNodeProperty('name'),
+    GenerateNodeProperty('formalParameters'),
+    GenerateNodeProperty('separator'),
+    GenerateNodeProperty('initializers'),
+    GenerateNodeProperty('factoryRedirectionTarget'),
+    GenerateNodeProperty('body'),
+  ],
+)
+final class InBodyConstructorDeclarationImpl extends MemberDeclarationImpl
+    with FlowAnalysisRootImpl
+    implements ConstructorDeclaration2Impl, InBodyConstructorDeclaration {
+  @generated
+  @override
+  final Token? augmentKeyword;
+
+  @generated
+  @override
+  final Token? externalKeyword;
+
+  @generated
+  @override
+  Token? constKeyword;
+
+  @generated
+  @override
+  final Token? factoryKeyword;
+
+  @generated
+  @override
+  final Token? newKeyword;
+
+  @generated
+  @override
+  final Token? typeName;
+
+  @generated
+  @override
+  final Token? period;
+
+  @generated
+  @override
+  final Token? name;
+
+  @generated
+  FormalParameterListImpl _formalParameters;
+
+  @generated
+  @override
+  final Token? separator;
+
+  @generated
+  @override
+  final NodeListImpl<ConstructorInitializerImpl> initializers =
+      NodeListImpl._();
+
+  @generated
+  ConstructorReference2Impl? _factoryRedirectionTarget;
+
+  @generated
+  FunctionBodyImpl _body;
+
+  @override
+  ConstructorFragmentImpl? declaredFragment;
+
+  Scope? formalParameterInitializerScope;
+
+  /// The fields that are not initialized by the constructor.
+  List<FieldElement>? notInitializedFields;
+
+  @V1Ast()
+  ConstructorDeclarationImpl? _v1Projection;
+
+  @generated
+  new({
+    required super.comment,
+    required super.metadata,
+    required this.augmentKeyword,
+    required this.externalKeyword,
+    required this.constKeyword,
+    required this.factoryKeyword,
+    required this.newKeyword,
+    required this.typeName,
+    required this.period,
+    required this.name,
+    required FormalParameterListImpl formalParameters,
+    required this.separator,
+    required List<ConstructorInitializerImpl> initializers,
+    required ConstructorReference2Impl? factoryRedirectionTarget,
+    required FunctionBodyImpl body,
+  }) : _formalParameters = formalParameters,
+       _factoryRedirectionTarget = factoryRedirectionTarget,
+       _body = body {
+    _becomeParentOf2(formalParameters);
+    this.initializers._initialize(this, initializers);
+    _becomeParentOf2(factoryRedirectionTarget);
+    _becomeParentOf2(body);
+  }
+
+  @generated
+  @override
+  FunctionBodyImpl get body => _body;
+
+  @generated
+  set body(FunctionBodyImpl body) {
+    _body = _becomeParentOf2(body);
+  }
+
+  @generated
+  @override
+  Token get endToken {
+    return body.endToken;
+  }
+
+  @override
+  SourceRange get errorRange {
+    var startEntity = typeName ?? (newKeyword ?? factoryKeyword)!;
+    var endEntity = name ?? startEntity;
+    return SourceRange(startEntity.offset, endEntity.end - startEntity.offset);
+  }
+
+  @generated
+  @override
+  ConstructorReference2Impl? get factoryRedirectionTarget =>
+      _factoryRedirectionTarget;
+
+  @generated
+  set factoryRedirectionTarget(
+    ConstructorReference2Impl? factoryRedirectionTarget,
+  ) {
+    _factoryRedirectionTarget = _becomeParentOf2(factoryRedirectionTarget);
+  }
+
+  @generated
+  @override
+  Token get firstTokenAfterCommentAndMetadata {
+    if (AstNodeImpl._lexicallyFirst(
+          augmentKeyword,
+          externalKeyword,
+          constKeyword,
+          factoryKeyword,
+          newKeyword,
+        )
+        case var result?) {
+      return result;
+    }
+    if (typeName case var typeName?) {
+      return typeName;
+    }
+    if (period case var period?) {
+      return period;
+    }
+    if (name case var name?) {
+      return name;
+    }
+    return formalParameters.beginToken;
+  }
+
+  @generated
+  @override
+  FormalParameterListImpl get formalParameters => _formalParameters;
+
+  @generated
+  set formalParameters(FormalParameterListImpl formalParameters) {
+    _formalParameters = _becomeParentOf2(formalParameters);
+  }
+
+  @override
+  bool get isComplete {
+    if (externalKeyword != null) return true;
+    if (body is! EmptyFunctionBody) return true;
+    if (factoryRedirectionTarget != null || initializers.isNotEmpty) {
+      return true;
+    }
+    return formalParameters.allFormalParameters.any((parameter) {
+      return parameter is FieldFormalParameterImpl ||
+          parameter is SuperFormalParameterImpl;
+    });
+  }
+
+  bool get isGenerative {
+    return factoryKeyword == null;
+  }
+
+  /// Whether this is a trivial constructor.
+  ///
+  /// A trivial constructor is a generative constructor that isn't a redirecting
+  /// constructor, declares no parameters, has no initializer list, has no body,
+  /// and isn't external.
+  bool get isTrivial =>
+      factoryRedirectionTarget == null &&
+      formalParameters.allFormalParameters.isEmpty &&
+      initializers.isEmpty &&
+      body is EmptyFunctionBody &&
+      externalKeyword == null;
+
+  @V1Ast()
+  ConstructorDeclarationImpl get v1Projection =>
+      _v1Projection ??= ConstructorDeclarationImpl.v1Projection(this);
+
+  @generated
+  @override
+  AstNodeApi get _astNodeApi => AstNodeApi.v2;
+
+  @DoNotGenerate(reason: 'This node is not in the V1 AST view')
+  @V1Ast('The V2 counterpart is _childEntities2.')
+  @override
+  ChildEntities get _childEntities => super._childEntities;
+
+  @generated
+  @override
+  ChildEntities get _childEntities2 => super._childEntities2
+    ..addToken('augmentKeyword', augmentKeyword)
+    ..addToken('externalKeyword', externalKeyword)
+    ..addToken('constKeyword', constKeyword)
+    ..addToken('factoryKeyword', factoryKeyword)
+    ..addToken('newKeyword', newKeyword)
+    ..addToken('typeName', typeName)
+    ..addToken('period', period)
+    ..addToken('name', name)
+    ..addNode('formalParameters', formalParameters)
+    ..addToken('separator', separator)
+    ..addNodeList('initializers', initializers)
+    ..addNode('factoryRedirectionTarget', factoryRedirectionTarget)
+    ..addNode('body', body);
+
+  @generated
+  @V1Ast('The V2 counterpart is accept2.')
+  @override
+  E? accept<E>(AstVisitor<E> visitor) {
+    throw StateError('InBodyConstructorDeclaration is not in the V1 AST view.');
+  }
+
+  @generated
+  @experimental
+  @override
+  E? accept2<E>(AstVisitor2<E> visitor) =>
+      visitor.visitInBodyConstructorDeclaration(this);
+
+  @generated
+  @override
+  void removeChild(AstNodeImpl oldNode) {
+    if (identical(formalParameters, oldNode)) {
+      throw UnsupportedError(
+        "Cannot remove required child 'formalParameters'.",
+      );
+    }
+    if (initializers.containsChild(oldNode)) {
+      throw UnsupportedError(
+        "Cannot remove child 'initializers' because NodeList cannot be resized.",
+      );
+    }
+    if (identical(factoryRedirectionTarget, oldNode)) {
+      factoryRedirectionTarget = null;
+      return;
+    }
+    if (identical(body, oldNode)) {
+      throw UnsupportedError("Cannot remove required child 'body'.");
+    }
+    super.removeChild(oldNode);
+  }
+
+  @generated
+  @override
+  void replaceChild(AstNodeImpl oldNode, AstNodeImpl newNode) {
+    if (identical(formalParameters, oldNode)) {
+      formalParameters = newNode as FormalParameterListImpl;
+      return;
+    }
+    if (initializers.replaceChild(oldNode, newNode)) {
+      return;
+    }
+    if (identical(factoryRedirectionTarget, oldNode)) {
+      factoryRedirectionTarget = newNode as ConstructorReference2Impl?;
+      return;
+    }
+    if (identical(body, oldNode)) {
+      body = newNode as FunctionBodyImpl;
+      return;
+    }
+    super.replaceChild(oldNode, newNode);
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is visitChildren2.')
+  @override
+  void visitChildren(AstVisitor visitor) {
+    throw StateError('InBodyConstructorDeclaration is not in the V1 AST view.');
+  }
+
+  @generated
+  @experimental
+  @override
+  void visitChildren2(AstVisitor2 visitor) {
+    _visitCommentAndAnnotations2(visitor);
+    formalParameters.accept2(visitor);
+    initializers.accept2(visitor);
+    factoryRedirectionTarget?.accept2(visitor);
+    body.accept2(visitor);
+  }
+
+  /// Visits the children of this node.
+  ///
+  /// If a specific hook is provided for a child, it is called instead of
+  /// dispatching the [visitor] to the child. It is the responsibility of the
+  /// hook to visit the child.
+  @generated
+  @experimental
+  void visitChildrenWithHooks(
+    AstVisitor2 visitor, {
+    void Function(FormalParameterListImpl)? visitFormalParameters,
+    void Function(NodeListImpl<ConstructorInitializerImpl>)? visitInitializers,
+    void Function(ConstructorReference2Impl)? visitFactoryRedirectionTarget,
+    void Function(FunctionBodyImpl)? visitBody,
+  }) {
+    _visitCommentAndAnnotations2(visitor);
+    if (visitFormalParameters != null) {
+      visitFormalParameters(formalParameters);
+    } else {
+      formalParameters.accept2(visitor);
+    }
+    if (visitInitializers != null) {
+      visitInitializers(initializers);
+    } else {
+      initializers.accept2(visitor);
+    }
+    if (factoryRedirectionTarget case var factoryRedirectionTarget?) {
+      if (visitFactoryRedirectionTarget != null) {
+        visitFactoryRedirectionTarget(factoryRedirectionTarget);
+      } else {
+        factoryRedirectionTarget.accept2(visitor);
+      }
+    }
+    if (visitBody != null) {
+      visitBody(body);
+    } else {
+      body.accept2(visitor);
+    }
+  }
+
+  @generated
+  @V1Ast('The V2 counterpart is _childContainingRange2.')
+  @override
+  AstNodeImpl? _childContainingRange(int rangeOffset, int rangeEnd) {
+    throw StateError('InBodyConstructorDeclaration is not in the V1 AST view.');
+  }
+
+  @generated
+  @override
+  AstNodeImpl? _childContainingRange2(int rangeOffset, int rangeEnd) {
+    if (super._childContainingRange2(rangeOffset, rangeEnd) case var result?) {
+      return result;
+    }
+    if (formalParameters._containsOffset(rangeOffset, rangeEnd)) {
+      return formalParameters;
+    }
+    if (initializers._elementContainingRange(rangeOffset, rangeEnd)
+        case var result?) {
+      return result;
+    }
+    if (factoryRedirectionTarget case var factoryRedirectionTarget?) {
+      if (factoryRedirectionTarget._containsOffset(rangeOffset, rangeEnd)) {
+        return factoryRedirectionTarget;
+      }
+    }
+    if (body._containsOffset(rangeOffset, rangeEnd)) {
+      return body;
+    }
+    return null;
+  }
+}
+
+/// A prefix or postfix increment or decrement expression, such as `++x` or
+/// `x--`.
+///
+/// This node represents both forms. Check [position] when the value of the
+/// expression matters: a prefix expression produces the updated value, and a
+/// postfix expression produces the value before the update.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class IncrementOrDecrementExpression implements Expression {
@@ -34114,7 +34190,7 @@ final class InstanceCreationExpressionImpl extends ExpressionImpl
 /// A top-level V2 declaration that contributes an [InstanceFragment].
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class InstanceDeclaration
+sealed class InstanceDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
   /// The body containing the members explicitly written by this declaration.
   InstanceDeclarationBody get body;
@@ -34134,12 +34210,35 @@ sealed class InstanceDeclarationBody implements AstNode {
   ///
   /// This list excludes enum constants.
   NodeList<MemberDeclaration> get members;
+
+  @experimental
+  @override
+  InstanceDeclaration get parent2;
 }
 
 sealed class InstanceDeclarationBodyImpl extends AstNodeImpl
     implements InstanceDeclarationBody {
   @override
   NodeListImpl<MemberDeclarationImpl> get members;
+
+  @experimental
+  @override
+  InstanceDeclarationImpl get parent2 =>
+      super.parent2 as InstanceDeclarationImpl;
+}
+
+sealed class InstanceDeclarationImpl extends TopLevelDeclarationImpl
+    implements InstanceDeclaration {
+  new({required super.comment, required super.metadata});
+
+  @override
+  InstanceDeclarationBodyImpl get body;
+
+  @override
+  InstanceFragmentImpl? get declaredFragment;
+
+  @override
+  TypeParameterListImpl? get typeParameters;
 }
 
 /// An expression or non-value form that can receive an instance operation.
@@ -35661,8 +35760,10 @@ final class InvalidWriteResolutionImpl extends WriteResolutionImpl
 
 /// The invocation of a function or method.
 ///
-/// This will either be a [FunctionInvocation], a [MethodInvocation],
-/// a [DotShorthandConstructorInvocation], or a [DotShorthandInvocation].
+/// This will either be a [FunctionExpressionInvocation], a
+/// [MethodInvocation], a [DotShorthandConstructorInvocation], or a
+/// [DotShorthandInvocation].
+@V1Ast('Use FunctionInvocation or ConstructorInvocation instead.')
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class InvocationExpression implements Expression {
   /// The list of arguments to the method.
@@ -35702,6 +35803,7 @@ abstract final class InvocationExpression implements Expression {
   List<DartType>? get typeArgumentTypes;
 }
 
+@V1Ast('Use FunctionInvocationImpl or ConstructorInvocationImpl instead.')
 sealed class InvocationExpressionImpl extends ExpressionImpl
     implements InvocationExpression {
   ArgumentListImpl _argumentList;
@@ -37408,21 +37510,11 @@ final class LocalFunctionDeclarationImpl extends StatementImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class LocalVariable implements FragmentDeclaringNode {
+abstract final class LocalVariable implements DeclaredVariable {
   @override
   LocalVariableFragment? get declaredFragment;
 
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the variable, or
-  /// `null` if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the variable.
-  Token get name;
-
+  @experimental
   @override
   LocalVariablesDeclaration get parent2;
 }
@@ -37499,6 +37591,7 @@ final class LocalVariableImpl extends AstNodeImpl
   @override
   Scope? get initializerScope => null;
 
+  @experimental
   @override
   LocalVariablesDeclarationImpl get parent2 =>
       super.parent2 as LocalVariablesDeclarationImpl;
@@ -37633,27 +37726,9 @@ class LocalVariableInfo {
 ///         [TypeAnnotation]? [LocalVariable] (',' [LocalVariable])*
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class LocalVariablesDeclaration implements AnnotatedNode {
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The type of the variables, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
-  /// The variables being declared.
+abstract final class LocalVariablesDeclaration implements VariablesDeclaration {
+  @override
   NodeList<LocalVariable> get variables;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
 }
 
 @GenerateNodeImpl(
@@ -39832,11 +39907,31 @@ final class MapPatternImpl extends DartPatternImpl implements MapPattern {
 /// A declaration occupying a member position in an instance declaration body.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-sealed class MemberDeclaration implements AnnotatedNode {}
+sealed class MemberDeclaration implements AnnotatedNode {
+  /// The `augment` keyword, or `null` if the keyword was absent.
+  ///
+  /// The parser records the keyword on every member declaration, including the
+  /// ones that the specification doesn't allow to be augmented.
+  Token? get augmentKeyword;
+
+  /// The body that contains this member.
+  ///
+  /// Is `null` for a member that is not in a body, such as a synthetic member
+  /// built during linking, or a constructor that the parser dropped from a
+  /// mixin or an extension.
+  @experimental
+  @override
+  InstanceDeclarationBody? get parent2;
+}
 
 sealed class MemberDeclarationImpl extends AnnotatedNodeImpl
     implements MemberDeclaration {
   new({required super.comment, required super.metadata});
+
+  @experimental
+  @override
+  InstanceDeclarationBodyImpl? get parent2 =>
+      super.parent2 as InstanceDeclarationBodyImpl?;
 
   @V1Ast('The V2 counterpart is _childEntities2.')
   @override
@@ -39935,9 +40030,6 @@ abstract final class MethodDeclaration implements ClassMember {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class MethodDeclaration2
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the method.
   FunctionBody get body;
 
@@ -40548,8 +40640,6 @@ sealed class MethodDeclarationV1OriginImpl
         MemberDeclarationImpl,
         FlowAnalysisRootImpl,
         FragmentDeclaringNode {
-  Token? get augmentKeyword;
-
   FunctionBodyImpl get body;
 
   @override
@@ -41202,9 +41292,6 @@ abstract final class MixinDeclaration implements CompilationUnitMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class MixinDeclaration2 implements InstanceDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The `base` keyword, or `null` if the keyword was absent.
   Token? get baseKeyword;
 
@@ -41237,7 +41324,7 @@ abstract final class MixinDeclaration2 implements InstanceDeclaration {
     GenerateNodeProperty('body'),
   ],
 )
-final class MixinDeclaration2Impl extends TopLevelDeclarationImpl
+final class MixinDeclaration2Impl extends InstanceDeclarationImpl
     with AstNodeWithNameScopeMixin
     implements MixinDeclaration2 {
   @generated
@@ -42580,6 +42667,7 @@ sealed class NameExpressionImpl extends ExpressionImpl
 ///         [ExportDirective]
 ///       | [ImportDirective]
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
 sealed class NamespaceDirective implements UriBasedDirective {
   /// The combinators used to control how names are imported or exported.
   NodeList<Combinator> get combinators;
@@ -43358,6 +43446,25 @@ final class NodeListImpl<E extends AstNodeImpl>
     _hasV1Projections = true;
     _initializeElements(elements);
   }
+}
+
+/// A declaration of fields or top-level variables.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class NonLocalVariablesDeclaration
+    implements VariablesDeclaration {
+  /// The `abstract` keyword, or `null` if the keyword isn't used.
+  Token? get abstractKeyword;
+
+  /// The `augment` keyword, or `null` if the keyword isn't used.
+  Token? get augmentKeyword;
+
+  /// The `external` keyword, or `null` if the keyword isn't used.
+  Token? get externalKeyword;
+
+  /// The semicolon terminating the declaration.
+  Token get semicolon;
 }
 
 /// A postfix null assertion expression.
@@ -44390,9 +44497,6 @@ final class ObjectPatternImpl extends DartPatternImpl implements ObjectPattern {
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class OperatorDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the operator.
   FunctionBody get body;
 
@@ -48569,9 +48673,6 @@ abstract final class PrimaryConstructorBody implements ClassMember {
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class PrimaryConstructorBody2 implements MemberDeclaration {
-  /// The `augment` keyword, or `null` if the keyword was absent.
-  Token? get augmentKeyword;
-
   /// The body of the constructor.
   FunctionBody get body;
 
@@ -48964,8 +49065,11 @@ final class PrimaryConstructorBodyImpl extends ClassMemberImpl
 
 /// The declaration of a primary constructor.
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+// PrimaryConstructorDeclaration remains stable while its
+// ConstructorDeclaration2 supertype is experimental.
+// ignore: analyzer_public_api_experimental_inconsistency
 abstract final class PrimaryConstructorDeclaration
-    implements ClassNamePart, FragmentDeclaringNode {
+    implements ClassNamePart, ConstructorDeclaration2 {
   /// The body of this primary constructor, or `null` if the class members
   /// don't have the body.
   @V1Ast('The V2 counterpart is body2.')
@@ -48978,6 +49082,7 @@ abstract final class PrimaryConstructorDeclaration
 
   /// The token for the `const` keyword, or `null` if the primary constructor
   /// isn't a const constructor.
+  @override
   Token? get constKeyword;
 
   /// The name of the primary constructor.
@@ -48991,9 +49096,11 @@ abstract final class PrimaryConstructorDeclaration
 
   /// The offset and length to use as an error range for this constructor
   /// declaration, accounting for named and unnamed constructors.
+  @override
   SourceRange get errorRange;
 
   /// The formal parameters of the constructor, including declaring.
+  @override
   FormalParameterList get formalParameters;
 
   /// Whether this primary constructor declaration is complete for augmentation
@@ -49015,7 +49122,7 @@ abstract final class PrimaryConstructorDeclaration
   ],
 )
 final class PrimaryConstructorDeclarationImpl extends ClassNamePartImpl
-    implements PrimaryConstructorDeclaration {
+    implements ConstructorDeclaration2Impl, PrimaryConstructorDeclaration {
   @generated
   @override
   Token? constKeyword;
@@ -50982,6 +51089,7 @@ base mixin RecordLiteralFieldImpl on AstNodeImpl implements RecordLiteralField {
   @override
   ExpressionImpl get fieldExpression;
 
+  @experimental
   @override
   ExpressionImpl get fieldExpression2;
 }
@@ -52409,10 +52517,12 @@ final class RedirectingConstructorInvocationImpl
       _becomeParentOf1(constructorSelector?.name);
 
   @DoNotGenerate(reason: 'Preserves V1 constructor-name topology')
+  @experimental
   @override
   ConstructorSelectorImpl? get constructorSelector => _constructorSelector;
 
   @DoNotGenerate(reason: 'The constructor selector is only in the V2 AST view')
+  @experimental
   set constructorSelector(ConstructorSelectorImpl? constructorSelector) {
     constructorSelector?._astNodeApiOverride = AstNodeApi.v2;
     _constructorSelector = _becomeParentOf2(constructorSelector);
@@ -54109,9 +54219,6 @@ final class SetOrMapLiteralImpl extends TypedLiteralImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class SetterDeclaration
     implements MemberDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the setter.
   FunctionBody get body;
 
@@ -55957,10 +56064,12 @@ final class SuperConstructorInvocationImpl extends ConstructorInitializerImpl
       _becomeParentOf1(constructorSelector?.name);
 
   @DoNotGenerate(reason: 'Preserves V1 constructor-name topology')
+  @experimental
   @override
   ConstructorSelectorImpl? get constructorSelector => _constructorSelector;
 
   @DoNotGenerate(reason: 'The constructor selector is only in the V2 AST view')
+  @experimental
   set constructorSelector(ConstructorSelectorImpl? constructorSelector) {
     constructorSelector?._astNodeApiOverride = AstNodeApi.v2;
     _constructorSelector = _becomeParentOf2(constructorSelector);
@@ -58464,7 +58573,13 @@ final class ThrowExpressionImpl extends ExpressionImpl
 /// A declaration that can appear directly in a compilation unit in V2.
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class TopLevelDeclaration implements AnnotatedNode {}
+sealed class TopLevelDeclaration implements AnnotatedNode {
+  /// The `augment` keyword, or `null` if the keyword was absent.
+  ///
+  /// The parser records the keyword on every top-level declaration, including
+  /// the ones that the specification doesn't allow to be augmented.
+  Token? get augmentKeyword;
+}
 
 sealed class TopLevelDeclarationImpl extends AnnotatedNodeImpl
     implements TopLevelDeclaration {
@@ -58476,9 +58591,6 @@ sealed class TopLevelDeclarationImpl extends AnnotatedNodeImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelFunctionDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the function.
   FunctionBody get body;
 
@@ -58825,9 +58937,6 @@ final class TopLevelFunctionDeclarationImpl extends TopLevelDeclarationImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelGetterDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the getter.
   FunctionBody get body;
 
@@ -59147,9 +59256,6 @@ final class TopLevelGetterDeclarationImpl extends TopLevelDeclarationImpl
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelSetterDeclaration
     implements TopLevelDeclaration, FragmentDeclaringNode {
-  /// The `augment` keyword, or `null` if there is no `augment` keyword.
-  Token? get augmentKeyword;
-
   /// The body of the setter.
   FunctionBody get body;
 
@@ -59468,21 +59574,11 @@ final class TopLevelSetterDeclarationImpl extends TopLevelDeclarationImpl
 ///         name ('=' [Expression])?
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
-abstract final class TopLevelVariable2 implements FragmentDeclaringNode {
+abstract final class TopLevelVariable2 implements DeclaredVariable {
   @override
   TopLevelVariableFragment? get declaredFragment;
 
-  /// The equal sign separating the name from the initializer, or `null` if
-  /// there is no initializer.
-  Token? get equals;
-
-  /// The expression used to compute the initial value of the variable, or
-  /// `null` if there is no initializer.
-  Expression? get initializer;
-
-  /// The name of the variable.
-  Token get name;
-
+  @experimental
   @override
   TopLevelVariablesDeclaration get parent2;
 }
@@ -59558,6 +59654,7 @@ final class TopLevelVariable2Impl extends AstNodeImpl
   @override
   ExpressionImpl? get initializer2 => initializer;
 
+  @experimental
   @override
   TopLevelVariablesDeclarationImpl get parent2 =>
       super.parent2 as TopLevelVariablesDeclarationImpl;
@@ -59864,39 +59961,9 @@ final class TopLevelVariableDeclarationImpl extends CompilationUnitMemberImpl
 @experimental
 @AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
 abstract final class TopLevelVariablesDeclaration
-    implements TopLevelDeclaration {
-  /// The `abstract` keyword, or `null` if the keyword isn't used.
-  Token? get abstractKeyword;
-
-  /// The `augment` keyword, or `null` if the keyword isn't used.
-  Token? get augmentKeyword;
-
-  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
-  Token? get constFinalOrVarKeyword;
-
-  /// If [constFinalOrVarKeyword] is `const`, returns it.
-  Token? get constKeyword;
-
-  /// The `external` keyword, or `null` if the keyword isn't used.
-  Token? get externalKeyword;
-
-  /// If [constFinalOrVarKeyword] is `final`, returns it.
-  Token? get finalKeyword;
-
-  /// The `late` keyword, or `null` if the keyword isn't used.
-  Token? get lateKeyword;
-
-  /// The semicolon terminating the declaration.
-  Token get semicolon;
-
-  /// The type of the variables, or `null` if no type was declared.
-  TypeAnnotation? get type;
-
-  /// The variables being declared.
+    implements TopLevelDeclaration, NonLocalVariablesDeclaration {
+  @override
   NodeList<TopLevelVariable2> get variables;
-
-  /// If [constFinalOrVarKeyword] is `var`, returns it.
-  Token? get varKeyword;
 }
 
 @GenerateNodeImpl(
@@ -62394,7 +62461,7 @@ enum V1Projection {
   @V1Ast()
   static ClassMemberImpl toV1ClassMember(MemberDeclarationImpl node) {
     return switch (node) {
-      ConstructorDeclaration2Impl() => node.v1Projection,
+      InBodyConstructorDeclarationImpl() => node.v1Projection,
       PrimaryConstructorBody2Impl() => node.v1Projection,
       FieldsDeclarationImpl() => node.v1Projection,
       MethodDeclarationV1OriginImpl() => node.v1Projection,
@@ -62490,7 +62557,7 @@ enum V1Projection {
     LocalVariablesDeclarationImpl() => node._v1VariableList,
     LocalVariablesDeclarationStatementImpl() => node._v1StatementProjection,
     FunctionDeclarationV1OriginImpl() => node._v1Projection,
-    ConstructorDeclaration2Impl() => node._v1Projection,
+    InBodyConstructorDeclarationImpl() => node._v1Projection,
     EnumConstantDeclaration2Impl() => node._v1Projection,
     PrimaryConstructorBody2Impl() => node._v1Projection,
     FieldsDeclarationImpl() => node._v1Projection,
@@ -62553,7 +62620,7 @@ enum V1Projection {
       LocalVariablesDeclarationImpl() => root.v1VariableList,
       LocalVariablesDeclarationStatementImpl() => root.v1StatementProjection,
       FunctionDeclarationV1OriginImpl() => root.v1Projection,
-      ConstructorDeclaration2Impl() => root.v1Projection,
+      InBodyConstructorDeclarationImpl() => root.v1Projection,
       EnumConstantDeclaration2Impl() => root.v1Projection,
       PrimaryConstructorBody2Impl() => root.v1Projection,
       FieldsDeclarationImpl() => root.v1Projection,
@@ -63514,6 +63581,35 @@ final class VariableReadResolutionImpl
   final TypeImpl type;
 
   new({required this.element, required this.type});
+}
+
+/// A declaration of one or more variables that share their keywords and
+/// type, such as `final int a = 0, b = 1;`: fields, top-level variables, or
+/// local variables.
+@experimental
+@AnalyzerPublicApi(message: 'exported by lib/dart/ast/ast.dart')
+@RuleHandlerCategory()
+abstract final class VariablesDeclaration implements AnnotatedNode {
+  /// The `const`, `final`, or `var` keyword, or `null` if none was used.
+  Token? get constFinalOrVarKeyword;
+
+  /// If [constFinalOrVarKeyword] is `const`, returns it.
+  Token? get constKeyword;
+
+  /// If [constFinalOrVarKeyword] is `final`, returns it.
+  Token? get finalKeyword;
+
+  /// The `late` keyword, or `null` if the keyword isn't used.
+  Token? get lateKeyword;
+
+  /// The type of the variables, or `null` if no type was declared.
+  TypeAnnotation? get type;
+
+  /// The variables being declared.
+  NodeList<DeclaredVariable> get variables;
+
+  /// If [constFinalOrVarKeyword] is `var`, returns it.
+  Token? get varKeyword;
 }
 
 /// A direct write to a variable.

@@ -102,7 +102,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -157,6 +157,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -882,8 +886,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x4;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x30;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x50;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x14;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x48;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x1c;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x1c;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x4;
@@ -894,7 +899,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x8;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x14;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x10;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x4;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x4;
@@ -1027,7 +1031,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -1082,6 +1086,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -1816,8 +1824,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x60;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x98;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x28;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x88;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x38;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -1828,7 +1837,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -1869,927 +1877,6 @@ static constexpr dart::compiler::target::word
     WeakSerializationReference_InstanceSize = 0x18;
 #endif  // !defined(PRODUCT) &&
         // defined(TARGET_ARCH_X64) &&
-        // !defined(DART_COMPRESSED_POINTERS)
-
-#if !defined(PRODUCT) && defined(TARGET_ARCH_IA32) &&                          \
-    !defined(DART_COMPRESSED_POINTERS)
-static constexpr dart::compiler::target::word Code_active_instructions_offset =
-    0x38;
-static constexpr dart::compiler::target::word Function_usage_counter_offset =
-    0x48;
-static constexpr dart::compiler::target::word
-    ICData_receivers_static_type_offset = 0x10;
-static constexpr dart::compiler::target::word
-    SuspendState_frame_capacity_offset = 0x4;
-static constexpr dart::compiler::target::word Array_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word Array_element_size = 0x4;
-static constexpr dart::compiler::target::word ClassTable_elements_start_offset =
-    0x0;
-static constexpr dart::compiler::target::word ClassTable_element_size = 0x1;
-static constexpr dart::compiler::target::word Closure_elements_start_offset =
-    0x10;
-static constexpr dart::compiler::target::word Closure_element_size = 0x4;
-static constexpr dart::compiler::target::word Code_elements_start_offset = 0x68;
-static constexpr dart::compiler::target::word Code_element_size = 0x4;
-static constexpr dart::compiler::target::word Context_elements_start_offset =
-    0xc;
-static constexpr dart::compiler::target::word Context_element_size = 0x4;
-static constexpr dart::compiler::target::word
-    ContextScope_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word ContextScope_element_size = 0x28;
-static constexpr dart::compiler::target::word
-    LocalVarDescriptors_elements_start_offset = 0x8;
-static constexpr dart::compiler::target::word LocalVarDescriptors_element_size =
-    0x18;
-static constexpr dart::compiler::target::word
-    ExceptionHandlers_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word ExceptionHandlers_element_size =
-    0xc;
-static constexpr dart::compiler::target::word ObjectPool_elements_start_offset =
-    0x8;
-static constexpr dart::compiler::target::word ObjectPool_element_size = 0x4;
-static constexpr dart::compiler::target::word
-    OneByteString_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word OneByteString_element_size = 0x1;
-static constexpr dart::compiler::target::word Record_elements_start_offset =
-    0x8;
-static constexpr dart::compiler::target::word Record_element_size = 0x4;
-static constexpr dart::compiler::target::word
-    TypeArguments_elements_start_offset = 0x14;
-static constexpr dart::compiler::target::word TypeArguments_element_size = 0x4;
-static constexpr dart::compiler::target::word
-    TwoByteString_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word TwoByteString_element_size = 0x2;
-static constexpr dart::compiler::target::word WeakArray_elements_start_offset =
-    0xc;
-static constexpr dart::compiler::target::word WeakArray_element_size = 0x4;
-static constexpr dart::compiler::target::word Array_kMaxElements = 0xfffffff;
-static constexpr dart::compiler::target::word Array_kMaxNewSpaceElements =
-    0xfffd;
-static constexpr dart::compiler::target::word
-    CallbackContext_kNumIntegerArguments = 0x8;
-static constexpr dart::compiler::target::word
-    CallbackContext_kNumDoubleArguments = 0x8;
-static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
-static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
-static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
-static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
-static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
-static constexpr dart::compiler::target::word Class_kImplementedBitPos = 0x1;
-static constexpr dart::compiler::target::word Class_kClassFinalizedBitsPos =
-    0x2;
-static constexpr dart::compiler::target::word Class_kClassFinalizedBitsSize =
-    0x2;
-static constexpr dart::compiler::target::word Class_kClassLoadingBitsPos = 0x4;
-static constexpr dart::compiler::target::word Class_kClassLoadingBitsSize = 0x2;
-static constexpr dart::compiler::target::word Class_kAbstractBitPos = 0x6;
-static constexpr dart::compiler::target::word Class_kEnumBitPos = 0x8;
-static constexpr dart::compiler::target::word
-    Class_kTransformedMixinApplicationBitPos = 0x9;
-static constexpr dart::compiler::target::word Class_kIsLoadedBitPos = 0xb;
-static constexpr dart::compiler::target::word Class_kHasPragmaBitPos = 0xc;
-static constexpr dart::compiler::target::word Class_kSealedBitPos = 0xd;
-static constexpr dart::compiler::target::word Class_kMixinClassBitPos = 0xe;
-static constexpr dart::compiler::target::word Class_kBaseClassBitPos = 0xf;
-static constexpr dart::compiler::target::word Class_kInterfaceClassBitPos =
-    0x10;
-static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
-static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
-    0x12;
-static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
-static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
-static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
-static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
-static constexpr dart::compiler::target::word
-    Field_kHasNontrivialInitializerBitPos = 0x3;
-static constexpr dart::compiler::target::word Field_kUnboxedBitPos = 0x4;
-static constexpr dart::compiler::target::word Field_kHasPragmaBitPos = 0x7;
-static constexpr dart::compiler::target::word Field_kCovariantBitPos = 0x8;
-static constexpr dart::compiler::target::word
-    Field_kGenericCovariantImplBitPos = 0x9;
-static constexpr dart::compiler::target::word Field_kIsLateBitPos = 0xa;
-static constexpr dart::compiler::target::word Field_kIsExtensionMemberBitPos =
-    0xb;
-static constexpr dart::compiler::target::word
-    Field_kIsExtensionTypeMemberBitPos = 0xc;
-static constexpr dart::compiler::target::word Field_kHasInitializerBitPos = 0xe;
-static constexpr dart::compiler::target::word Field_kSharedBitPos = 0xf;
-static constexpr dart::compiler::target::word Function_kKindBitsPos = 0x0;
-static constexpr dart::compiler::target::word Function_kKindBitsSize = 0x4;
-static constexpr dart::compiler::target::word Function_kRecognizedBitsPos = 0x4;
-static constexpr dart::compiler::target::word Function_kRecognizedBitsSize =
-    0x9;
-static constexpr dart::compiler::target::word Function_kModifierBitsPos = 0xd;
-static constexpr dart::compiler::target::word Function_kModifierBitsSize = 0x2;
-static constexpr dart::compiler::target::word Function_kStaticBitPos = 0xf;
-static constexpr dart::compiler::target::word Function_kConstBitPos = 0x10;
-static constexpr dart::compiler::target::word Function_kAbstractBitPos = 0x11;
-static constexpr dart::compiler::target::word Function_kReflectableBitPos =
-    0x12;
-static constexpr dart::compiler::target::word Function_kVisibleBitPos = 0x13;
-static constexpr dart::compiler::target::word Function_kDebuggableBitPos = 0x14;
-static constexpr dart::compiler::target::word Function_kNativeBitPos = 0x16;
-static constexpr dart::compiler::target::word Function_kExternalBitPos = 0x17;
-static constexpr dart::compiler::target::word Function_kHasPragmaBitPos = 0x19;
-static constexpr dart::compiler::target::word Function_kIsSyntheticBitPos =
-    0x1a;
-static constexpr dart::compiler::target::word
-    Function_kIsExtensionMemberBitPos = 0x1b;
-static constexpr dart::compiler::target::word
-    Function_kIsExtensionTypeMemberBitPos = 0x1c;
-static constexpr dart::compiler::target::word Heap_kNewAllocatableSize =
-    0x40000;
-static constexpr dart::compiler::target::word
-    Instructions_kMonomorphicEntryOffsetJIT = 0x6;
-static constexpr dart::compiler::target::word
-    Instructions_kPolymorphicEntryOffsetJIT = 0x24;
-static constexpr dart::compiler::target::word
-    Instructions_kMonomorphicEntryOffsetAOT = 0x0;
-static constexpr dart::compiler::target::word
-    Instructions_kPolymorphicEntryOffsetAOT = 0x0;
-static constexpr dart::compiler::target::word
-    Instructions_kBarePayloadAlignment = 0x4;
-static constexpr dart::compiler::target::word
-    Instructions_kNonBarePayloadAlignment = 0x4;
-static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
-    0x0;
-static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
-    0x18;
-static constexpr dart::compiler::target::word
-    NativeArguments_kGenericFunctionBitPos = 0x18;
-static constexpr dart::compiler::target::word
-    NativeEntry_kNumCallWrapperArguments = 0x2;
-static constexpr dart::compiler::target::word Object_kHashBits = 0x1e;
-static constexpr dart::compiler::target::word Page_kBytesPerCardLog2 = 0x7;
-static constexpr dart::compiler::target::word Page_kPageMask = -0x200000;
-static constexpr dart::compiler::target::word Record_kMaxElements = 0xffff;
-static constexpr dart::compiler::target::word RecordShape_kFieldNamesIndexMask =
-    0x3fff;
-static constexpr dart::compiler::target::word
-    RecordShape_kFieldNamesIndexShift = 0x10;
-static constexpr dart::compiler::target::word RecordShape_kMaxFieldNamesIndex =
-    0x3fff;
-static constexpr dart::compiler::target::word RecordShape_kMaxNumFields =
-    0xffff;
-static constexpr dart::compiler::target::word RecordShape_kNumFieldsMask =
-    0xffff;
-static constexpr dart::compiler::target::word String_kMaxElements = 0x1fffffff;
-static constexpr dart::compiler::target::word
-    Symbols_kNumberOfOneCharCodeSymbols = 0x100;
-static constexpr dart::compiler::target::word
-    OneByteString_kMaxNewSpaceElements = 0x3fff4;
-static constexpr dart::compiler::target::word
-    TwoByteString_kMaxNewSpaceElements = 0x1fffa;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kFunctionTypeArguments = 0x3;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstanceCidOrSignature = 0x0;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kDestinationType = 0x6;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstanceDelayedFunctionTypeArguments = 0x5;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstanceParentFunctionTypeArguments = 0x4;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstanceTypeArguments = 0x1;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstantiatorTypeArguments = 0x2;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kTestEntryLength = 0x8;
-static constexpr dart::compiler::target::word SubtypeTestCache_kMaxInputs = 0x7;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kMaxLinearCacheSize = 0x328;
-static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
-    0x7;
-static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
-    0x1;
-static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
-    0xfffffff;
-static constexpr dart::compiler::target::word UntaggedClass_kFinalized = 0x2;
-static constexpr dart::compiler::target::word UntaggedClass_kTypeFinalized =
-    0x2;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kDelayedTypeArgumentsIndex = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kInstantiatorTypeArgumentsIndexBitsPos = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kInstantiatorTypeArgumentsIndexBitsSize = 0x1;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kHasDelayedTypeArgumentsBit = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kHasInstantiatorTypeArgumentsBit = 0x1;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kHasFunctionTypeArgumentsBit = 0x2;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kFunctionTypeArgumentsIndexBitsPos = 0x3;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kFunctionTypeArgumentsIndexBitsSize = 0x2;
-static constexpr dart::compiler::target::word UntaggedClosure_kLengthBitsPos =
-    0x5;
-static constexpr dart::compiler::target::word UntaggedClosure_kLengthBitsSize =
-    0x19;
-static constexpr dart::compiler::target::word UntaggedFunction_kAsync = 0x1;
-static constexpr dart::compiler::target::word UntaggedFunction_kSyncGen = 0x2;
-static constexpr dart::compiler::target::word UntaggedFunction_kAsyncGen = 0x3;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumTypeParametersPos = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumTypeParametersSize = 0x8;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumImplicitParametersPos = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumImplicitParametersSize = 0x1;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedHasNamedOptionalParametersPos = 0x1;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumFixedParametersPos = 0x2;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumFixedParametersSize = 0xe;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kCardRememberedBit = 0x0;
-static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
-    0x1;
-static constexpr dart::compiler::target::word UntaggedObject_kNotMarkedBit =
-    0x2;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kNewOrEvacuationCandidateBit = 0x3;
-static constexpr dart::compiler::target::word UntaggedObject_kAlwaysSetBit =
-    0x4;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kOldAndNotRememberedBit = 0x5;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kIncrementalBarrierMask = 0x4;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kGenerationalBarrierMask = 0x8;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kBarrierOverlapShift = 0x2;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kShallowImmutableBit = 0x6;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kDeeplyImmutableBit = 0x7;
-static constexpr dart::compiler::target::word UntaggedObject_kSizeTagPos = 0x8;
-static constexpr dart::compiler::target::word UntaggedObject_kSizeTagSize = 0x4;
-static constexpr dart::compiler::target::word UntaggedObject_kClassIdTagPos =
-    0xc;
-static constexpr dart::compiler::target::word UntaggedObject_kClassIdTagSize =
-    0x14;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kKindBitsPos = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kKindBitsSize = 0x3;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kTryIndexBitsPos = 0x3;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kTryIndexBitsSize = 0xa;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kYieldIndexBitsPos = 0xd;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kYieldIndexBitsSize = 0x13;
-static constexpr dart::compiler::target::word VMTag_kDartTagId = 0x8;
-static constexpr dart::compiler::target::word VMTag_kRuntimeTagId = 0xd;
-static constexpr dart::compiler::target::word VMTag_kNativeTagId = 0xe;
-static constexpr dart::compiler::target::word AbstractType_flags_offset = 0x8;
-static constexpr dart::compiler::target::word AbstractType_hash_offset = 0x10;
-static constexpr dart::compiler::target::word
-    AbstractType_type_test_stub_entry_point_offset = 0x4;
-static constexpr dart::compiler::target::word ArgumentsDescriptor_count_offset =
-    0x10;
-static constexpr dart::compiler::target::word ArgumentsDescriptor_size_offset =
-    0x14;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_first_named_entry_offset = 0x1c;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_named_entry_size = 0x8;
-static constexpr dart::compiler::target::word ArgumentsDescriptor_name_offset =
-    0x0;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_position_offset = 0x4;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_positional_count_offset = 0x18;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_type_args_len_offset = 0xc;
-static constexpr dart::compiler::target::word Array_data_offset = 0xc;
-static constexpr dart::compiler::target::word Array_length_offset = 0x8;
-static constexpr dart::compiler::target::word Array_tags_offset = 0x0;
-static constexpr dart::compiler::target::word Array_type_arguments_offset = 0x4;
-static constexpr dart::compiler::target::word
-    CallbackContext_integer_arguments_offset = 0x0;
-static constexpr dart::compiler::target::word
-    CallbackContext_double_arguments_offset = 0x20;
-static constexpr dart::compiler::target::word
-    CallbackContext_return_struct_pointer_offset = 0x40;
-static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0x44;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_entry_point_offset = 0x0;
-static constexpr dart::compiler::target::word CallbackMetadata_type_offset =
-    0x4;
-static constexpr dart::compiler::target::word CallbackMetadata_epilogue_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_caller_isolate_offset = 0xc;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_caller_isolate_group_offset = 0x10;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_function_handle_offset = 0x14;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_interpreted_runtime_entry_offset = 0x18;
-static constexpr dart::compiler::target::word Class_declaration_type_offset =
-    0x34;
-static constexpr dart::compiler::target::word Class_num_type_arguments_offset =
-    0x60;
-static constexpr dart::compiler::target::word Class_super_type_offset = 0x2c;
-static constexpr dart::compiler::target::word
-    Class_host_type_arguments_field_offset_in_words_offset = 0x6c;
-static constexpr dart::compiler::target::word
-    ClassTable_allocation_tracing_state_table_offset = 0x4;
-static constexpr dart::compiler::target::word Closure_function_offset = 0xc;
-static constexpr dart::compiler::target::word Closure_hash_offset = 0x8;
-static constexpr dart::compiler::target::word Closure_length_and_flags_offset =
-    0x4;
-static constexpr dart::compiler::target::word ClosureData_packed_fields_offset =
-    0x10;
-static constexpr dart::compiler::target::word Code_instructions_offset = 0x18;
-static constexpr dart::compiler::target::word Code_object_pool_offset = 0x14;
-static constexpr dart::compiler::target::word Code_owner_offset = 0x1c;
-static constexpr dart::compiler::target::word Context_num_variables_offset =
-    0x4;
-static constexpr dart::compiler::target::word Context_parent_offset = 0x8;
-static constexpr dart::compiler::target::word Double_value_offset = 0x8;
-static constexpr dart::compiler::target::word Float32x4_value_offset = 0x8;
-static constexpr dart::compiler::target::word Float64x2_value_offset = 0x8;
-static constexpr dart::compiler::target::word
-    Field_initializer_function_offset = 0x10;
-static constexpr dart::compiler::target::word
-    Field_host_offset_or_field_id_offset = 0x14;
-static constexpr dart::compiler::target::word Field_guarded_cid_offset = 0x2c;
-static constexpr dart::compiler::target::word
-    Field_guarded_list_length_in_object_offset_offset = 0x38;
-static constexpr dart::compiler::target::word Field_guarded_list_length_offset =
-    0x18;
-static constexpr dart::compiler::target::word Field_is_nullable_offset = 0x30;
-static constexpr dart::compiler::target::word Field_kind_bits_offset = 0x3c;
-static constexpr dart::compiler::target::word Function_code_offset = 0x20;
-static constexpr dart::compiler::target::word Function_data_offset = 0x18;
-static constexpr dart::compiler::target::word Function_entry_point_offset[] = {
-    0x4, 0x8};
-static constexpr dart::compiler::target::word Function_kind_tag_offset = 0x40;
-static constexpr dart::compiler::target::word Function_signature_offset = 0x14;
-static constexpr dart::compiler::target::word FutureOr_type_arguments_offset =
-    0x4;
-static constexpr dart::compiler::target::word GrowableObjectArray_data_offset =
-    0xc;
-static constexpr dart::compiler::target::word
-    GrowableObjectArray_length_offset = 0x8;
-static constexpr dart::compiler::target::word
-    GrowableObjectArray_type_arguments_offset = 0x4;
-static constexpr dart::compiler::target::word Page_card_table_offset = 0x10;
-static constexpr dart::compiler::target::word Page_survivor_end_offset = 0x20;
-static constexpr dart::compiler::target::word
-    CallSiteData_arguments_descriptor_offset = 0x8;
-static constexpr dart::compiler::target::word ICData_NumArgsTestedMask = 0x3;
-static constexpr dart::compiler::target::word ICData_NumArgsTestedShift = 0x0;
-static constexpr dart::compiler::target::word ICData_entries_offset = 0xc;
-static constexpr dart::compiler::target::word ICData_owner_offset = 0x14;
-static constexpr dart::compiler::target::word ICData_state_bits_offset = 0x1c;
-static constexpr dart::compiler::target::word Instance_first_field_offset = 0x4;
-static constexpr dart::compiler::target::word Int32x4_value_offset = 0x8;
-static constexpr dart::compiler::target::word Isolate_finalizers_offset = 0xc;
-static constexpr dart::compiler::target::word
-    Isolate_has_resumption_breakpoints_offset = 0x10;
-static constexpr dart::compiler::target::word IsolateGroup_object_store_offset =
-    0x10;
-static constexpr dart::compiler::target::word IsolateGroup_class_table_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    IsolateGroup_cached_class_table_table_offset = 0xc;
-static constexpr dart::compiler::target::word LinkedHashBase_data_offset = 0xc;
-static constexpr dart::compiler::target::word
-    ImmutableLinkedHashBase_data_offset = 0xc;
-static constexpr dart::compiler::target::word
-    LinkedHashBase_deleted_keys_offset = 0x14;
-static constexpr dart::compiler::target::word LinkedHashBase_hash_mask_offset =
-    0x8;
-static constexpr dart::compiler::target::word LinkedHashBase_index_offset =
-    0x18;
-static constexpr dart::compiler::target::word
-    LinkedHashBase_type_arguments_offset = 0x4;
-static constexpr dart::compiler::target::word LinkedHashBase_used_data_offset =
-    0x10;
-static constexpr dart::compiler::target::word LinkedHashBase_NextFieldOffset =
-    0x1c;
-static constexpr dart::compiler::target::word LocalHandle_ptr_offset = 0x0;
-static constexpr dart::compiler::target::word
-    MarkingStackBlock_pointers_offset = 0x8;
-static constexpr dart::compiler::target::word MarkingStackBlock_top_offset =
-    0x4;
-static constexpr dart::compiler::target::word MegamorphicCache_buckets_offset =
-    0xc;
-static constexpr dart::compiler::target::word MegamorphicCache_mask_offset =
-    0x10;
-static constexpr dart::compiler::target::word Mint_value_offset = 0x8;
-static constexpr dart::compiler::target::word NativeArguments_argc_tag_offset =
-    0x4;
-static constexpr dart::compiler::target::word NativeArguments_argv_offset = 0x8;
-static constexpr dart::compiler::target::word NativeArguments_retval_offset =
-    0xc;
-static constexpr dart::compiler::target::word NativeArguments_thread_offset =
-    0x0;
-static constexpr dart::compiler::target::word Object_tags_offset = 0x0;
-static constexpr dart::compiler::target::word ObjectStore_double_type_offset =
-    0xdc;
-static constexpr dart::compiler::target::word ObjectStore_int_type_offset =
-    0xb4;
-static constexpr dart::compiler::target::word
-    ObjectStore_record_field_names_offset = 0x220;
-static constexpr dart::compiler::target::word ObjectStore_string_type_offset =
-    0xf0;
-static constexpr dart::compiler::target::word ObjectStore_type_type_offset =
-    0xa0;
-static constexpr dart::compiler::target::word
-    ObjectStore_ffi_callback_code_offset = 0x2a0;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_await_offset = 0x248;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_await_with_type_check_offset = 0x24c;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_handle_exception_offset = 0x26c;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_init_async_offset = 0x244;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_init_async_star_offset = 0x258;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_init_sync_star_offset = 0x264;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_return_async_offset = 0x250;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_return_async_not_future_offset = 0x254;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_return_async_star_offset = 0x260;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_suspend_sync_star_at_start_offset = 0x268;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_yield_async_star_offset = 0x25c;
-static constexpr dart::compiler::target::word OneByteString_data_offset = 0xc;
-static constexpr dart::compiler::target::word PersistentHandle_ptr_offset = 0x0;
-static constexpr dart::compiler::target::word PointerBase_data_offset = 0x4;
-static constexpr dart::compiler::target::word Pointer_type_arguments_offset =
-    0x8;
-static constexpr dart::compiler::target::word ReceivePort_send_port_offset =
-    0x4;
-static constexpr dart::compiler::target::word ReceivePort_handler_offset = 0xc;
-static constexpr dart::compiler::target::word Record_shape_offset = 0x4;
-static constexpr dart::compiler::target::word
-    SingleTargetCache_entry_point_offset = 0x8;
-static constexpr dart::compiler::target::word
-    SingleTargetCache_lower_limit_offset = 0xc;
-static constexpr dart::compiler::target::word SingleTargetCache_target_offset =
-    0x4;
-static constexpr dart::compiler::target::word
-    SingleTargetCache_upper_limit_offset = 0x10;
-static constexpr dart::compiler::target::word StoreBufferBlock_pointers_offset =
-    0x8;
-static constexpr dart::compiler::target::word StoreBufferBlock_top_offset = 0x4;
-static constexpr dart::compiler::target::word StreamInfo_enabled_offset = 0x4;
-static constexpr dart::compiler::target::word String_hash_offset = 0x4;
-static constexpr dart::compiler::target::word String_length_offset = 0x8;
-static constexpr dart::compiler::target::word SubtypeTestCache_cache_offset =
-    0x4;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_num_inputs_offset = 0x8;
-static constexpr dart::compiler::target::word SuspendState_FrameSizeGrowthGap =
-    0x2;
-static constexpr dart::compiler::target::word
-    SuspendState_error_callback_offset = 0x18;
-static constexpr dart::compiler::target::word SuspendState_frame_size_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    SuspendState_function_data_offset = 0x10;
-static constexpr dart::compiler::target::word SuspendState_payload_offset =
-    0x1c;
-static constexpr dart::compiler::target::word SuspendState_pc_offset = 0xc;
-static constexpr dart::compiler::target::word
-    SuspendState_then_callback_offset = 0x14;
-static constexpr dart::compiler::target::word
-    Thread_AllocateArray_entry_point_offset = 0x174;
-static constexpr dart::compiler::target::word
-    Thread_DeoptimizeCopyFrame_entry_point_offset = 0x374;
-static constexpr dart::compiler::target::word Thread_active_exception_offset =
-    0x354;
-static constexpr dart::compiler::target::word Thread_active_stacktrace_offset =
-    0x358;
-static constexpr dart::compiler::target::word
-    Thread_array_write_barrier_entry_point_offset = 0x100;
-static constexpr dart::compiler::target::word
-    Thread_allocate_mint_with_fpu_regs_entry_point_offset = 0x108;
-static constexpr dart::compiler::target::word
-    Thread_allocate_mint_with_fpu_regs_stub_offset = 0xa8;
-static constexpr dart::compiler::target::word
-    Thread_allocate_mint_without_fpu_regs_entry_point_offset = 0x10c;
-static constexpr dart::compiler::target::word
-    Thread_allocate_mint_without_fpu_regs_stub_offset = 0xac;
-static constexpr dart::compiler::target::word
-    Thread_allocate_object_entry_point_offset = 0x110;
-static constexpr dart::compiler::target::word
-    Thread_allocate_object_parameterized_entry_point_offset = 0x114;
-static constexpr dart::compiler::target::word
-    Thread_allocate_object_slow_entry_point_offset = 0x118;
-static constexpr dart::compiler::target::word Thread_api_top_scope_offset =
-    0x434;
-static constexpr dart::compiler::target::word
-    Thread_async_exception_handler_stub_offset = 0xb0;
-static constexpr dart::compiler::target::word
-    Thread_auto_scope_native_wrapper_entry_point_offset = 0x14c;
-static constexpr dart::compiler::target::word Thread_bool_false_offset = 0x4c;
-static constexpr dart::compiler::target::word Thread_bool_true_offset = 0x48;
-static constexpr dart::compiler::target::word
-    Thread_bootstrap_native_wrapper_entry_point_offset = 0x144;
-static constexpr dart::compiler::target::word
-    Thread_call_to_runtime_entry_point_offset = 0x104;
-static constexpr dart::compiler::target::word
-    Thread_call_to_runtime_stub_offset = 0x6c;
-static constexpr dart::compiler::target::word Thread_dart_stream_offset = 0x474;
-static constexpr dart::compiler::target::word
-    Thread_dispatch_table_array_offset = 0x34;
-static constexpr dart::compiler::target::word
-    Thread_double_truncate_round_supported_offset = 0x438;
-static constexpr dart::compiler::target::word
-    Thread_service_extension_stream_offset = 0x478;
-static constexpr dart::compiler::target::word Thread_thread_locals_offset =
-    0x47c;
-static constexpr dart::compiler::target::word Thread_optimize_entry_offset =
-    0x12c;
-static constexpr dart::compiler::target::word Thread_optimize_stub_offset =
-    0xd8;
-static constexpr dart::compiler::target::word Thread_deoptimize_entry_offset =
-    0x130;
-static constexpr dart::compiler::target::word Thread_deoptimize_stub_offset =
-    0xdc;
-static constexpr dart::compiler::target::word Thread_double_abs_address_offset =
-    0x160;
-static constexpr dart::compiler::target::word
-    Thread_double_negate_address_offset = 0x15c;
-static constexpr dart::compiler::target::word Thread_end_offset = 0x30;
-static constexpr dart::compiler::target::word
-    Thread_enter_safepoint_stub_offset = 0xf0;
-static constexpr dart::compiler::target::word Thread_execution_state_offset =
-    0x368;
-static constexpr dart::compiler::target::word
-    Thread_exit_safepoint_stub_offset = 0xf4;
-static constexpr dart::compiler::target::word
-    Thread_call_native_through_safepoint_stub_offset = 0xf8;
-static constexpr dart::compiler::target::word
-    Thread_call_native_through_safepoint_entry_point_offset = 0x134;
-static constexpr dart::compiler::target::word
-    Thread_fix_allocation_stub_code_offset = 0x60;
-static constexpr dart::compiler::target::word
-    Thread_fix_callers_target_code_offset = 0x5c;
-static constexpr dart::compiler::target::word
-    Thread_float_absolute_address_offset = 0x16c;
-static constexpr dart::compiler::target::word
-    Thread_float_negate_address_offset = 0x168;
-static constexpr dart::compiler::target::word Thread_float_not_address_offset =
-    0x164;
-static constexpr dart::compiler::target::word
-    Thread_float_zerow_address_offset = 0x170;
-static constexpr dart::compiler::target::word Thread_global_object_pool_offset =
-    0x35c;
-static constexpr dart::compiler::target::word
-    Thread_interpret_call_entry_point_offset = 0x150;
-static constexpr dart::compiler::target::word
-    Thread_invoke_dart_code_from_bytecode_stub_offset = 0x68;
-static constexpr dart::compiler::target::word
-    Thread_invoke_dart_code_stub_offset = 0x64;
-static constexpr dart::compiler::target::word Thread_exit_through_ffi_offset =
-    0x370;
-static constexpr dart::compiler::target::word Thread_isolate_offset = 0x32c;
-static constexpr dart::compiler::target::word Thread_isolate_group_offset =
-    0x330;
-static constexpr dart::compiler::target::word Thread_field_table_values_offset =
-    0x38;
-static constexpr dart::compiler::target::word
-    Thread_lazy_deopt_from_return_stub_offset = 0xe0;
-static constexpr dart::compiler::target::word
-    Thread_lazy_deopt_from_throw_stub_offset = 0xe4;
-static constexpr dart::compiler::target::word
-    Thread_lazy_specialize_type_test_stub_offset = 0xec;
-static constexpr dart::compiler::target::word
-    Thread_old_marking_stack_block_offset = 0x344;
-static constexpr dart::compiler::target::word
-    Thread_new_marking_stack_block_offset = 0x348;
-static constexpr dart::compiler::target::word
-    Thread_megamorphic_call_checked_entry_offset = 0x124;
-static constexpr dart::compiler::target::word
-    Thread_switchable_call_miss_entry_offset = 0x128;
-static constexpr dart::compiler::target::word
-    Thread_switchable_call_miss_stub_offset = 0xcc;
-static constexpr dart::compiler::target::word
-    Thread_no_scope_native_wrapper_entry_point_offset = 0x148;
-static constexpr dart::compiler::target::word
-    Thread_late_initialization_error_shared_with_fpu_regs_stub_offset = 0x74;
-static constexpr dart::compiler::target::word
-    Thread_late_initialization_error_shared_without_fpu_regs_stub_offset = 0x70;
-static constexpr dart::compiler::target::word
-    Thread_null_error_shared_with_fpu_regs_stub_offset = 0x7c;
-static constexpr dart::compiler::target::word
-    Thread_null_error_shared_without_fpu_regs_stub_offset = 0x78;
-static constexpr dart::compiler::target::word
-    Thread_null_arg_error_shared_with_fpu_regs_stub_offset = 0x84;
-static constexpr dart::compiler::target::word
-    Thread_null_arg_error_shared_without_fpu_regs_stub_offset = 0x80;
-static constexpr dart::compiler::target::word
-    Thread_null_cast_error_shared_with_fpu_regs_stub_offset = 0x8c;
-static constexpr dart::compiler::target::word
-    Thread_null_cast_error_shared_without_fpu_regs_stub_offset = 0x88;
-static constexpr dart::compiler::target::word
-    Thread_range_error_shared_with_fpu_regs_stub_offset = 0x94;
-static constexpr dart::compiler::target::word
-    Thread_range_error_shared_without_fpu_regs_stub_offset = 0x90;
-static constexpr dart::compiler::target::word
-    Thread_write_error_shared_with_fpu_regs_stub_offset = 0x9c;
-static constexpr dart::compiler::target::word
-    Thread_write_error_shared_without_fpu_regs_stub_offset = 0x98;
-static constexpr dart::compiler::target::word
-    Thread_field_access_error_shared_with_fpu_regs_stub_offset = 0xa4;
-static constexpr dart::compiler::target::word
-    Thread_field_access_error_shared_without_fpu_regs_stub_offset = 0xa0;
-static constexpr dart::compiler::target::word Thread_resume_stub_offset = 0xb4;
-static constexpr dart::compiler::target::word
-    Thread_return_async_not_future_stub_offset = 0xbc;
-static constexpr dart::compiler::target::word
-    Thread_return_async_star_stub_offset = 0xc0;
-static constexpr dart::compiler::target::word Thread_return_async_stub_offset =
-    0xb8;
-static constexpr dart::compiler::target::word Thread_object_null_offset = 0x40;
-static constexpr dart::compiler::target::word
-    Thread_predefined_symbols_address_offset = 0x154;
-static constexpr dart::compiler::target::word
-    Thread_resume_interpreter_adjusted_entry_point_offset = 0x140;
-static constexpr dart::compiler::target::word Thread_resume_pc_offset = 0x360;
-static constexpr dart::compiler::target::word
-    Thread_saved_shadow_call_stack_offset = 0x364;
-static constexpr dart::compiler::target::word Thread_safepoint_state_offset =
-    0x36c;
-static constexpr dart::compiler::target::word
-    Thread_shared_field_table_values_offset = 0x3c;
-static constexpr dart::compiler::target::word Thread_single_step_offset = 0x464;
-static constexpr dart::compiler::target::word
-    Thread_slow_type_test_stub_offset = 0xe8;
-static constexpr dart::compiler::target::word
-    Thread_slow_type_test_entry_point_offset = 0x13c;
-static constexpr dart::compiler::target::word Thread_stack_limit_offset = 0x24;
-static constexpr dart::compiler::target::word Thread_saved_stack_limit_offset =
-    0x334;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_flags_offset = 0x338;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_shared_with_fpu_regs_entry_point_offset = 0x120;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_shared_with_fpu_regs_stub_offset = 0xc8;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_shared_without_fpu_regs_entry_point_offset = 0x11c;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_shared_without_fpu_regs_stub_offset = 0xc4;
-static constexpr dart::compiler::target::word Thread_store_buffer_block_offset =
-    0x340;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_await_entry_point_offset = 0x304;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_await_with_type_check_entry_point_offset = 0x308;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_init_async_entry_point_offset = 0x300;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_return_async_entry_point_offset = 0x30c;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_return_async_not_future_entry_point_offset = 0x310;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_init_async_star_entry_point_offset = 0x314;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_yield_async_star_entry_point_offset = 0x318;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_return_async_star_entry_point_offset = 0x31c;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_init_sync_star_entry_point_offset = 0x320;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_suspend_sync_star_at_start_entry_point_offset = 0x324;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_handle_exception_entry_point_offset = 0x328;
-static constexpr dart::compiler::target::word
-    Thread_top_exit_frame_info_offset = 0x33c;
-static constexpr dart::compiler::target::word Thread_top_offset = 0x2c;
-static constexpr dart::compiler::target::word Thread_top_resource_offset = 0x10;
-static constexpr dart::compiler::target::word
-    Thread_unboxed_runtime_arg_offset = 0x440;
-static constexpr dart::compiler::target::word Thread_vm_tag_offset = 0x350;
-static constexpr dart::compiler::target::word
-    Thread_write_barrier_entry_point_offset = 0xfc;
-static constexpr dart::compiler::target::word Thread_write_barrier_mask_offset =
-    0x28;
-static constexpr dart::compiler::target::word Thread_next_task_id_offset =
-    0x450;
-static constexpr dart::compiler::target::word Thread_random_offset = 0x458;
-static constexpr dart::compiler::target::word
-    Thread_jump_to_frame_entry_point_offset = 0x138;
-static constexpr dart::compiler::target::word Thread_tsan_utils_offset = 0x460;
-static constexpr dart::compiler::target::word Thread_current_tag_offset = 0x46c;
-static constexpr dart::compiler::target::word Thread_default_tag_offset = 0x470;
-static constexpr dart::compiler::target::word Thread_user_tag_offset = 0x468;
-static constexpr dart::compiler::target::word TsanUtils_setjmp_function_offset =
-    0x0;
-static constexpr dart::compiler::target::word TsanUtils_setjmp_buffer_offset =
-    0x4;
-static constexpr dart::compiler::target::word TsanUtils_exception_pc_offset =
-    0x8;
-static constexpr dart::compiler::target::word TsanUtils_exception_sp_offset =
-    0xc;
-static constexpr dart::compiler::target::word TsanUtils_exception_fp_offset =
-    0x10;
-static constexpr dart::compiler::target::word TimelineStream_enabled_offset =
-    0x8;
-static constexpr dart::compiler::target::word TwoByteString_data_offset = 0xc;
-static constexpr dart::compiler::target::word Type_arguments_offset = 0x14;
-static constexpr dart::compiler::target::word Finalizer_type_arguments_offset =
-    0x18;
-static constexpr dart::compiler::target::word Finalizer_callback_offset = 0x14;
-static constexpr dart::compiler::target::word FinalizerBase_all_entries_offset =
-    0xc;
-static constexpr dart::compiler::target::word FinalizerBase_detachments_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    FinalizerBase_entries_collected_offset = 0x10;
-static constexpr dart::compiler::target::word FinalizerBase_isolate_offset =
-    0x4;
-static constexpr dart::compiler::target::word FinalizerEntry_detach_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    FinalizerEntry_external_size_offset = 0x1c;
-static constexpr dart::compiler::target::word FinalizerEntry_finalizer_offset =
-    0x10;
-static constexpr dart::compiler::target::word FinalizerEntry_next_offset = 0x14;
-static constexpr dart::compiler::target::word FinalizerEntry_token_offset = 0xc;
-static constexpr dart::compiler::target::word FinalizerEntry_value_offset = 0x4;
-static constexpr dart::compiler::target::word NativeFinalizer_callback_offset =
-    0x14;
-static constexpr dart::compiler::target::word
-    FunctionType_named_parameter_names_offset = 0x20;
-static constexpr dart::compiler::target::word
-    FunctionType_packed_parameter_counts_offset = 0x24;
-static constexpr dart::compiler::target::word
-    FunctionType_packed_type_parameter_counts_offset = 0x28;
-static constexpr dart::compiler::target::word
-    FunctionType_parameter_types_offset = 0x1c;
-static constexpr dart::compiler::target::word
-    FunctionType_type_parameters_offset = 0x14;
-static constexpr dart::compiler::target::word TypeParameter_index_offset = 0x1a;
-static constexpr dart::compiler::target::word TypeArguments_hash_offset = 0xc;
-static constexpr dart::compiler::target::word
-    TypeArguments_instantiations_offset = 0x4;
-static constexpr dart::compiler::target::word TypeArguments_length_offset = 0x8;
-static constexpr dart::compiler::target::word TypeArguments_nullability_offset =
-    0x10;
-static constexpr dart::compiler::target::word TypeArguments_types_offset = 0x14;
-static constexpr dart::compiler::target::word TypeParameters_names_offset = 0x4;
-static constexpr dart::compiler::target::word TypeParameters_flags_offset = 0x8;
-static constexpr dart::compiler::target::word TypeParameters_bounds_offset =
-    0xc;
-static constexpr dart::compiler::target::word TypeParameters_defaults_offset =
-    0x10;
-static constexpr dart::compiler::target::word TypedDataBase_length_offset = 0x8;
-static constexpr dart::compiler::target::word TypedDataView_typed_data_offset =
-    0xc;
-static constexpr dart::compiler::target::word
-    TypedDataView_offset_in_bytes_offset = 0x10;
-static constexpr dart::compiler::target::word TypedData_payload_offset = 0xc;
-static constexpr dart::compiler::target::word
-    UnhandledException_exception_offset = 0x4;
-static constexpr dart::compiler::target::word
-    UnhandledException_stacktrace_offset = 0x8;
-static constexpr dart::compiler::target::word UserTag_tag_offset = 0x8;
-static constexpr dart::compiler::target::word
-    MonomorphicSmiableCall_expected_cid_offset = 0x4;
-static constexpr dart::compiler::target::word
-    MonomorphicSmiableCall_entrypoint_offset = 0x8;
-static constexpr dart::compiler::target::word WeakProperty_key_offset = 0x4;
-static constexpr dart::compiler::target::word WeakProperty_value_offset = 0x8;
-static constexpr dart::compiler::target::word WeakReference_target_offset = 0x4;
-static constexpr dart::compiler::target::word
-    WeakReference_type_arguments_offset = 0x8;
-static constexpr dart::compiler::target::word Code_entry_point_offset[] = {
-    0x4, 0xc, 0x8, 0x10};
-static constexpr dart::compiler::target::word
-    Thread_write_barrier_wrappers_thread_offset[] = {
-        0x2ec, 0x2f0, 0x2f4, 0x2f8, -1, -1, -1, 0x2fc};
-static constexpr dart::compiler::target::word AbstractType_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word ApiError_InstanceSize = 0x8;
-static constexpr dart::compiler::target::word Array_header_size = 0xc;
-static constexpr dart::compiler::target::word Bool_InstanceSize = 0x8;
-static constexpr dart::compiler::target::word Bytecode_InstanceSize = 0x40;
-static constexpr dart::compiler::target::word CallbackContext_InstanceSize =
-    0x48;
-static constexpr dart::compiler::target::word CallbackMetadata_InstanceSize =
-    0x1c;
-static constexpr dart::compiler::target::word Capability_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word Class_InstanceSize = 0x84;
-static constexpr dart::compiler::target::word ClosureData_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word CodeSourceMap_HeaderSize = 0x8;
-static constexpr dart::compiler::target::word
-    CompressedStackMaps_ObjectHeaderSize = 0x4;
-static constexpr dart::compiler::target::word
-    CompressedStackMaps_PayloadHeaderSize = 0x4;
-static constexpr dart::compiler::target::word Context_header_size = 0xc;
-static constexpr dart::compiler::target::word Double_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word DynamicLibrary_InstanceSize =
-    0x14;
-static constexpr dart::compiler::target::word ExternalTypedData_InstanceSize =
-    0xc;
-static constexpr dart::compiler::target::word FfiTrampolineData_InstanceSize =
-    0x1c;
-static constexpr dart::compiler::target::word Field_InstanceSize = 0x44;
-static constexpr dart::compiler::target::word Finalizer_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word FinalizerEntry_InstanceSize =
-    0x20;
-static constexpr dart::compiler::target::word NativeFinalizer_InstanceSize =
-    0x18;
-static constexpr dart::compiler::target::word Float32x4_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Float64x2_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Function_InstanceSize = 0x58;
-static constexpr dart::compiler::target::word FunctionType_InstanceSize = 0x2c;
-static constexpr dart::compiler::target::word FutureOr_InstanceSize = 0x8;
-static constexpr dart::compiler::target::word GrowableObjectArray_InstanceSize =
-    0x10;
-static constexpr dart::compiler::target::word ICData_InstanceSize = 0x20;
-static constexpr dart::compiler::target::word Instance_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word Instructions_UnalignedHeaderSize =
-    0x8;
-static constexpr dart::compiler::target::word
-    InstructionsSection_UnalignedHeaderSize = 0x14;
-static constexpr dart::compiler::target::word InstructionsSection_HeaderSize =
-    0x20;
-static constexpr dart::compiler::target::word InstructionsTable_InstanceSize =
-    0x18;
-static constexpr dart::compiler::target::word Int32x4_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Integer_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
-    0x30;
-static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x50;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
-    0x1c;
-static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word MegamorphicCache_InstanceSize =
-    0x18;
-static constexpr dart::compiler::target::word Mint_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
-    0x8;
-static constexpr dart::compiler::target::word
-    MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x10;
-static constexpr dart::compiler::target::word Number_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word Object_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word PatchClass_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word PcDescriptors_HeaderSize = 0x8;
-static constexpr dart::compiler::target::word Pointer_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word ReceivePort_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word RecordType_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word RegExp_InstanceSize = 0x2c;
-static constexpr dart::compiler::target::word Script_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word SendPort_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Sentinel_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word SingleTargetCache_InstanceSize =
-    0x14;
-static constexpr dart::compiler::target::word StackTrace_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word SuspendState_HeaderSize = 0x1c;
-static constexpr dart::compiler::target::word String_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word SubtypeTestCache_InstanceSize =
-    0x10;
-static constexpr dart::compiler::target::word LoadingUnit_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word
-    TransferableTypedData_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word Type_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word TypeParameter_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word TypeParameters_InstanceSize =
-    0x14;
-static constexpr dart::compiler::target::word TypedData_HeaderSize = 0xc;
-static constexpr dart::compiler::target::word TypedDataBase_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word TypedDataView_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word UnhandledException_InstanceSize =
-    0xc;
-static constexpr dart::compiler::target::word UnlinkedCall_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word UnwindError_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word UserTag_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word WeakProperty_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word WeakReference_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word
-    WeakSerializationReference_InstanceSize = 0xc;
-#endif  // !defined(PRODUCT) &&
-        // defined(TARGET_ARCH_IA32) &&
         // !defined(DART_COMPRESSED_POINTERS)
 
 #if !defined(PRODUCT) && defined(TARGET_ARCH_ARM64) &&                         \
@@ -2882,7 +1969,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -2937,6 +2024,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -3673,8 +2764,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x60;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x98;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x28;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x88;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x38;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -3685,7 +2777,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -3816,7 +2907,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -3871,6 +2962,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -4603,8 +3698,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x20;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x68;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x18;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x60;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x20;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x20;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -4615,7 +3711,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x18;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -4746,7 +3841,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -4801,6 +3896,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -5535,8 +4634,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x20;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x68;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x18;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x60;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x20;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x20;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -5547,7 +4647,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x18;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -5677,7 +4776,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -5732,6 +4831,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -6458,8 +5561,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x4;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x30;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x50;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x14;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x48;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x1c;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x1c;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x4;
@@ -6470,7 +5574,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x8;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x14;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x10;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x4;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x4;
@@ -6603,7 +5706,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -6658,6 +5761,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -7393,8 +6500,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x60;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x98;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x28;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x88;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x38;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -7405,7 +6513,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -7532,7 +6639,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -7587,6 +6694,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -8307,8 +7418,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x4;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x30;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x50;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x14;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x48;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x1c;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x1c;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x4;
@@ -8319,7 +7431,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x8;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x14;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x10;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x4;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x4;
@@ -8449,7 +7560,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -8504,6 +7615,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -9233,8 +8348,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x60;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x98;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x28;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x88;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x38;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -9245,7 +8361,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -9286,919 +8401,6 @@ static constexpr dart::compiler::target::word
     WeakSerializationReference_InstanceSize = 0x18;
 #endif  // defined(PRODUCT) &&
         // defined(TARGET_ARCH_X64) &&
-        // !defined(DART_COMPRESSED_POINTERS)
-
-#if defined(PRODUCT) && defined(TARGET_ARCH_IA32) &&                           \
-    !defined(DART_COMPRESSED_POINTERS)
-static constexpr dart::compiler::target::word Code_active_instructions_offset =
-    0x38;
-static constexpr dart::compiler::target::word Function_usage_counter_offset =
-    0x48;
-static constexpr dart::compiler::target::word
-    ICData_receivers_static_type_offset = 0x10;
-static constexpr dart::compiler::target::word
-    SuspendState_frame_capacity_offset = 0x4;
-static constexpr dart::compiler::target::word Array_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word Array_element_size = 0x4;
-static constexpr dart::compiler::target::word Closure_elements_start_offset =
-    0x10;
-static constexpr dart::compiler::target::word Closure_element_size = 0x4;
-static constexpr dart::compiler::target::word Code_elements_start_offset = 0x50;
-static constexpr dart::compiler::target::word Code_element_size = 0x4;
-static constexpr dart::compiler::target::word Context_elements_start_offset =
-    0xc;
-static constexpr dart::compiler::target::word Context_element_size = 0x4;
-static constexpr dart::compiler::target::word
-    ContextScope_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word ContextScope_element_size = 0x28;
-static constexpr dart::compiler::target::word
-    LocalVarDescriptors_elements_start_offset = 0x8;
-static constexpr dart::compiler::target::word LocalVarDescriptors_element_size =
-    0x18;
-static constexpr dart::compiler::target::word
-    ExceptionHandlers_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word ExceptionHandlers_element_size =
-    0xc;
-static constexpr dart::compiler::target::word ObjectPool_elements_start_offset =
-    0x8;
-static constexpr dart::compiler::target::word ObjectPool_element_size = 0x4;
-static constexpr dart::compiler::target::word
-    OneByteString_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word OneByteString_element_size = 0x1;
-static constexpr dart::compiler::target::word Record_elements_start_offset =
-    0x8;
-static constexpr dart::compiler::target::word Record_element_size = 0x4;
-static constexpr dart::compiler::target::word
-    TypeArguments_elements_start_offset = 0x14;
-static constexpr dart::compiler::target::word TypeArguments_element_size = 0x4;
-static constexpr dart::compiler::target::word
-    TwoByteString_elements_start_offset = 0xc;
-static constexpr dart::compiler::target::word TwoByteString_element_size = 0x2;
-static constexpr dart::compiler::target::word WeakArray_elements_start_offset =
-    0xc;
-static constexpr dart::compiler::target::word WeakArray_element_size = 0x4;
-static constexpr dart::compiler::target::word Array_kMaxElements = 0xfffffff;
-static constexpr dart::compiler::target::word Array_kMaxNewSpaceElements =
-    0xfffd;
-static constexpr dart::compiler::target::word
-    CallbackContext_kNumIntegerArguments = 0x8;
-static constexpr dart::compiler::target::word
-    CallbackContext_kNumDoubleArguments = 0x8;
-static constexpr dart::compiler::target::word CallbackMetadata_kCall = 0x0;
-static constexpr dart::compiler::target::word CallbackMetadata_kTailCall = 0x1;
-static constexpr dart::compiler::target::word CallbackMetadata_kCallRet4 = 0x2;
-static constexpr dart::compiler::target::word Context_kMaxElements = 0xfffffff;
-static constexpr dart::compiler::target::word Class_kNoTypeArguments = -1;
-static constexpr dart::compiler::target::word Class_kConstBitPos = 0x0;
-static constexpr dart::compiler::target::word Class_kImplementedBitPos = 0x1;
-static constexpr dart::compiler::target::word Class_kClassFinalizedBitsPos =
-    0x2;
-static constexpr dart::compiler::target::word Class_kClassFinalizedBitsSize =
-    0x2;
-static constexpr dart::compiler::target::word Class_kClassLoadingBitsPos = 0x4;
-static constexpr dart::compiler::target::word Class_kClassLoadingBitsSize = 0x2;
-static constexpr dart::compiler::target::word Class_kAbstractBitPos = 0x6;
-static constexpr dart::compiler::target::word Class_kEnumBitPos = 0x8;
-static constexpr dart::compiler::target::word
-    Class_kTransformedMixinApplicationBitPos = 0x9;
-static constexpr dart::compiler::target::word Class_kIsLoadedBitPos = 0xb;
-static constexpr dart::compiler::target::word Class_kHasPragmaBitPos = 0xc;
-static constexpr dart::compiler::target::word Class_kSealedBitPos = 0xd;
-static constexpr dart::compiler::target::word Class_kMixinClassBitPos = 0xe;
-static constexpr dart::compiler::target::word Class_kBaseClassBitPos = 0xf;
-static constexpr dart::compiler::target::word Class_kInterfaceClassBitPos =
-    0x10;
-static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
-static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
-    0x12;
-static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
-static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
-static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
-static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
-static constexpr dart::compiler::target::word
-    Field_kHasNontrivialInitializerBitPos = 0x3;
-static constexpr dart::compiler::target::word Field_kUnboxedBitPos = 0x4;
-static constexpr dart::compiler::target::word Field_kHasPragmaBitPos = 0x7;
-static constexpr dart::compiler::target::word Field_kCovariantBitPos = 0x8;
-static constexpr dart::compiler::target::word
-    Field_kGenericCovariantImplBitPos = 0x9;
-static constexpr dart::compiler::target::word Field_kIsLateBitPos = 0xa;
-static constexpr dart::compiler::target::word Field_kIsExtensionMemberBitPos =
-    0xb;
-static constexpr dart::compiler::target::word
-    Field_kIsExtensionTypeMemberBitPos = 0xc;
-static constexpr dart::compiler::target::word Field_kHasInitializerBitPos = 0xe;
-static constexpr dart::compiler::target::word Field_kSharedBitPos = 0xf;
-static constexpr dart::compiler::target::word Function_kKindBitsPos = 0x0;
-static constexpr dart::compiler::target::word Function_kKindBitsSize = 0x4;
-static constexpr dart::compiler::target::word Function_kRecognizedBitsPos = 0x4;
-static constexpr dart::compiler::target::word Function_kRecognizedBitsSize =
-    0x9;
-static constexpr dart::compiler::target::word Function_kModifierBitsPos = 0xd;
-static constexpr dart::compiler::target::word Function_kModifierBitsSize = 0x2;
-static constexpr dart::compiler::target::word Function_kStaticBitPos = 0xf;
-static constexpr dart::compiler::target::word Function_kConstBitPos = 0x10;
-static constexpr dart::compiler::target::word Function_kAbstractBitPos = 0x11;
-static constexpr dart::compiler::target::word Function_kReflectableBitPos =
-    0x12;
-static constexpr dart::compiler::target::word Function_kVisibleBitPos = 0x13;
-static constexpr dart::compiler::target::word Function_kDebuggableBitPos = 0x14;
-static constexpr dart::compiler::target::word Function_kNativeBitPos = 0x16;
-static constexpr dart::compiler::target::word Function_kExternalBitPos = 0x17;
-static constexpr dart::compiler::target::word Function_kHasPragmaBitPos = 0x19;
-static constexpr dart::compiler::target::word Function_kIsSyntheticBitPos =
-    0x1a;
-static constexpr dart::compiler::target::word
-    Function_kIsExtensionMemberBitPos = 0x1b;
-static constexpr dart::compiler::target::word
-    Function_kIsExtensionTypeMemberBitPos = 0x1c;
-static constexpr dart::compiler::target::word Heap_kNewAllocatableSize =
-    0x40000;
-static constexpr dart::compiler::target::word
-    Instructions_kMonomorphicEntryOffsetJIT = 0x6;
-static constexpr dart::compiler::target::word
-    Instructions_kPolymorphicEntryOffsetJIT = 0x24;
-static constexpr dart::compiler::target::word
-    Instructions_kMonomorphicEntryOffsetAOT = 0x0;
-static constexpr dart::compiler::target::word
-    Instructions_kPolymorphicEntryOffsetAOT = 0x0;
-static constexpr dart::compiler::target::word
-    Instructions_kBarePayloadAlignment = 0x4;
-static constexpr dart::compiler::target::word
-    Instructions_kNonBarePayloadAlignment = 0x4;
-static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
-    0x0;
-static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
-    0x18;
-static constexpr dart::compiler::target::word
-    NativeArguments_kGenericFunctionBitPos = 0x18;
-static constexpr dart::compiler::target::word
-    NativeEntry_kNumCallWrapperArguments = 0x2;
-static constexpr dart::compiler::target::word Object_kHashBits = 0x1e;
-static constexpr dart::compiler::target::word Page_kBytesPerCardLog2 = 0x7;
-static constexpr dart::compiler::target::word Page_kPageMask = -0x200000;
-static constexpr dart::compiler::target::word Record_kMaxElements = 0xffff;
-static constexpr dart::compiler::target::word RecordShape_kFieldNamesIndexMask =
-    0x3fff;
-static constexpr dart::compiler::target::word
-    RecordShape_kFieldNamesIndexShift = 0x10;
-static constexpr dart::compiler::target::word RecordShape_kMaxFieldNamesIndex =
-    0x3fff;
-static constexpr dart::compiler::target::word RecordShape_kMaxNumFields =
-    0xffff;
-static constexpr dart::compiler::target::word RecordShape_kNumFieldsMask =
-    0xffff;
-static constexpr dart::compiler::target::word String_kMaxElements = 0x1fffffff;
-static constexpr dart::compiler::target::word
-    Symbols_kNumberOfOneCharCodeSymbols = 0x100;
-static constexpr dart::compiler::target::word
-    OneByteString_kMaxNewSpaceElements = 0x3fff4;
-static constexpr dart::compiler::target::word
-    TwoByteString_kMaxNewSpaceElements = 0x1fffa;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kFunctionTypeArguments = 0x3;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstanceCidOrSignature = 0x0;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kDestinationType = 0x6;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstanceDelayedFunctionTypeArguments = 0x5;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstanceParentFunctionTypeArguments = 0x4;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstanceTypeArguments = 0x1;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kInstantiatorTypeArguments = 0x2;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kTestEntryLength = 0x8;
-static constexpr dart::compiler::target::word SubtypeTestCache_kMaxInputs = 0x7;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_kMaxLinearCacheSize = 0x328;
-static constexpr dart::compiler::target::word SubtypeTestCache_kTestResult =
-    0x7;
-static constexpr dart::compiler::target::word TypeArguments_kAllDynamicHash =
-    0x1;
-static constexpr dart::compiler::target::word TypeArguments_kMaxElements =
-    0xfffffff;
-static constexpr dart::compiler::target::word UntaggedClass_kFinalized = 0x2;
-static constexpr dart::compiler::target::word UntaggedClass_kTypeFinalized =
-    0x2;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kDelayedTypeArgumentsIndex = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kInstantiatorTypeArgumentsIndexBitsPos = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kInstantiatorTypeArgumentsIndexBitsSize = 0x1;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kHasDelayedTypeArgumentsBit = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kHasInstantiatorTypeArgumentsBit = 0x1;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kHasFunctionTypeArgumentsBit = 0x2;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kFunctionTypeArgumentsIndexBitsPos = 0x3;
-static constexpr dart::compiler::target::word
-    UntaggedClosure_kFunctionTypeArgumentsIndexBitsSize = 0x2;
-static constexpr dart::compiler::target::word UntaggedClosure_kLengthBitsPos =
-    0x5;
-static constexpr dart::compiler::target::word UntaggedClosure_kLengthBitsSize =
-    0x19;
-static constexpr dart::compiler::target::word UntaggedFunction_kAsync = 0x1;
-static constexpr dart::compiler::target::word UntaggedFunction_kSyncGen = 0x2;
-static constexpr dart::compiler::target::word UntaggedFunction_kAsyncGen = 0x3;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumTypeParametersPos = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumTypeParametersSize = 0x8;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumImplicitParametersPos = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumImplicitParametersSize = 0x1;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedHasNamedOptionalParametersPos = 0x1;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumFixedParametersPos = 0x2;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumFixedParametersSize = 0xe;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumOptionalParametersPos = 0x10;
-static constexpr dart::compiler::target::word
-    UntaggedFunctionType_kPackedNumOptionalParametersSize = 0xe;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kCardRememberedBit = 0x0;
-static constexpr dart::compiler::target::word UntaggedObject_kCanonicalBit =
-    0x1;
-static constexpr dart::compiler::target::word UntaggedObject_kNotMarkedBit =
-    0x2;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kNewOrEvacuationCandidateBit = 0x3;
-static constexpr dart::compiler::target::word UntaggedObject_kAlwaysSetBit =
-    0x4;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kOldAndNotRememberedBit = 0x5;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kIncrementalBarrierMask = 0x4;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kGenerationalBarrierMask = 0x8;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kBarrierOverlapShift = 0x2;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kShallowImmutableBit = 0x6;
-static constexpr dart::compiler::target::word
-    UntaggedObject_kDeeplyImmutableBit = 0x7;
-static constexpr dart::compiler::target::word UntaggedObject_kSizeTagPos = 0x8;
-static constexpr dart::compiler::target::word UntaggedObject_kSizeTagSize = 0x4;
-static constexpr dart::compiler::target::word UntaggedObject_kClassIdTagPos =
-    0xc;
-static constexpr dart::compiler::target::word UntaggedObject_kClassIdTagSize =
-    0x14;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kKindBitsPos = 0x0;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kKindBitsSize = 0x3;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kTryIndexBitsPos = 0x3;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kTryIndexBitsSize = 0xa;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kYieldIndexBitsPos = 0xd;
-static constexpr dart::compiler::target::word
-    UntaggedPcDescriptors_kYieldIndexBitsSize = 0x13;
-static constexpr dart::compiler::target::word VMTag_kDartTagId = 0x8;
-static constexpr dart::compiler::target::word VMTag_kRuntimeTagId = 0xd;
-static constexpr dart::compiler::target::word VMTag_kNativeTagId = 0xe;
-static constexpr dart::compiler::target::word AbstractType_flags_offset = 0x8;
-static constexpr dart::compiler::target::word AbstractType_hash_offset = 0x10;
-static constexpr dart::compiler::target::word
-    AbstractType_type_test_stub_entry_point_offset = 0x4;
-static constexpr dart::compiler::target::word ArgumentsDescriptor_count_offset =
-    0x10;
-static constexpr dart::compiler::target::word ArgumentsDescriptor_size_offset =
-    0x14;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_first_named_entry_offset = 0x1c;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_named_entry_size = 0x8;
-static constexpr dart::compiler::target::word ArgumentsDescriptor_name_offset =
-    0x0;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_position_offset = 0x4;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_positional_count_offset = 0x18;
-static constexpr dart::compiler::target::word
-    ArgumentsDescriptor_type_args_len_offset = 0xc;
-static constexpr dart::compiler::target::word Array_data_offset = 0xc;
-static constexpr dart::compiler::target::word Array_length_offset = 0x8;
-static constexpr dart::compiler::target::word Array_tags_offset = 0x0;
-static constexpr dart::compiler::target::word Array_type_arguments_offset = 0x4;
-static constexpr dart::compiler::target::word
-    CallbackContext_integer_arguments_offset = 0x0;
-static constexpr dart::compiler::target::word
-    CallbackContext_double_arguments_offset = 0x20;
-static constexpr dart::compiler::target::word
-    CallbackContext_return_struct_pointer_offset = 0x40;
-static constexpr dart::compiler::target::word CallbackContext_sp_offset = 0x44;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_entry_point_offset = 0x0;
-static constexpr dart::compiler::target::word CallbackMetadata_type_offset =
-    0x4;
-static constexpr dart::compiler::target::word CallbackMetadata_epilogue_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_caller_isolate_offset = 0xc;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_caller_isolate_group_offset = 0x10;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_function_handle_offset = 0x14;
-static constexpr dart::compiler::target::word
-    CallbackMetadata_interpreted_runtime_entry_offset = 0x18;
-static constexpr dart::compiler::target::word Class_declaration_type_offset =
-    0x30;
-static constexpr dart::compiler::target::word Class_num_type_arguments_offset =
-    0x5c;
-static constexpr dart::compiler::target::word Class_super_type_offset = 0x28;
-static constexpr dart::compiler::target::word
-    Class_host_type_arguments_field_offset_in_words_offset = 0x68;
-static constexpr dart::compiler::target::word Closure_function_offset = 0xc;
-static constexpr dart::compiler::target::word Closure_hash_offset = 0x8;
-static constexpr dart::compiler::target::word Closure_length_and_flags_offset =
-    0x4;
-static constexpr dart::compiler::target::word ClosureData_packed_fields_offset =
-    0x10;
-static constexpr dart::compiler::target::word Code_instructions_offset = 0x18;
-static constexpr dart::compiler::target::word Code_object_pool_offset = 0x14;
-static constexpr dart::compiler::target::word Code_owner_offset = 0x1c;
-static constexpr dart::compiler::target::word Context_num_variables_offset =
-    0x4;
-static constexpr dart::compiler::target::word Context_parent_offset = 0x8;
-static constexpr dart::compiler::target::word Double_value_offset = 0x8;
-static constexpr dart::compiler::target::word Float32x4_value_offset = 0x8;
-static constexpr dart::compiler::target::word Float64x2_value_offset = 0x8;
-static constexpr dart::compiler::target::word
-    Field_initializer_function_offset = 0x10;
-static constexpr dart::compiler::target::word
-    Field_host_offset_or_field_id_offset = 0x14;
-static constexpr dart::compiler::target::word Field_guarded_cid_offset = 0x2c;
-static constexpr dart::compiler::target::word
-    Field_guarded_list_length_in_object_offset_offset = 0x38;
-static constexpr dart::compiler::target::word Field_guarded_list_length_offset =
-    0x18;
-static constexpr dart::compiler::target::word Field_is_nullable_offset = 0x30;
-static constexpr dart::compiler::target::word Field_kind_bits_offset = 0x3c;
-static constexpr dart::compiler::target::word Function_code_offset = 0x20;
-static constexpr dart::compiler::target::word Function_data_offset = 0x18;
-static constexpr dart::compiler::target::word Function_entry_point_offset[] = {
-    0x4, 0x8};
-static constexpr dart::compiler::target::word Function_kind_tag_offset = 0x40;
-static constexpr dart::compiler::target::word Function_signature_offset = 0x14;
-static constexpr dart::compiler::target::word FutureOr_type_arguments_offset =
-    0x4;
-static constexpr dart::compiler::target::word GrowableObjectArray_data_offset =
-    0xc;
-static constexpr dart::compiler::target::word
-    GrowableObjectArray_length_offset = 0x8;
-static constexpr dart::compiler::target::word
-    GrowableObjectArray_type_arguments_offset = 0x4;
-static constexpr dart::compiler::target::word Page_card_table_offset = 0x10;
-static constexpr dart::compiler::target::word Page_survivor_end_offset = 0x20;
-static constexpr dart::compiler::target::word
-    CallSiteData_arguments_descriptor_offset = 0x8;
-static constexpr dart::compiler::target::word ICData_NumArgsTestedMask = 0x3;
-static constexpr dart::compiler::target::word ICData_NumArgsTestedShift = 0x0;
-static constexpr dart::compiler::target::word ICData_entries_offset = 0xc;
-static constexpr dart::compiler::target::word ICData_owner_offset = 0x14;
-static constexpr dart::compiler::target::word ICData_state_bits_offset = 0x1c;
-static constexpr dart::compiler::target::word Instance_first_field_offset = 0x4;
-static constexpr dart::compiler::target::word Int32x4_value_offset = 0x8;
-static constexpr dart::compiler::target::word Isolate_finalizers_offset = 0xc;
-static constexpr dart::compiler::target::word IsolateGroup_object_store_offset =
-    0x10;
-static constexpr dart::compiler::target::word IsolateGroup_class_table_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    IsolateGroup_cached_class_table_table_offset = 0xc;
-static constexpr dart::compiler::target::word LinkedHashBase_data_offset = 0xc;
-static constexpr dart::compiler::target::word
-    ImmutableLinkedHashBase_data_offset = 0xc;
-static constexpr dart::compiler::target::word
-    LinkedHashBase_deleted_keys_offset = 0x14;
-static constexpr dart::compiler::target::word LinkedHashBase_hash_mask_offset =
-    0x8;
-static constexpr dart::compiler::target::word LinkedHashBase_index_offset =
-    0x18;
-static constexpr dart::compiler::target::word
-    LinkedHashBase_type_arguments_offset = 0x4;
-static constexpr dart::compiler::target::word LinkedHashBase_used_data_offset =
-    0x10;
-static constexpr dart::compiler::target::word LinkedHashBase_NextFieldOffset =
-    0x1c;
-static constexpr dart::compiler::target::word LocalHandle_ptr_offset = 0x0;
-static constexpr dart::compiler::target::word
-    MarkingStackBlock_pointers_offset = 0x8;
-static constexpr dart::compiler::target::word MarkingStackBlock_top_offset =
-    0x4;
-static constexpr dart::compiler::target::word MegamorphicCache_buckets_offset =
-    0xc;
-static constexpr dart::compiler::target::word MegamorphicCache_mask_offset =
-    0x10;
-static constexpr dart::compiler::target::word Mint_value_offset = 0x8;
-static constexpr dart::compiler::target::word NativeArguments_argc_tag_offset =
-    0x4;
-static constexpr dart::compiler::target::word NativeArguments_argv_offset = 0x8;
-static constexpr dart::compiler::target::word NativeArguments_retval_offset =
-    0xc;
-static constexpr dart::compiler::target::word NativeArguments_thread_offset =
-    0x0;
-static constexpr dart::compiler::target::word Object_tags_offset = 0x0;
-static constexpr dart::compiler::target::word ObjectStore_double_type_offset =
-    0xdc;
-static constexpr dart::compiler::target::word ObjectStore_int_type_offset =
-    0xb4;
-static constexpr dart::compiler::target::word
-    ObjectStore_record_field_names_offset = 0x220;
-static constexpr dart::compiler::target::word ObjectStore_string_type_offset =
-    0xf0;
-static constexpr dart::compiler::target::word ObjectStore_type_type_offset =
-    0xa0;
-static constexpr dart::compiler::target::word
-    ObjectStore_ffi_callback_code_offset = 0x2a0;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_await_offset = 0x248;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_await_with_type_check_offset = 0x24c;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_handle_exception_offset = 0x26c;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_init_async_offset = 0x244;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_init_async_star_offset = 0x258;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_init_sync_star_offset = 0x264;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_return_async_offset = 0x250;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_return_async_not_future_offset = 0x254;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_return_async_star_offset = 0x260;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_suspend_sync_star_at_start_offset = 0x268;
-static constexpr dart::compiler::target::word
-    ObjectStore_suspend_state_yield_async_star_offset = 0x25c;
-static constexpr dart::compiler::target::word OneByteString_data_offset = 0xc;
-static constexpr dart::compiler::target::word PersistentHandle_ptr_offset = 0x0;
-static constexpr dart::compiler::target::word PointerBase_data_offset = 0x4;
-static constexpr dart::compiler::target::word Pointer_type_arguments_offset =
-    0x8;
-static constexpr dart::compiler::target::word ReceivePort_send_port_offset =
-    0x4;
-static constexpr dart::compiler::target::word ReceivePort_handler_offset = 0xc;
-static constexpr dart::compiler::target::word Record_shape_offset = 0x4;
-static constexpr dart::compiler::target::word
-    SingleTargetCache_entry_point_offset = 0x8;
-static constexpr dart::compiler::target::word
-    SingleTargetCache_lower_limit_offset = 0xc;
-static constexpr dart::compiler::target::word SingleTargetCache_target_offset =
-    0x4;
-static constexpr dart::compiler::target::word
-    SingleTargetCache_upper_limit_offset = 0x10;
-static constexpr dart::compiler::target::word StoreBufferBlock_pointers_offset =
-    0x8;
-static constexpr dart::compiler::target::word StoreBufferBlock_top_offset = 0x4;
-static constexpr dart::compiler::target::word StreamInfo_enabled_offset = 0x4;
-static constexpr dart::compiler::target::word String_hash_offset = 0x4;
-static constexpr dart::compiler::target::word String_length_offset = 0x8;
-static constexpr dart::compiler::target::word SubtypeTestCache_cache_offset =
-    0x4;
-static constexpr dart::compiler::target::word
-    SubtypeTestCache_num_inputs_offset = 0x8;
-static constexpr dart::compiler::target::word SuspendState_FrameSizeGrowthGap =
-    0x2;
-static constexpr dart::compiler::target::word
-    SuspendState_error_callback_offset = 0x18;
-static constexpr dart::compiler::target::word SuspendState_frame_size_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    SuspendState_function_data_offset = 0x10;
-static constexpr dart::compiler::target::word SuspendState_payload_offset =
-    0x1c;
-static constexpr dart::compiler::target::word SuspendState_pc_offset = 0xc;
-static constexpr dart::compiler::target::word
-    SuspendState_then_callback_offset = 0x14;
-static constexpr dart::compiler::target::word
-    Thread_AllocateArray_entry_point_offset = 0x174;
-static constexpr dart::compiler::target::word
-    Thread_DeoptimizeCopyFrame_entry_point_offset = 0x374;
-static constexpr dart::compiler::target::word Thread_active_exception_offset =
-    0x354;
-static constexpr dart::compiler::target::word Thread_active_stacktrace_offset =
-    0x358;
-static constexpr dart::compiler::target::word
-    Thread_array_write_barrier_entry_point_offset = 0x100;
-static constexpr dart::compiler::target::word
-    Thread_allocate_mint_with_fpu_regs_entry_point_offset = 0x108;
-static constexpr dart::compiler::target::word
-    Thread_allocate_mint_with_fpu_regs_stub_offset = 0xa8;
-static constexpr dart::compiler::target::word
-    Thread_allocate_mint_without_fpu_regs_entry_point_offset = 0x10c;
-static constexpr dart::compiler::target::word
-    Thread_allocate_mint_without_fpu_regs_stub_offset = 0xac;
-static constexpr dart::compiler::target::word
-    Thread_allocate_object_entry_point_offset = 0x110;
-static constexpr dart::compiler::target::word
-    Thread_allocate_object_parameterized_entry_point_offset = 0x114;
-static constexpr dart::compiler::target::word
-    Thread_allocate_object_slow_entry_point_offset = 0x118;
-static constexpr dart::compiler::target::word Thread_api_top_scope_offset =
-    0x434;
-static constexpr dart::compiler::target::word
-    Thread_async_exception_handler_stub_offset = 0xb0;
-static constexpr dart::compiler::target::word
-    Thread_auto_scope_native_wrapper_entry_point_offset = 0x14c;
-static constexpr dart::compiler::target::word Thread_bool_false_offset = 0x4c;
-static constexpr dart::compiler::target::word Thread_bool_true_offset = 0x48;
-static constexpr dart::compiler::target::word
-    Thread_bootstrap_native_wrapper_entry_point_offset = 0x144;
-static constexpr dart::compiler::target::word
-    Thread_call_to_runtime_entry_point_offset = 0x104;
-static constexpr dart::compiler::target::word
-    Thread_call_to_runtime_stub_offset = 0x6c;
-static constexpr dart::compiler::target::word Thread_dart_stream_offset = 0x474;
-static constexpr dart::compiler::target::word
-    Thread_dispatch_table_array_offset = 0x34;
-static constexpr dart::compiler::target::word
-    Thread_double_truncate_round_supported_offset = 0x438;
-static constexpr dart::compiler::target::word
-    Thread_service_extension_stream_offset = 0x478;
-static constexpr dart::compiler::target::word Thread_thread_locals_offset =
-    0x47c;
-static constexpr dart::compiler::target::word Thread_optimize_entry_offset =
-    0x12c;
-static constexpr dart::compiler::target::word Thread_optimize_stub_offset =
-    0xd8;
-static constexpr dart::compiler::target::word Thread_deoptimize_entry_offset =
-    0x130;
-static constexpr dart::compiler::target::word Thread_deoptimize_stub_offset =
-    0xdc;
-static constexpr dart::compiler::target::word Thread_double_abs_address_offset =
-    0x160;
-static constexpr dart::compiler::target::word
-    Thread_double_negate_address_offset = 0x15c;
-static constexpr dart::compiler::target::word Thread_end_offset = 0x30;
-static constexpr dart::compiler::target::word
-    Thread_enter_safepoint_stub_offset = 0xf0;
-static constexpr dart::compiler::target::word Thread_execution_state_offset =
-    0x368;
-static constexpr dart::compiler::target::word
-    Thread_exit_safepoint_stub_offset = 0xf4;
-static constexpr dart::compiler::target::word
-    Thread_call_native_through_safepoint_stub_offset = 0xf8;
-static constexpr dart::compiler::target::word
-    Thread_call_native_through_safepoint_entry_point_offset = 0x134;
-static constexpr dart::compiler::target::word
-    Thread_fix_allocation_stub_code_offset = 0x60;
-static constexpr dart::compiler::target::word
-    Thread_fix_callers_target_code_offset = 0x5c;
-static constexpr dart::compiler::target::word
-    Thread_float_absolute_address_offset = 0x16c;
-static constexpr dart::compiler::target::word
-    Thread_float_negate_address_offset = 0x168;
-static constexpr dart::compiler::target::word Thread_float_not_address_offset =
-    0x164;
-static constexpr dart::compiler::target::word
-    Thread_float_zerow_address_offset = 0x170;
-static constexpr dart::compiler::target::word Thread_global_object_pool_offset =
-    0x35c;
-static constexpr dart::compiler::target::word
-    Thread_interpret_call_entry_point_offset = 0x150;
-static constexpr dart::compiler::target::word
-    Thread_invoke_dart_code_from_bytecode_stub_offset = 0x68;
-static constexpr dart::compiler::target::word
-    Thread_invoke_dart_code_stub_offset = 0x64;
-static constexpr dart::compiler::target::word Thread_exit_through_ffi_offset =
-    0x370;
-static constexpr dart::compiler::target::word Thread_isolate_offset = 0x32c;
-static constexpr dart::compiler::target::word Thread_isolate_group_offset =
-    0x330;
-static constexpr dart::compiler::target::word Thread_field_table_values_offset =
-    0x38;
-static constexpr dart::compiler::target::word
-    Thread_lazy_deopt_from_return_stub_offset = 0xe0;
-static constexpr dart::compiler::target::word
-    Thread_lazy_deopt_from_throw_stub_offset = 0xe4;
-static constexpr dart::compiler::target::word
-    Thread_lazy_specialize_type_test_stub_offset = 0xec;
-static constexpr dart::compiler::target::word
-    Thread_old_marking_stack_block_offset = 0x344;
-static constexpr dart::compiler::target::word
-    Thread_new_marking_stack_block_offset = 0x348;
-static constexpr dart::compiler::target::word
-    Thread_megamorphic_call_checked_entry_offset = 0x124;
-static constexpr dart::compiler::target::word
-    Thread_switchable_call_miss_entry_offset = 0x128;
-static constexpr dart::compiler::target::word
-    Thread_switchable_call_miss_stub_offset = 0xcc;
-static constexpr dart::compiler::target::word
-    Thread_no_scope_native_wrapper_entry_point_offset = 0x148;
-static constexpr dart::compiler::target::word
-    Thread_late_initialization_error_shared_with_fpu_regs_stub_offset = 0x74;
-static constexpr dart::compiler::target::word
-    Thread_late_initialization_error_shared_without_fpu_regs_stub_offset = 0x70;
-static constexpr dart::compiler::target::word
-    Thread_null_error_shared_with_fpu_regs_stub_offset = 0x7c;
-static constexpr dart::compiler::target::word
-    Thread_null_error_shared_without_fpu_regs_stub_offset = 0x78;
-static constexpr dart::compiler::target::word
-    Thread_null_arg_error_shared_with_fpu_regs_stub_offset = 0x84;
-static constexpr dart::compiler::target::word
-    Thread_null_arg_error_shared_without_fpu_regs_stub_offset = 0x80;
-static constexpr dart::compiler::target::word
-    Thread_null_cast_error_shared_with_fpu_regs_stub_offset = 0x8c;
-static constexpr dart::compiler::target::word
-    Thread_null_cast_error_shared_without_fpu_regs_stub_offset = 0x88;
-static constexpr dart::compiler::target::word
-    Thread_range_error_shared_with_fpu_regs_stub_offset = 0x94;
-static constexpr dart::compiler::target::word
-    Thread_range_error_shared_without_fpu_regs_stub_offset = 0x90;
-static constexpr dart::compiler::target::word
-    Thread_write_error_shared_with_fpu_regs_stub_offset = 0x9c;
-static constexpr dart::compiler::target::word
-    Thread_write_error_shared_without_fpu_regs_stub_offset = 0x98;
-static constexpr dart::compiler::target::word
-    Thread_field_access_error_shared_with_fpu_regs_stub_offset = 0xa4;
-static constexpr dart::compiler::target::word
-    Thread_field_access_error_shared_without_fpu_regs_stub_offset = 0xa0;
-static constexpr dart::compiler::target::word Thread_resume_stub_offset = 0xb4;
-static constexpr dart::compiler::target::word
-    Thread_return_async_not_future_stub_offset = 0xbc;
-static constexpr dart::compiler::target::word
-    Thread_return_async_star_stub_offset = 0xc0;
-static constexpr dart::compiler::target::word Thread_return_async_stub_offset =
-    0xb8;
-static constexpr dart::compiler::target::word Thread_object_null_offset = 0x40;
-static constexpr dart::compiler::target::word
-    Thread_predefined_symbols_address_offset = 0x154;
-static constexpr dart::compiler::target::word
-    Thread_resume_interpreter_adjusted_entry_point_offset = 0x140;
-static constexpr dart::compiler::target::word Thread_resume_pc_offset = 0x360;
-static constexpr dart::compiler::target::word
-    Thread_saved_shadow_call_stack_offset = 0x364;
-static constexpr dart::compiler::target::word Thread_safepoint_state_offset =
-    0x36c;
-static constexpr dart::compiler::target::word
-    Thread_shared_field_table_values_offset = 0x3c;
-static constexpr dart::compiler::target::word
-    Thread_slow_type_test_stub_offset = 0xe8;
-static constexpr dart::compiler::target::word
-    Thread_slow_type_test_entry_point_offset = 0x13c;
-static constexpr dart::compiler::target::word Thread_stack_limit_offset = 0x24;
-static constexpr dart::compiler::target::word Thread_saved_stack_limit_offset =
-    0x334;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_flags_offset = 0x338;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_shared_with_fpu_regs_entry_point_offset = 0x120;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_shared_with_fpu_regs_stub_offset = 0xc8;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_shared_without_fpu_regs_entry_point_offset = 0x11c;
-static constexpr dart::compiler::target::word
-    Thread_stack_overflow_shared_without_fpu_regs_stub_offset = 0xc4;
-static constexpr dart::compiler::target::word Thread_store_buffer_block_offset =
-    0x340;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_await_entry_point_offset = 0x304;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_await_with_type_check_entry_point_offset = 0x308;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_init_async_entry_point_offset = 0x300;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_return_async_entry_point_offset = 0x30c;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_return_async_not_future_entry_point_offset = 0x310;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_init_async_star_entry_point_offset = 0x314;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_yield_async_star_entry_point_offset = 0x318;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_return_async_star_entry_point_offset = 0x31c;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_init_sync_star_entry_point_offset = 0x320;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_suspend_sync_star_at_start_entry_point_offset = 0x324;
-static constexpr dart::compiler::target::word
-    Thread_suspend_state_handle_exception_entry_point_offset = 0x328;
-static constexpr dart::compiler::target::word
-    Thread_top_exit_frame_info_offset = 0x33c;
-static constexpr dart::compiler::target::word Thread_top_offset = 0x2c;
-static constexpr dart::compiler::target::word Thread_top_resource_offset = 0x10;
-static constexpr dart::compiler::target::word
-    Thread_unboxed_runtime_arg_offset = 0x440;
-static constexpr dart::compiler::target::word Thread_vm_tag_offset = 0x350;
-static constexpr dart::compiler::target::word
-    Thread_write_barrier_entry_point_offset = 0xfc;
-static constexpr dart::compiler::target::word Thread_write_barrier_mask_offset =
-    0x28;
-static constexpr dart::compiler::target::word Thread_next_task_id_offset =
-    0x450;
-static constexpr dart::compiler::target::word Thread_random_offset = 0x458;
-static constexpr dart::compiler::target::word
-    Thread_jump_to_frame_entry_point_offset = 0x138;
-static constexpr dart::compiler::target::word Thread_tsan_utils_offset = 0x460;
-static constexpr dart::compiler::target::word Thread_current_tag_offset = 0x46c;
-static constexpr dart::compiler::target::word Thread_default_tag_offset = 0x470;
-static constexpr dart::compiler::target::word Thread_user_tag_offset = 0x468;
-static constexpr dart::compiler::target::word TsanUtils_setjmp_function_offset =
-    0x0;
-static constexpr dart::compiler::target::word TsanUtils_setjmp_buffer_offset =
-    0x4;
-static constexpr dart::compiler::target::word TsanUtils_exception_pc_offset =
-    0x8;
-static constexpr dart::compiler::target::word TsanUtils_exception_sp_offset =
-    0xc;
-static constexpr dart::compiler::target::word TsanUtils_exception_fp_offset =
-    0x10;
-static constexpr dart::compiler::target::word TimelineStream_enabled_offset =
-    0x8;
-static constexpr dart::compiler::target::word TwoByteString_data_offset = 0xc;
-static constexpr dart::compiler::target::word Type_arguments_offset = 0x14;
-static constexpr dart::compiler::target::word Finalizer_type_arguments_offset =
-    0x18;
-static constexpr dart::compiler::target::word Finalizer_callback_offset = 0x14;
-static constexpr dart::compiler::target::word FinalizerBase_all_entries_offset =
-    0xc;
-static constexpr dart::compiler::target::word FinalizerBase_detachments_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    FinalizerBase_entries_collected_offset = 0x10;
-static constexpr dart::compiler::target::word FinalizerBase_isolate_offset =
-    0x4;
-static constexpr dart::compiler::target::word FinalizerEntry_detach_offset =
-    0x8;
-static constexpr dart::compiler::target::word
-    FinalizerEntry_external_size_offset = 0x1c;
-static constexpr dart::compiler::target::word FinalizerEntry_finalizer_offset =
-    0x10;
-static constexpr dart::compiler::target::word FinalizerEntry_next_offset = 0x14;
-static constexpr dart::compiler::target::word FinalizerEntry_token_offset = 0xc;
-static constexpr dart::compiler::target::word FinalizerEntry_value_offset = 0x4;
-static constexpr dart::compiler::target::word NativeFinalizer_callback_offset =
-    0x14;
-static constexpr dart::compiler::target::word
-    FunctionType_named_parameter_names_offset = 0x20;
-static constexpr dart::compiler::target::word
-    FunctionType_packed_parameter_counts_offset = 0x24;
-static constexpr dart::compiler::target::word
-    FunctionType_packed_type_parameter_counts_offset = 0x28;
-static constexpr dart::compiler::target::word
-    FunctionType_parameter_types_offset = 0x1c;
-static constexpr dart::compiler::target::word
-    FunctionType_type_parameters_offset = 0x14;
-static constexpr dart::compiler::target::word TypeParameter_index_offset = 0x1a;
-static constexpr dart::compiler::target::word TypeArguments_hash_offset = 0xc;
-static constexpr dart::compiler::target::word
-    TypeArguments_instantiations_offset = 0x4;
-static constexpr dart::compiler::target::word TypeArguments_length_offset = 0x8;
-static constexpr dart::compiler::target::word TypeArguments_nullability_offset =
-    0x10;
-static constexpr dart::compiler::target::word TypeArguments_types_offset = 0x14;
-static constexpr dart::compiler::target::word TypeParameters_names_offset = 0x4;
-static constexpr dart::compiler::target::word TypeParameters_flags_offset = 0x8;
-static constexpr dart::compiler::target::word TypeParameters_bounds_offset =
-    0xc;
-static constexpr dart::compiler::target::word TypeParameters_defaults_offset =
-    0x10;
-static constexpr dart::compiler::target::word TypedDataBase_length_offset = 0x8;
-static constexpr dart::compiler::target::word TypedDataView_typed_data_offset =
-    0xc;
-static constexpr dart::compiler::target::word
-    TypedDataView_offset_in_bytes_offset = 0x10;
-static constexpr dart::compiler::target::word TypedData_payload_offset = 0xc;
-static constexpr dart::compiler::target::word
-    UnhandledException_exception_offset = 0x4;
-static constexpr dart::compiler::target::word
-    UnhandledException_stacktrace_offset = 0x8;
-static constexpr dart::compiler::target::word UserTag_tag_offset = 0x8;
-static constexpr dart::compiler::target::word
-    MonomorphicSmiableCall_expected_cid_offset = 0x4;
-static constexpr dart::compiler::target::word
-    MonomorphicSmiableCall_entrypoint_offset = 0x8;
-static constexpr dart::compiler::target::word WeakProperty_key_offset = 0x4;
-static constexpr dart::compiler::target::word WeakProperty_value_offset = 0x8;
-static constexpr dart::compiler::target::word WeakReference_target_offset = 0x4;
-static constexpr dart::compiler::target::word
-    WeakReference_type_arguments_offset = 0x8;
-static constexpr dart::compiler::target::word Code_entry_point_offset[] = {
-    0x4, 0xc, 0x8, 0x10};
-static constexpr dart::compiler::target::word
-    Thread_write_barrier_wrappers_thread_offset[] = {
-        0x2ec, 0x2f0, 0x2f4, 0x2f8, -1, -1, -1, 0x2fc};
-static constexpr dart::compiler::target::word AbstractType_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word ApiError_InstanceSize = 0x8;
-static constexpr dart::compiler::target::word Array_header_size = 0xc;
-static constexpr dart::compiler::target::word Bool_InstanceSize = 0x8;
-static constexpr dart::compiler::target::word Bytecode_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word CallbackContext_InstanceSize =
-    0x48;
-static constexpr dart::compiler::target::word CallbackMetadata_InstanceSize =
-    0x1c;
-static constexpr dart::compiler::target::word Capability_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word Class_InstanceSize = 0x80;
-static constexpr dart::compiler::target::word ClosureData_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word CodeSourceMap_HeaderSize = 0x8;
-static constexpr dart::compiler::target::word
-    CompressedStackMaps_ObjectHeaderSize = 0x4;
-static constexpr dart::compiler::target::word
-    CompressedStackMaps_PayloadHeaderSize = 0x4;
-static constexpr dart::compiler::target::word Context_header_size = 0xc;
-static constexpr dart::compiler::target::word Double_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word DynamicLibrary_InstanceSize =
-    0x14;
-static constexpr dart::compiler::target::word ExternalTypedData_InstanceSize =
-    0xc;
-static constexpr dart::compiler::target::word FfiTrampolineData_InstanceSize =
-    0x1c;
-static constexpr dart::compiler::target::word Field_InstanceSize = 0x44;
-static constexpr dart::compiler::target::word Finalizer_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word FinalizerEntry_InstanceSize =
-    0x20;
-static constexpr dart::compiler::target::word NativeFinalizer_InstanceSize =
-    0x18;
-static constexpr dart::compiler::target::word Float32x4_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Float64x2_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Function_InstanceSize = 0x58;
-static constexpr dart::compiler::target::word FunctionType_InstanceSize = 0x2c;
-static constexpr dart::compiler::target::word FutureOr_InstanceSize = 0x8;
-static constexpr dart::compiler::target::word GrowableObjectArray_InstanceSize =
-    0x10;
-static constexpr dart::compiler::target::word ICData_InstanceSize = 0x20;
-static constexpr dart::compiler::target::word Instance_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word Instructions_UnalignedHeaderSize =
-    0x8;
-static constexpr dart::compiler::target::word
-    InstructionsSection_UnalignedHeaderSize = 0x14;
-static constexpr dart::compiler::target::word InstructionsSection_HeaderSize =
-    0x20;
-static constexpr dart::compiler::target::word InstructionsTable_InstanceSize =
-    0x18;
-static constexpr dart::compiler::target::word Int32x4_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Integer_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
-    0x30;
-static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x50;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
-    0x1c;
-static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word MegamorphicCache_InstanceSize =
-    0x18;
-static constexpr dart::compiler::target::word Mint_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
-    0x8;
-static constexpr dart::compiler::target::word
-    MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x10;
-static constexpr dart::compiler::target::word Number_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word Object_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word PatchClass_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word PcDescriptors_HeaderSize = 0x8;
-static constexpr dart::compiler::target::word Pointer_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word ReceivePort_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word RecordType_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word RegExp_InstanceSize = 0x2c;
-static constexpr dart::compiler::target::word Script_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word SendPort_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Sentinel_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word SingleTargetCache_InstanceSize =
-    0x14;
-static constexpr dart::compiler::target::word StackTrace_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word SuspendState_HeaderSize = 0x1c;
-static constexpr dart::compiler::target::word String_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word SubtypeTestCache_InstanceSize =
-    0x10;
-static constexpr dart::compiler::target::word LoadingUnit_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word
-    TransferableTypedData_InstanceSize = 0x4;
-static constexpr dart::compiler::target::word Type_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word TypeParameter_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word TypeParameters_InstanceSize =
-    0x14;
-static constexpr dart::compiler::target::word TypedData_HeaderSize = 0xc;
-static constexpr dart::compiler::target::word TypedDataBase_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word TypedDataView_InstanceSize = 0x14;
-static constexpr dart::compiler::target::word UnhandledException_InstanceSize =
-    0xc;
-static constexpr dart::compiler::target::word UnlinkedCall_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word UnwindError_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word UserTag_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word WeakProperty_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word WeakReference_InstanceSize = 0x10;
-static constexpr dart::compiler::target::word
-    WeakSerializationReference_InstanceSize = 0xc;
-#endif  // defined(PRODUCT) &&
-        // defined(TARGET_ARCH_IA32) &&
         // !defined(DART_COMPRESSED_POINTERS)
 
 #if defined(PRODUCT) && defined(TARGET_ARCH_ARM64) &&                          \
@@ -10288,7 +8490,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -10343,6 +8545,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -11074,8 +9280,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x60;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x98;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x28;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x88;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x38;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -11086,7 +9293,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -11214,7 +9420,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -11269,6 +9475,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -11996,8 +10206,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x20;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x68;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x18;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x60;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x20;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x20;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -12008,7 +10219,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x18;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -12136,7 +10346,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -12191,6 +10401,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -12920,8 +11134,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x20;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x68;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x18;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x60;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x20;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x20;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -12932,7 +11147,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x18;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -13059,7 +11273,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -13114,6 +11328,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -13835,8 +12053,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x4;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x30;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x1c;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x50;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x14;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x48;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x1c;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x1c;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x4;
@@ -13847,7 +12066,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x8;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x14;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x10;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x4;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x4;
@@ -13977,7 +12195,7 @@ static constexpr dart::compiler::target::word Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word Class_kIsIsolateUnsendableBitPos =
     0x12;
 static constexpr dart::compiler::target::word Class_kIsDeeplyImmutableBitPos =
-    0x14;
+    0x13;
 static constexpr dart::compiler::target::word Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word Field_kFinalBitPos = 0x2;
@@ -14032,6 +12250,10 @@ static constexpr dart::compiler::target::word
     Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word LibraryDependency_kExportBitPos =
+    0x0;
+static constexpr dart::compiler::target::word
+    LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word NativeArguments_kArgcBitsSize =
@@ -14762,8 +12984,9 @@ static constexpr dart::compiler::target::word Integer_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word KernelProgramInfo_InstanceSize =
     0x60;
 static constexpr dart::compiler::target::word LanguageError_InstanceSize = 0x30;
-static constexpr dart::compiler::target::word Library_InstanceSize = 0x98;
-static constexpr dart::compiler::target::word LibraryPrefix_InstanceSize = 0x28;
+static constexpr dart::compiler::target::word Library_InstanceSize = 0x88;
+static constexpr dart::compiler::target::word LibraryDependency_InstanceSize =
+    0x38;
 static constexpr dart::compiler::target::word LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word LocalHandle_InstanceSize = 0x8;
@@ -14774,7 +12997,6 @@ static constexpr dart::compiler::target::word MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word NativeArguments_StructSize = 0x20;
 static constexpr dart::compiler::target::word Number_InstanceSize = 0x8;
 static constexpr dart::compiler::target::word Object_InstanceSize = 0x8;
@@ -14911,7 +13133,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -14975,6 +13197,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -15770,9 +13996,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x30;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x1c;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x48;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x14;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x40;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x1c;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x1c;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -15784,7 +14010,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x8;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x14;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x10;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x4;
@@ -15935,7 +14160,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -15999,6 +14224,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -16798,9 +15027,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x60;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x30;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x88;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x28;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x78;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -16812,7 +15041,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -16868,12 +15096,6 @@ static constexpr dart::compiler::target::word
     AOT_WeakSerializationReference_InstanceSize = 0x18;
 #endif  // !defined(PRODUCT) &&
         // defined(TARGET_ARCH_X64) &&
-        // !defined(DART_COMPRESSED_POINTERS)
-
-#if !defined(PRODUCT) && defined(TARGET_ARCH_IA32) &&                          \
-    !defined(DART_COMPRESSED_POINTERS)
-#endif  // !defined(PRODUCT) &&
-        // defined(TARGET_ARCH_IA32) &&
         // !defined(DART_COMPRESSED_POINTERS)
 
 #if !defined(PRODUCT) && defined(TARGET_ARCH_ARM64) &&                         \
@@ -16970,7 +15192,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -17034,6 +15256,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -17835,9 +16061,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x60;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x30;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x88;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x28;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x78;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -17849,7 +16075,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -18001,7 +16226,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -18065,6 +16290,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -18866,9 +17095,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x20;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x58;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x18;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x50;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x20;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -18880,7 +17109,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x18;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -19032,7 +17260,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -19096,6 +17324,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -19899,9 +18131,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x20;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x58;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x18;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x50;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x20;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -19913,7 +18145,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x18;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -20065,7 +18296,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -20129,6 +18360,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -20925,9 +19160,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x30;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x1c;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x48;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x14;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x40;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x1c;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x1c;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -20939,7 +19174,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x8;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x14;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x10;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x4;
@@ -21090,7 +19324,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -21154,6 +19388,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -21954,9 +20192,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x60;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x30;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x88;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x28;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x78;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -21968,7 +20206,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -22117,7 +20354,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -22181,6 +20418,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -22970,9 +21211,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x30;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x1c;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x48;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x14;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x40;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x1c;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x1c;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -22984,7 +21225,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x8;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x14;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x10;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x4;
@@ -23132,7 +21372,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -23196,6 +21436,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -23989,9 +22233,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x60;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x30;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x88;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x28;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x78;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -24003,7 +22247,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -24059,12 +22302,6 @@ static constexpr dart::compiler::target::word
     AOT_WeakSerializationReference_InstanceSize = 0x18;
 #endif  // defined(PRODUCT) &&
         // defined(TARGET_ARCH_X64) &&
-        // !defined(DART_COMPRESSED_POINTERS)
-
-#if defined(PRODUCT) && defined(TARGET_ARCH_IA32) &&                           \
-    !defined(DART_COMPRESSED_POINTERS)
-#endif  // defined(PRODUCT) &&
-        // defined(TARGET_ARCH_IA32) &&
         // !defined(DART_COMPRESSED_POINTERS)
 
 #if defined(PRODUCT) && defined(TARGET_ARCH_ARM64) &&                          \
@@ -24158,7 +22395,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -24222,6 +22459,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -25017,9 +23258,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x60;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x30;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x88;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x28;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x78;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -25031,7 +23272,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -25180,7 +23420,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -25244,6 +23484,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -26039,9 +24283,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x20;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x58;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x18;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x50;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x20;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -26053,7 +24297,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x18;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -26202,7 +24445,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -26266,6 +24509,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -27063,9 +25310,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x20;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x58;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x18;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x50;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x20;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -27077,7 +25324,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x18;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;
@@ -27226,7 +25472,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -27290,6 +25536,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x4;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -28080,9 +26330,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x30;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x1c;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x48;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x14;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x40;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x1c;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x1c;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -28094,7 +26344,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x8;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0xc;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x14;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x10;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x4;
@@ -28242,7 +26491,7 @@ static constexpr dart::compiler::target::word AOT_Class_kFinalBitPos = 0x11;
 static constexpr dart::compiler::target::word
     AOT_Class_kIsIsolateUnsendableBitPos = 0x12;
 static constexpr dart::compiler::target::word
-    AOT_Class_kIsDeeplyImmutableBitPos = 0x14;
+    AOT_Class_kIsDeeplyImmutableBitPos = 0x13;
 static constexpr dart::compiler::target::word AOT_Field_kConstBitPos = 0x0;
 static constexpr dart::compiler::target::word AOT_Field_kStaticBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_Field_kFinalBitPos = 0x2;
@@ -28306,6 +26555,10 @@ static constexpr dart::compiler::target::word
     AOT_Instructions_kBarePayloadAlignment = 0x4;
 static constexpr dart::compiler::target::word
     AOT_Instructions_kNonBarePayloadAlignment = 0x8;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kExportBitPos = 0x0;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_kDeferredBitPos = 0x1;
 static constexpr dart::compiler::target::word AOT_NativeArguments_kArgcBitsPos =
     0x0;
 static constexpr dart::compiler::target::word
@@ -29100,9 +27353,9 @@ static constexpr dart::compiler::target::word
     AOT_KernelProgramInfo_InstanceSize = 0x60;
 static constexpr dart::compiler::target::word AOT_LanguageError_InstanceSize =
     0x30;
-static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x88;
-static constexpr dart::compiler::target::word AOT_LibraryPrefix_InstanceSize =
-    0x28;
+static constexpr dart::compiler::target::word AOT_Library_InstanceSize = 0x78;
+static constexpr dart::compiler::target::word
+    AOT_LibraryDependency_InstanceSize = 0x38;
 static constexpr dart::compiler::target::word AOT_LinkedHashBase_InstanceSize =
     0x38;
 static constexpr dart::compiler::target::word AOT_LocalHandle_InstanceSize =
@@ -29114,7 +27367,6 @@ static constexpr dart::compiler::target::word AOT_MirrorReference_InstanceSize =
     0x10;
 static constexpr dart::compiler::target::word
     AOT_MonomorphicSmiableCall_InstanceSize = 0x18;
-static constexpr dart::compiler::target::word AOT_Namespace_InstanceSize = 0x28;
 static constexpr dart::compiler::target::word AOT_NativeArguments_StructSize =
     0x20;
 static constexpr dart::compiler::target::word AOT_Number_InstanceSize = 0x8;

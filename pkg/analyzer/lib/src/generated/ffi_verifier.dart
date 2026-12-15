@@ -387,7 +387,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
       _validateFieldsInCompound(node);
     }
 
-    for (var declared in node.fields) {
+    for (var declared in node.variables) {
       var declaredElement = declared.declaredFragment?.element;
       if (declaredElement != null) {
         _checkFfiNative(
@@ -1223,8 +1223,9 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
   void _validateAbiSpecificIntegerAnnotation(ClassDeclaration2Impl node) {
     if ((node.namePart.typeParameters?.length ?? 0) != 0 ||
         node.body.members.length != 1 ||
-        node.body.members.single is! ConstructorDeclaration2 ||
-        (node.body.members.single as ConstructorDeclaration2).constKeyword ==
+        node.body.members.single is! InBodyConstructorDeclaration ||
+        (node.body.members.single as InBodyConstructorDeclaration)
+                .constKeyword ==
             null) {
       _diagnosticReporter.report(
         diag.abiSpecificIntegerInvalid.at(node.namePart.typeName),
@@ -1735,7 +1736,7 @@ class FfiVerifier extends RecursiveAstVisitor2<void> {
       return;
     }
 
-    var firstField = node.fields.first;
+    var firstField = node.variables.first;
     NodeList<Annotation> annotations = node.metadata;
 
     if (node.externalKeyword == null) {

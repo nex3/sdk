@@ -84,6 +84,7 @@ import '../api_prototype/language_version.dart'
     show Version, scanBytesForLanguageVersionAnnotation;
 import '../api_prototype/lowering_predicates.dart'
     show
+        isExtensionThis,
         isExtensionThisName,
         syntheticThisName,
         hasUnnamedExtensionNamePrefix,
@@ -1537,7 +1538,6 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
     originalNotReusedLibraries = new Set<DillLibraryBuilder>();
     Set<Uri> seenUris = new Set<Uri>();
     for (DillLibraryBuilder builder in reusedResult.notReusedLibraries) {
-      if (builder.isPart) continue;
       if (rebuildBodies!.contains(builder)) continue;
       if (!seenUris.add(builder.importUri)) continue;
       reusedResult.reusedLibraries.add(builder);
@@ -2226,12 +2226,8 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
             conditionalImportSupported:
                 libraryBuilder.conditionalImportSupported,
             importability: libraryBuilder.importability,
-            forPatchLibrary: false,
-            readAsPart: false,
-            referenceIsPartOwner: null,
+            readKind: .entryPoint,
             packageUri: null,
-            augmentationRoot: null,
-            isAugmenting: false,
             indexedLibrary: null,
             mayImplementRestrictedTypes: false,
           );
@@ -2284,12 +2280,8 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
         parentExtensionScope: debugCompilationUnit.extensionScope,
         conditionalImportSupported: libraryBuilder.conditionalImportSupported,
         importability: libraryBuilder.importability,
-        forPatchLibrary: false,
-        readAsPart: false,
-        referenceIsPartOwner: null,
+        readKind: .entryPoint,
         packageUri: null,
-        augmentationRoot: null,
-        isAugmenting: false,
         indexedLibrary: null,
         mayImplementRestrictedTypes: false,
       );
@@ -2663,6 +2655,12 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
           // An (super) initializing formal parameter of a constructor
           // should not shadow the field it was used to initialize,
           // so we'll ignore it.
+        } else if (isExtensionThis(def.value)) {
+          // The synthetic `#this` parameter of an extension instance member
+          // can't be referred to by name (and so can't shadow anything), so
+          // there's no need for a placeholder. (And a placeholder would be a
+          // non-lowered variable named `#this`, which other code doesn't
+          // expect.)
         } else {
           // Non-const variable we should know about but wasn't told
           // about. Maybe the variable was optimized out? Maybe it wasn't
@@ -2920,7 +2918,6 @@ class IncrementalCompiler implements IncrementalKernelGenerator {
     // Builders contain mappings from part uri to builder, meaning the same
     // builder can exist multiple times in the values list.
     for (DillLibraryBuilder builder in builders.values) {
-      if (builder.isPart) continue;
       if (!seenUris.add(builder.importUri)) continue;
       reusedLibraries.add(builder);
     }

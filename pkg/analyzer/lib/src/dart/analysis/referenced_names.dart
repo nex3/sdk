@@ -84,7 +84,7 @@ class _LocalNameScope {
     scope.addTypeParameters(node.namePart.typeParameters);
     for (var member in node.body.members) {
       if (member is FieldsDeclarationImpl) {
-        for (var field in member.fields) {
+        for (var field in member.variables) {
           scope.add(field.name);
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
@@ -102,7 +102,7 @@ class _LocalNameScope {
 
   factory forConstructor(
     _LocalNameScope enclosing,
-    ConstructorDeclaration2 node,
+    InBodyConstructorDeclaration node,
   ) {
     _LocalNameScope scope = _LocalNameScope(enclosing);
     scope.addFormalParameters(node.formalParameters);
@@ -117,7 +117,7 @@ class _LocalNameScope {
     scope.addTypeParameters(node.namePart.typeParameters);
     for (var member in node.body.members) {
       if (member is FieldsDeclarationImpl) {
-        for (var field in member.fields) {
+        for (var field in member.variables) {
           scope.add(field.name);
         }
       } else if (member is MethodDeclarationV1OriginImpl) {
@@ -354,17 +354,6 @@ class _ReferencedNamesComputer extends UnifyingAstVisitor2<void> {
   }
 
   @override
-  void visitConstructorDeclaration2(ConstructorDeclaration2 node) {
-    _LocalNameScope outerScope = localScope;
-    try {
-      localScope = _LocalNameScope.forConstructor(localScope, node);
-      super.visitConstructorDeclaration2(node);
-    } finally {
-      localScope = outerScope;
-    }
-  }
-
-  @override
   void visitConstructorSelector(ConstructorSelector node) {
     names.add(node.name2.lexeme);
   }
@@ -441,6 +430,17 @@ class _ReferencedNamesComputer extends UnifyingAstVisitor2<void> {
   void visitImportPrefixedNameExpression(ImportPrefixedNameExpression node) {
     names.add(node.name.lexeme);
     super.visitImportPrefixedNameExpression(node);
+  }
+
+  @override
+  void visitInBodyConstructorDeclaration(InBodyConstructorDeclaration node) {
+    _LocalNameScope outerScope = localScope;
+    try {
+      localScope = _LocalNameScope.forConstructor(localScope, node);
+      super.visitInBodyConstructorDeclaration(node);
+    } finally {
+      localScope = outerScope;
+    }
   }
 
   @override

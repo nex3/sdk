@@ -706,9 +706,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   name: named
   formalParameters: FormalParameterList
@@ -739,9 +739,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   factoryKeyword: factory
   name: named
@@ -778,9 +778,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -809,9 +809,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   factoryKeyword: factory
   formalParameters: FormalParameterList
@@ -846,9 +846,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   name: named
   formalParameters: FormalParameterList
@@ -875,9 +875,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   newKeyword: new
   name: named
@@ -906,9 +906,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   newKeyword: new
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -933,9 +933,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   newKeyword: new
   formalParameters: FormalParameterList
@@ -962,9 +962,9 @@ augment enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   augmentKeyword: augment
   factoryKeyword: factory
   typeName: E
@@ -998,9 +998,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: E
   period: .
@@ -1036,9 +1036,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: E
   formalParameters: FormalParameterList
@@ -1070,9 +1070,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: E
   period: .
   name: named
@@ -1102,9 +1102,9 @@ enum E {
 }
 ''');
 
-    var node = parseResult.findNode.singleConstructorDeclaration;
+    var node = parseResult.findNode.singleInBodyConstructorDeclaration;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: E
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1267,7 +1267,7 @@ EnumDeclaration2
         augmentKeyword: augment
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -1321,7 +1321,7 @@ EnumDeclaration2
         staticKeyword: static
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -1377,7 +1377,7 @@ EnumDeclaration2
         constFinalOrVarKeyword: final
         type: NamedType
           name: int
-        fields
+        variables
           Field
             name: x
             equals: =
@@ -1429,7 +1429,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: x
   semicolon: ;

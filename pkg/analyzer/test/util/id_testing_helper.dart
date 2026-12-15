@@ -261,12 +261,12 @@ class AnalyzerCompiledData<T> extends CompiledData<T> {
               declaration.namePart.typeName.lexeme == className) {
             if (declaration.body case BlockInstanceDeclarationBody body) {
               for (var member in body.members) {
-                if (member is ConstructorDeclaration2) {
+                if (member is InBodyConstructorDeclaration) {
                   if (member.name!.lexeme == name) {
                     return member.offset;
                   }
                 } else if (member is FieldsDeclaration) {
-                  for (var variable in member.fields) {
+                  for (var variable in member.variables) {
                     if (variable.name.lexeme == name) {
                       return variable.offset;
                     }

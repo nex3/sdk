@@ -563,7 +563,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
   }
 
   void _bindConstructorDeclaration(
-    ConstructorDeclaration2Impl node,
+    InBodyConstructorDeclarationImpl node,
     ConstructorFragmentImpl fragment,
   ) {
     node.declaredFragment = fragment;
@@ -696,7 +696,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
     node.declaredFragment = fragment;
     _setOrCreateMetadataElements(fragment, declaration.metadata);
 
-    var offset = node == declaration.fields.first
+    var offset = node == declaration.variables.first
         ? declaration.offset
         : node.offset;
     fragment.setCodeRange(offset, node.end - offset);
@@ -795,7 +795,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
   ) {
     for (var member in members) {
       switch (member) {
-        case ConstructorDeclaration2Impl():
+        case InBodyConstructorDeclarationImpl():
           _bindConstructorDeclaration(member, fragments.nextConstructor());
         case GetterDeclarationImpl():
           var fragment = fragments.nextGetter();
@@ -816,7 +816,7 @@ class ElementBindingVisitor extends RecursiveAstVisitor2<void> {
         case FieldsDeclarationImpl():
           member.documentationComment?.accept2(this);
           member.type?.accept2(this);
-          for (var field in member.fields) {
+          for (var field in member.variables) {
             _bindField(field, fragments.nextField(), member);
           }
         case PrimaryConstructorBody2Impl():

@@ -813,7 +813,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: Foo
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1728,7 +1728,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   documentationComment: Comment
     tokens
       /// Doc
@@ -1760,7 +1760,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -1835,7 +1835,7 @@ FieldsDeclaration
   covariantKeyword: covariant
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -1874,7 +1874,7 @@ FieldsDeclaration
                 name: N
             rightBracket: >
       rightBracket: >
-  fields
+  variables
     Field
       name: _allComponents
       equals: =
@@ -1976,7 +1976,7 @@ FieldsDeclaration
           type: NamedType
             name: String
       rightParenthesis: )
-  fields
+  variables
     Field
       name: v
   semicolon: ;
@@ -2026,7 +2026,7 @@ FieldsDeclaration
           type: NamedType
             name: String
       rightParenthesis: )
-  fields
+  variables
     Field
       name: v
   semicolon: ;
@@ -2064,7 +2064,7 @@ FieldsDeclaration
       name: p
       period: .
     name: A
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -2092,7 +2092,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: get
   semicolon: ;
@@ -2116,7 +2116,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: operator
   semicolon: ;
@@ -2140,7 +2140,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: operator
       equals: =
@@ -2176,7 +2176,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: set
   semicolon: ;
@@ -2202,7 +2202,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: for
   semicolon: ;
@@ -2228,7 +2228,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: <empty> <synthetic>
   semicolon: ;
@@ -2254,7 +2254,7 @@ class C {
     assertParsedNodeText(node, r'''
 FieldsDeclaration
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: <empty> <synthetic>
   semicolon: ;
@@ -2280,7 +2280,7 @@ FieldsDeclaration
   staticKeyword: static
   type: NamedType
     name: A
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -2311,7 +2311,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: f
       equals: =
@@ -3956,7 +3956,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   constKeyword: const
   factoryKeyword: factory
   typeName: C
@@ -4006,7 +4006,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: C
   formalParameters: FormalParameterList
@@ -4044,7 +4044,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: C
   formalParameters: FormalParameterList
@@ -4080,7 +4080,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4162,7 +4162,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   externalKeyword: external
   constKeyword: const
   factoryKeyword: factory
@@ -4194,7 +4194,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   factoryKeyword: factory
   typeName: C
   period: .
@@ -4236,7 +4236,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4310,7 +4310,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4348,7 +4348,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   period: .
   name: foo
@@ -4396,7 +4396,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             constKeyword: const
             typeName: <empty> <synthetic>
             formalParameters: FormalParameterList
@@ -4482,7 +4482,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: /
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4536,7 +4536,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4580,7 +4580,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4620,7 +4620,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4646,7 +4646,7 @@ class C {
 ''');
     var node = parseResult.findNode.singleClassMember;
     assertParsedNodeText(node, r'''
-ConstructorDeclaration2
+InBodyConstructorDeclaration
   typeName: C
   formalParameters: FormalParameterList
     leftParenthesis: (
@@ -4695,8 +4695,11 @@ class C {
   C() : this.a = b;
 }
 ''');
-    var node =
-        parseResult.findNode.singleConstructorDeclaration.initializers.first;
+    var node = parseResult
+        .findNode
+        .singleInBodyConstructorDeclaration
+        .initializers
+        .first;
     assertParsedNodeText(node, r'''
 ConstructorFieldInitializer
   thisKeyword: this
@@ -4718,8 +4721,11 @@ class C {
   C() : a = b;
 }
 ''');
-    var node =
-        parseResult.findNode.singleConstructorDeclaration.initializers.first;
+    var node = parseResult
+        .findNode
+        .singleInBodyConstructorDeclaration
+        .initializers
+        .first;
     assertParsedNodeText(node, r'''
 ConstructorFieldInitializer
   fieldName2: a
@@ -4745,7 +4751,7 @@ FieldsDeclaration
   abstractKeyword: abstract
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4776,7 +4782,7 @@ FieldsDeclaration
   abstractKeyword: abstract
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4809,7 +4815,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4844,7 +4850,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4878,7 +4884,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: const
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
       equals: =
@@ -4913,7 +4919,7 @@ FieldsDeclaration
   externalKeyword: external
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4944,7 +4950,7 @@ FieldsDeclaration
   abstractKeyword: abstract
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -4977,7 +4983,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5012,7 +5018,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5045,7 +5051,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5078,7 +5084,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5107,7 +5113,7 @@ FieldsDeclaration
   lateKeyword: late
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5138,7 +5144,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: const
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
       equals: =
@@ -5174,7 +5180,7 @@ FieldsDeclaration
   constFinalOrVarKeyword: final
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5207,7 +5213,7 @@ FieldsDeclaration
   lateKeyword: late
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: x
   semicolon: ;
@@ -5235,7 +5241,7 @@ class C {
 FieldsDeclaration
   lateKeyword: late
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5261,7 +5267,7 @@ class C {
 FieldsDeclaration
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5287,7 +5293,7 @@ class C {
 FieldsDeclaration
   type: NamedType
     name: int
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5316,7 +5322,7 @@ FieldsDeclaration
   type: NamedType
     name: int
     question: ?
-  fields
+  variables
     Field
       name: i
   semicolon: ;
@@ -5347,7 +5353,7 @@ class C {
 FieldsDeclaration
   lateKeyword: late
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: f
   semicolon: ;
@@ -5450,7 +5456,7 @@ FieldsDeclaration
   staticKeyword: static
   type: NamedType
     name: T
-  fields
+  variables
     Field
       name: a
       equals: =
@@ -5504,7 +5510,7 @@ FieldsDeclaration
       /// Doc
   staticKeyword: static
   constFinalOrVarKeyword: var
-  fields
+  variables
     Field
       name: a
       equals: =

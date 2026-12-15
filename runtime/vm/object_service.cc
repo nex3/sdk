@@ -5,8 +5,8 @@
 #include "vm/canonical_tables.h"
 #include "vm/closure_functions_cache.h"
 #include "vm/compiler/assembler/disassembler.h"
-#include "vm/compiler/ffi/native_type.h"
 #include "vm/debugger.h"
+#include "vm/ffi/native_type.h"
 #include "vm/object.h"
 #include "vm/object_graph.h"
 #include "vm/object_store.h"
@@ -89,8 +89,7 @@ void Object::PrintImplementationFields(JSONStream* stream) const {
   }
 }
 
-static const char* FfiTypeDisplayName(Zone* zone,
-                                      const compiler::ffi::NativeType& type) {
+static const char* FfiTypeDisplayName(Zone* zone, const ffi::NativeType& type) {
   if (type.IsCompound()) {
     const char* name = type.AsCompound().name();
     if (name != nullptr) {
@@ -100,11 +99,10 @@ static const char* FfiTypeDisplayName(Zone* zone,
   return type.ToCString(zone, /*multi_line=*/false, /*verbose=*/false);
 }
 
-static void PrintFfiCompoundLayout(
-    Zone* zone,
-    JSONObject* layout,
-    const compiler::ffi::NativeCompoundType& compound,
-    intptr_t base_offset) {
+static void PrintFfiCompoundLayout(Zone* zone,
+                                   JSONObject* layout,
+                                   const ffi::NativeCompoundType& compound,
+                                   intptr_t base_offset) {
   // Only structs have a member offset table, the members of a union all start
   // at the union's own offset.
   const bool is_struct = compound.IsStruct();
@@ -114,7 +112,7 @@ static void PrintFfiCompoundLayout(
   {
     JSONArray fields_arr(layout, "fields");
     for (intptr_t i = 0; i < members.length(); ++i) {
-      const compiler::ffi::NativeType& field_nt = members[i].type();
+      const ffi::NativeType& field_nt = members[i].type();
       const intptr_t offset =
           base_offset +
           (is_struct ? compound.AsStruct().member_offsets()[i] : 0);
@@ -179,8 +177,8 @@ static void PrintFfiLayout(JSONObject* jsobj, const Class& cls) {
 
   const Type& cls_type = Type::Handle(zone, cls.DeclarationType());
   const char* error = nullptr;
-  const compiler::ffi::NativeType* nt =
-      compiler::ffi::NativeType::FromAbstractType(zone, cls_type, &error);
+  const ffi::NativeType* nt =
+      ffi::NativeType::FromAbstractType(zone, cls_type, &error);
   if (nt == nullptr || !nt->IsCompound()) {
     return;
   }
@@ -678,10 +676,11 @@ void Script::PrintJSONImpl(JSONStream* stream, bool ref) const {
 void Script::PrintImplementationFieldsImpl(
     const JSONArray& jsarr_fields) const {}
 
-static void PrintShowHideNamesToJSON(JSONObject* jsobj, const Namespace& ns) {
+static void PrintShowHideNamesToJSON(JSONObject* jsobj,
+                                     const LibraryDependency& dep) {
   Array& arr = Array::Handle();
   String& name = String::Handle();
-  arr ^= ns.show_names();
+  arr ^= dep.show_names();
   if (!arr.IsNull()) {
     JSONArray jsarr(jsobj, "shows");
     for (intptr_t i = 0; i < arr.Length(); ++i) {
@@ -689,7 +688,7 @@ static void PrintShowHideNamesToJSON(JSONObject* jsobj, const Namespace& ns) {
       jsarr.AddValue(name.ToCString());
     }
   }
-  arr ^= ns.hide_names();
+  arr ^= dep.hide_names();
   if (!arr.IsNull()) {
     JSONArray jsarr(jsobj, "hides");
     for (intptr_t i = 0; i < arr.Length(); ++i) {
@@ -725,66 +724,26 @@ void Library::PrintJSONImpl(JSONStream* stream, bool ref) const {
   {
     JSONArray jsarr(&jsobj, "dependencies");
 
-    Namespace& ns = Namespace::Handle();
-    Library& target = Library::Handle();
+    const Array& deps = Array::Handle(this->dependencies());
+    if (!deps.IsNull()) {
+      LibraryDependency& dep = LibraryDependency::Handle();
+      Library& target = Library::Handle();
+      String& prefix_name = String::Handle();
+      for (intptr_t i = 0, n = deps.Length(); i < n; i++) {
+        dep ^= deps.At(i);
+        if (dep.IsNull()) continue;
 
-    // Unprefixed imports.
-    Array& imports = Array::Handle(this->imports());
-    for (intptr_t i = 0; i < imports.Length(); i++) {
-      ns ^= imports.At(i);
-      if (ns.IsNull()) continue;
-
-      JSONObject jsdep(&jsarr);
-      jsdep.AddProperty("isDeferred", false);
-      jsdep.AddProperty("isExport", false);
-      jsdep.AddProperty("isImport", true);
-      target = ns.target();
-      jsdep.AddProperty("target", target);
-      PrintShowHideNamesToJSON(&jsdep, ns);
-    }
-
-    // Exports.
-    const Array& exports = Array::Handle(this->exports());
-    for (intptr_t i = 0; i < exports.Length(); i++) {
-      ns ^= exports.At(i);
-      if (ns.IsNull()) continue;
-
-      JSONObject jsdep(&jsarr);
-      jsdep.AddProperty("isDeferred", false);
-      jsdep.AddProperty("isExport", true);
-      jsdep.AddProperty("isImport", false);
-      target = ns.target();
-      jsdep.AddProperty("target", target);
-      PrintShowHideNamesToJSON(&jsdep, ns);
-    }
-
-    // Prefixed imports.
-    DictionaryIterator entries(*this);
-    Object& entry = Object::Handle();
-    LibraryPrefix& prefix = LibraryPrefix::Handle();
-    String& prefix_name = String::Handle();
-    while (entries.HasNext()) {
-      entry = entries.GetNext();
-      if (entry.IsLibraryPrefix()) {
-        prefix ^= entry.ptr();
-        imports = prefix.imports();
-        if (!imports.IsNull()) {
-          for (intptr_t i = 0; i < imports.Length(); i++) {
-            ns ^= imports.At(i);
-            if (ns.IsNull()) continue;
-
-            JSONObject jsdep(&jsarr);
-            jsdep.AddProperty("isDeferred", prefix.is_deferred_load());
-            jsdep.AddProperty("isExport", false);
-            jsdep.AddProperty("isImport", true);
-            prefix_name = prefix.name();
-            ASSERT(!prefix_name.IsNull());
-            jsdep.AddProperty("prefix", prefix_name.ToCString());
-            target = ns.target();
-            jsdep.AddProperty("target", target);
-            PrintShowHideNamesToJSON(&jsdep, ns);
-          }
+        JSONObject jsdep(&jsarr);
+        jsdep.AddProperty("isDeferred", dep.is_deferred());
+        jsdep.AddProperty("isExport", dep.is_export());
+        jsdep.AddProperty("isImport", dep.is_import());
+        prefix_name = dep.prefix_name();
+        if (!prefix_name.IsNull()) {
+          jsdep.AddProperty("prefix", prefix_name.ToCString());
         }
+        target = dep.target();
+        jsdep.AddProperty("target", target);
+        PrintShowHideNamesToJSON(&jsdep, dep);
       }
     }
   }
@@ -829,18 +788,11 @@ void Library::PrintJSONImpl(JSONStream* stream, bool ref) const {
 void Library::PrintImplementationFieldsImpl(
     const JSONArray& jsarr_fields) const {}
 
-void LibraryPrefix::PrintJSONImpl(JSONStream* stream, bool ref) const {
+void LibraryDependency::PrintJSONImpl(JSONStream* stream, bool ref) const {
   Object::PrintJSONImpl(stream, ref);
 }
 
-void LibraryPrefix::PrintImplementationFieldsImpl(
-    const JSONArray& jsarr_fields) const {}
-
-void Namespace::PrintJSONImpl(JSONStream* stream, bool ref) const {
-  Object::PrintJSONImpl(stream, ref);
-}
-
-void Namespace::PrintImplementationFieldsImpl(
+void LibraryDependency::PrintImplementationFieldsImpl(
     const JSONArray& jsarr_fields) const {}
 
 void KernelProgramInfo::PrintJSONImpl(JSONStream* stream, bool ref) const {

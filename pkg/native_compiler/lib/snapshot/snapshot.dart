@@ -12,6 +12,7 @@ import 'package:cfg/ir/global_context.dart';
 import 'package:cfg/ir/types.dart';
 import 'package:cfg/utils/misc.dart';
 import 'package:kernel/ast.dart' as ast;
+import 'package:kernel/core_types.dart' show CoreTypes;
 import 'package:kernel/src/printer.dart' as ast_printer show AstPrinter;
 import 'package:kernel/external_name.dart' show getExternalName;
 import 'package:kernel/type_algebra.dart' as ast_type_algebra;
@@ -64,6 +65,8 @@ enum PredefinedClusters {
   twoByteStrings,
   libraryRefs,
   libraries,
+  libraryDependencyRefs,
+  libraryDependencies,
   privateNames,
   qualifiedPrivateNames,
   scripts,
@@ -93,6 +96,7 @@ enum PredefinedClusters {
   maps,
   sets,
   instances, // Separate cluster for every class.
+  annotations,
   codes,
   icDatas,
   subtypeTestCaches,
@@ -119,6 +123,12 @@ enum ObjectPoolEntryKind {
   nativeFunction,
 }
 
+/// Stages of post-load processing in module snapshots.
+///
+/// This enum should match DeserializationCluster::PostLoadStage
+/// enum declared in runtime/vm/module_snapshot.cc.
+enum PostLoadStage { finalize, canonicalize }
+
 abstract base class SerializationCluster {
   /// Add [object] to the cluster and push its outgoing references.
   void trace(SnapshotSerializer serializer, Object object);
@@ -135,7 +145,7 @@ abstract base class SerializationCluster {
 
   /// Write information needed to post-process
   /// allocated objects (e.g. perform canonicalization).
-  void writePostLoad(SnapshotSerializer serializer) {}
+  void writePostLoad(SnapshotSerializer serializer, PostLoadStage stage) {}
 }
 
 class SnapshotSerializer {
@@ -232,8 +242,10 @@ class SnapshotSerializer {
     for (final cluster in clusters) {
       cluster.writeFill(this);
     }
-    for (final cluster in clusters) {
-      cluster.writePostLoad(this);
+    for (final stage in PostLoadStage.values) {
+      for (final cluster in clusters) {
+        cluster.writePostLoad(this, stage);
+      }
     }
     writeRoots();
 
@@ -292,6 +304,40 @@ class SnapshotSerializer {
     }
   }
 
+  /// Collects `@pragma` annotations of [node] for [declaration].
+  /// Returns `true` if [node] has any `@pragma` annotations.
+  bool addPragmas(Object declaration, ast.Annotatable node) {
+    if (node.annotations.isEmpty) return false;
+    final pragmaClass = GlobalContext.instance.coreTypes.pragmaClass;
+    List<ast.InstanceConstant>? pragmas;
+    for (final annotation in node.annotations) {
+      if (annotation
+          case ast.ConstantExpression(constant: ast.InstanceConstant constant)
+          when constant.classNode == pragmaClass) {
+        (pragmas ??= []).add(constant);
+      }
+    }
+    if (pragmas == null) return false;
+    final cluster = getPredefinedCluster(
+      PredefinedClusters.annotations,
+    ) as AnnotationsSerializationCluster;
+    cluster.add(
+      this,
+      declaration,
+      ast.ListConstant(const ast.DynamicType(), ast.ConstantList.from(pragmas)),
+    );
+    return true;
+  }
+
+  void markClassAllocated(ast.Class cls) {
+    if (!_declaredLibraries.contains(cls.enclosingLibrary)) {
+      final classRefCluster = getPredefinedCluster(
+        PredefinedClusters.classRefs,
+      ) as ClassRefSerializationCluster;
+      classRefCluster._allocatedClasses.add(cls);
+    }
+  }
+
   Object? preprocess(Object? obj) => switch (obj) {
     ast.Name() => Name(obj.text, obj.library),
     ast.PrimitiveConstant() when obj is! ast.DoubleConstant => obj.value,
@@ -316,6 +362,7 @@ class SnapshotSerializer {
     ast.ExtensionType() => preprocess(obj.extensionTypeErasure),
     ast.NeverType() when obj.nullability == .nullable => const ast.NullType(),
     TypeArgumentsConstant() when isAllDynamic(obj.types) => null,
+    LibraryDependencyConstant() => obj.dependency,
     WrapperConstant() => preprocess(obj.unwrap),
     _ => obj,
   };
@@ -363,6 +410,11 @@ class SnapshotSerializer {
       _declaredLibraries.contains(obj)
           ? PredefinedClusters.libraries
           : PredefinedClusters.libraryRefs,
+    ),
+    ast.LibraryDependency() => getPredefinedCluster(
+      _declaredLibraries.contains(obj.enclosingLibrary)
+          ? PredefinedClusters.libraryDependencies
+          : PredefinedClusters.libraryDependencyRefs,
     ),
     ast.Class() => getPredefinedCluster(
       _declaredLibraries.contains(obj.enclosingLibrary)
@@ -466,6 +518,8 @@ class SnapshotSerializer {
       switch (clusterId) {
         .libraryRefs => LibraryRefSerializationCluster(),
         .libraries => LibrarySerializationCluster(),
+        .libraryDependencyRefs => LibraryDependencyRefSerializationCluster(),
+        .libraryDependencies => LibraryDependencySerializationCluster(),
         .scripts => ScriptSerializationCluster(),
         .lineStarts => LineStartsSerializationCluster(),
         .classRefs => ClassRefSerializationCluster(),
@@ -506,6 +560,7 @@ class SnapshotSerializer {
         .catchEntryMoves => CatchEntryMovesSerializationCluster(),
         .compressedStackMaps => CompressedStackMapsSerializationCluster(),
         .codeSourceMap => CodeSourceMapSerializationCluster(),
+        .annotations => AnnotationsSerializationCluster(),
         .instances => throw 'Each class has a separate instance cluster',
       };
 }
@@ -574,6 +629,7 @@ final class LibraryRefSerializationCluster extends SerializationCluster {
 
 final class LibrarySerializationCluster extends SerializationCluster {
   final List<ast.Library> _objects = [];
+  final List<ast.ListConstant> _dependencies = [];
 
   @override
   void trace(SnapshotSerializer serializer, Object object) {
@@ -588,6 +644,10 @@ final class LibrarySerializationCluster extends SerializationCluster {
     for (final cls in library.classes) {
       serializer.push(cls);
     }
+    final dependencies = getListConstant(library.dependencies);
+    _dependencies.add(dependencies);
+    serializer.push(dependencies);
+    serializer.addPragmas(library, library);
   }
 
   @override
@@ -598,6 +658,111 @@ final class LibrarySerializationCluster extends SerializationCluster {
       serializer.assignRef(library);
       serializer.writeRefId(library.importUri.toString());
       serializer.writeRefId(library.name);
+    }
+  }
+
+  @override
+  void writeFill(SnapshotSerializer serializer) {
+    for (final dependencies in _dependencies) {
+      serializer.writeRefId(dependencies);
+    }
+  }
+}
+
+final class LibraryDependencyRefSerializationCluster
+    extends SerializationCluster {
+  final List<ast.LibraryDependency> _objects = [];
+
+  @override
+  void trace(SnapshotSerializer serializer, Object object) {
+    final dep = object as ast.LibraryDependency;
+    _objects.add(dep);
+    serializer.push(dep.enclosingLibrary);
+  }
+
+  @override
+  void writePreLoad(SnapshotSerializer serializer) {
+    serializer.writeUint(PredefinedClusters.libraryDependencyRefs.index);
+    serializer.writeUint(_objects.length);
+    for (final dep in _objects) {
+      serializer.assignRef(dep);
+      final library = dep.enclosingLibrary;
+      final index = library.dependencies.indexOf(dep);
+      assert(index >= 0);
+      serializer.writeRefId(library);
+      serializer.writeUint(index);
+    }
+  }
+}
+
+typedef _LibraryDependencyFields = ({
+  ast.ListConstant? showNames,
+  ast.ListConstant? hideNames,
+});
+
+final class LibraryDependencySerializationCluster extends SerializationCluster {
+  final List<ast.LibraryDependency> _objects = [];
+  final List<_LibraryDependencyFields> _fields = [];
+
+  @override
+  void trace(SnapshotSerializer serializer, Object object) {
+    final dep = object as ast.LibraryDependency;
+    _objects.add(dep);
+    final showNames = <String>[];
+    final hideNames = <String>[];
+    for (final combinator in dep.combinators) {
+      if (combinator.isShow) {
+        showNames.addAll(combinator.names);
+      } else {
+        hideNames.addAll(combinator.names);
+      }
+    }
+    final showNamesList = showNames.isNotEmpty
+        ? getListConstant(showNames)
+        : null;
+    final hideNamesList = hideNames.isNotEmpty
+        ? getListConstant(hideNames)
+        : null;
+    _fields.add((showNames: showNamesList, hideNames: hideNamesList));
+    serializer.push(dep.targetLibrary);
+    serializer.push(dep.name);
+    serializer.push(dep.enclosingLibrary);
+    serializer.push(showNamesList);
+    serializer.push(hideNamesList);
+  }
+
+  @override
+  void writePreLoad(SnapshotSerializer serializer) {
+    serializer.writeUint(PredefinedClusters.libraryDependencies.index);
+  }
+
+  @override
+  void writeAlloc(SnapshotSerializer serializer) {
+    serializer.writeUint(_objects.length);
+    for (final dep in _objects) {
+      serializer.assignRef(dep);
+    }
+  }
+
+  @override
+  void writeFill(SnapshotSerializer serializer) {
+    final vmOffsets = serializer.objectLayout.vmOffsets;
+    for (var i = 0; i < _objects.length; ++i) {
+      final dep = _objects[i];
+      final fields = _fields[i];
+      serializer.writeRefId(dep.targetLibrary);
+      serializer.writeRefId(dep.name);
+      serializer.writeRefId(dep.enclosingLibrary);
+      serializer.writeRefId(fields.showNames);
+      serializer.writeRefId(fields.hideNames);
+      final flags =
+          (dep.isExport
+              ? (1 << vmOffsets.LibraryDependency_kExportBitPos)
+              : 0) |
+          (dep.isDeferred
+              ? (1 << vmOffsets.LibraryDependency_kDeferredBitPos)
+              : 0);
+      serializer.writeUint(flags);
     }
   }
 }
@@ -718,16 +883,21 @@ extension on ast.Class {
       : Name(name, name.startsWith('_') ? enclosingLibrary : null);
   bool get isTopLevel => name == topLevelClassName;
 
+  static const _nativeFieldWrapperClassPrefix = 'NativeFieldWrapperClass';
+
+  int _getOwnNumNativeFields(ast.Library nativewrappersLibrary) =>
+      (enclosingLibrary == nativewrappersLibrary &&
+          name.startsWith(_nativeFieldWrapperClassPrefix))
+      ? int.parse(name.substring(_nativeFieldWrapperClassPrefix.length))
+      : 0;
+
   /// Returns number of native fields in instances of [this].
   /// Native fields are inherited from
   /// `dart:nativewrappers::NativeFieldWrapperClassN` classes.
   int getNumNativeFields(ast.Library nativewrappersLibrary) {
-    const prefix = 'NativeFieldWrapperClass';
     for (ast.Class? c = this; c != null; c = c.superclass) {
-      if (c.enclosingLibrary == nativewrappersLibrary &&
-          c.name.startsWith(prefix)) {
-        return int.parse(c.name.substring(prefix.length));
-      }
+      final n = c._getOwnNumNativeFields(nativewrappersLibrary);
+      if (n != 0) return n;
     }
     return 0;
   }
@@ -735,6 +905,7 @@ extension on ast.Class {
 
 final class ClassRefSerializationCluster extends SerializationCluster {
   final List<ast.Class> _objects = [];
+  final Set<ast.Class> _allocatedClasses = {};
 
   @override
   void trace(SnapshotSerializer serializer, Object object) {
@@ -752,6 +923,8 @@ final class ClassRefSerializationCluster extends SerializationCluster {
       serializer.assignRef(classNode);
       serializer.writeRefId(classNode.enclosingLibrary);
       serializer.writeRefId(classNode.mangledName);
+      final isAllocated = _allocatedClasses.contains(classNode);
+      serializer.writeUint(isAllocated ? 1 : 0);
     }
   }
 }
@@ -764,6 +937,7 @@ typedef _ClassFields = ({
   Script script,
   TypeParameters? typeParameters,
   ast.InterfaceType? superType,
+  bool hasPragma,
 });
 
 final class ClassSerializationCluster extends SerializationCluster {
@@ -772,6 +946,22 @@ final class ClassSerializationCluster extends SerializationCluster {
   int numRegularClasses = 0;
   int numTopLevelClasses = 0;
   final List<_ClassFields> _fields = [];
+  final Map<ast.Class, bool> _isIsolateUnsendableCache = {};
+
+  bool _isIsolateUnsendable(
+    ast.Class cls,
+    CoreTypes coreTypes,
+    ast.Library nativewrappersLibrary,
+  ) => _isIsolateUnsendableCache[cls] ??=
+      (cls.isIsolateUnsendable(coreTypes) ||
+      cls._getOwnNumNativeFields(nativewrappersLibrary) != 0 ||
+      cls.supers.any(
+        (supertype) => _isIsolateUnsendable(
+          supertype.classNode,
+          coreTypes,
+          nativewrappersLibrary,
+        ),
+      ));
 
   ast.Class getTopLevelClass(ast.Library library) =>
       _topLevelClasses[library] ??= ast.Class(
@@ -820,6 +1010,7 @@ final class ClassSerializationCluster extends SerializationCluster {
         ? TypeParameters.fromTypeParameters(cls.typeParameters)
         : null;
     final superType = cls.supertype?.asInterfaceType;
+    final hasPragma = serializer.addPragmas(cls, cls);
     serializer.push(name);
     serializer.push(functions);
     serializer.push(fields);
@@ -836,6 +1027,7 @@ final class ClassSerializationCluster extends SerializationCluster {
       script: script,
       typeParameters: typeParameters,
       superType: superType,
+      hasPragma: hasPragma,
     ));
   }
 
@@ -857,6 +1049,7 @@ final class ClassSerializationCluster extends SerializationCluster {
     final objectLayout = serializer.objectLayout;
     final compressedWordSize = objectLayout.compressedWordSize;
     final vmOffsets = objectLayout.vmOffsets;
+    final coreTypes = GlobalContext.instance.coreTypes;
     final nativewrappersLibrary = GlobalContext.instance.coreLibraries
         .getLibrary('dart:nativewrappers');
 
@@ -893,13 +1086,14 @@ final class ClassSerializationCluster extends SerializationCluster {
       serializer.writeInt(cls.getNumNativeFields(nativewrappersLibrary));
       serializer.writeUint(cls.fileOffset + 1);
       serializer.writeUint(cls.fileEndOffset + 1);
-      // TODO: ImplementedBit, HasPragmaBit, IsIsolateUnsendableBit, IsDeeplyImmutableBit
+      // TODO: ImplementedBit, IsDeeplyImmutableBit
       final stateBits =
           (vmOffsets.UntaggedClass_kFinalized <<
               vmOffsets.Class_kClassFinalizedBitsPos) |
           (vmOffsets.UntaggedClass_kTypeFinalized <<
               vmOffsets.Class_kClassLoadingBitsPos) |
           (1 << vmOffsets.Class_kIsLoadedBitPos) |
+          (fields.hasPragma ? (1 << vmOffsets.Class_kHasPragmaBitPos) : 0) |
           (cls.hasConstConstructor ? (1 << vmOffsets.Class_kConstBitPos) : 0) |
           (cls.isAbstract ? (1 << vmOffsets.Class_kAbstractBitPos) : 0) |
           (cls.isEnum ? (1 << vmOffsets.Class_kEnumBitPos) : 0) |
@@ -910,7 +1104,10 @@ final class ClassSerializationCluster extends SerializationCluster {
           (cls.isMixinClass ? (1 << vmOffsets.Class_kMixinClassBitPos) : 0) |
           (cls.isBase ? (1 << vmOffsets.Class_kBaseClassBitPos) : 0) |
           (cls.isInterface ? (1 << vmOffsets.Class_kInterfaceClassBitPos) : 0) |
-          (cls.isFinal ? (1 << vmOffsets.Class_kFinalBitPos) : 0);
+          (cls.isFinal ? (1 << vmOffsets.Class_kFinalBitPos) : 0) |
+          (_isIsolateUnsendable(cls, coreTypes, nativewrappersLibrary)
+              ? (1 << vmOffsets.Class_kIsIsolateUnsendableBitPos)
+              : 0);
       serializer.writeUint(stateBits);
     }
   }
@@ -952,12 +1149,16 @@ final class FieldRefSerializationCluster extends SerializationCluster {
   }
 }
 
+typedef _FieldFields = ({
+  ast.Class owner,
+  CFunction? initializerFunction,
+  Object? initialValue,
+  bool hasPragma,
+});
+
 final class FieldSerializationCluster extends SerializationCluster {
   final List<ast.Field> _objects = [];
-  final List<
-    ({ast.Class owner, CFunction? initializerFunction, Object? initialValue})
-  >
-  _fields = [];
+  final List<_FieldFields> _fields = [];
 
   @override
   void trace(SnapshotSerializer serializer, Object object) {
@@ -985,6 +1186,7 @@ final class FieldSerializationCluster extends SerializationCluster {
             };
     }
 
+    final hasPragma = serializer.addPragmas(field, field);
     serializer.push(field.name);
     serializer.push(owner);
     serializer.push(field.type);
@@ -994,6 +1196,7 @@ final class FieldSerializationCluster extends SerializationCluster {
       owner: owner,
       initializerFunction: initializerFunction,
       initialValue: initialValue,
+      hasPragma: hasPragma,
     ));
   }
 
@@ -1023,7 +1226,7 @@ final class FieldSerializationCluster extends SerializationCluster {
       serializer.writeRefId(fields.owner);
       serializer.writeRefId(field.type);
       serializer.writeRefId(fields.initializerFunction);
-      // TODO: UnboxedBit, HasPragmaBit,
+      // TODO: UnboxedBit
       final kindBits =
           (field.isConst ? (1 << vmOffsets.Field_kConstBitPos) : 0) |
           (field.isStatic ? (1 << vmOffsets.Field_kStaticBitPos) : 0) |
@@ -1031,6 +1234,7 @@ final class FieldSerializationCluster extends SerializationCluster {
           (fields.initializerFunction != null
               ? (1 << vmOffsets.Field_kHasNontrivialInitializerBitPos)
               : 0) |
+          (fields.hasPragma ? (1 << vmOffsets.Field_kHasPragmaBitPos) : 0) |
           (field.isCovariantByDeclaration
               ? (1 << vmOffsets.Field_kCovariantBitPos)
               : 0) |
@@ -1063,7 +1267,8 @@ final class FieldSerializationCluster extends SerializationCluster {
   }
 
   @override
-  void writePostLoad(SnapshotSerializer serializer) {
+  void writePostLoad(SnapshotSerializer serializer, PostLoadStage stage) {
+    if (stage != .canonicalize) return;
     for (var i = 0; i < _objects.length; i++) {
       final field = _objects[i];
       final fields = _fields[i];
@@ -1631,10 +1836,26 @@ final class FunctionSerializationCluster extends SerializationCluster {
       .Async => vmOffsets.UntaggedFunction_kAsync,
       .AsyncStar => vmOffsets.UntaggedFunction_kAsyncGen,
     };
-    // TODO: HasPragmaBit
+    final ast.Annotatable? annotatable = switch (function) {
+      LocalFunction(:final ast.FunctionDeclaration localFunction) =>
+        localFunction.variable,
+      LocalFunction() ||
+      TearOffFunction() ||
+      ImplicitFieldGetter() ||
+      ImplicitFieldSetter() ||
+      FieldInitializerFunction() ||
+      MethodExtractor() => null,
+      RegularFunction() ||
+      GenerativeConstructor() ||
+      GetterFunction() ||
+      SetterFunction() => member,
+    };
+    final hasPragma =
+        annotatable != null && serializer.addPragmas(function, annotatable);
     kindTags |=
         (kind.index << vmOffsets.Function_kKindBitsPos) |
         (modifier << vmOffsets.Function_kModifierBitsPos) |
+        (hasPragma ? (1 << vmOffsets.Function_kHasPragmaBitPos) : 0) |
         // Constructor tear-offs are static closures.
         ((member.isInstanceMember ||
                 (member is ast.Constructor && function is! TearOffFunction))
@@ -1693,7 +1914,8 @@ final class FunctionSerializationCluster extends SerializationCluster {
   }
 
   @override
-  void writePostLoad(SnapshotSerializer serializer) {
+  void writePostLoad(SnapshotSerializer serializer, PostLoadStage stage) {
+    if (stage != .finalize) return;
     for (final function in _objects) {
       if (function is LocalFunction) {
         final localFunctionId = function.localFunction.id.toInt();
@@ -2115,8 +2337,11 @@ final class InstanceSerializationCluster extends SerializationCluster {
   void trace(SnapshotSerializer serializer, Object object) {
     final obj = object as ast.InstanceConstant;
     assert(obj.classNode == _cls);
+    if (_objects.isEmpty) {
+      serializer.push(_cls);
+      serializer.markClassAllocated(_cls);
+    }
     _objects.add(obj);
-    serializer.push(_cls);
     serializer.push(_typeArguments(obj));
     for (final fieldValue in obj.fieldValues.values) {
       serializer.push(fieldValue);
@@ -2155,6 +2380,40 @@ final class InstanceSerializationCluster extends SerializationCluster {
           serializer.writeRefId(obj.fieldValues[field]!);
         }
       }
+    }
+  }
+}
+
+final class AnnotationsSerializationCluster extends SerializationCluster {
+  final List<({Object declaration, ast.ListConstant annotations})> _entries =
+      [];
+
+  void add(
+    SnapshotSerializer serializer,
+    Object declaration,
+    ast.ListConstant annotations,
+  ) {
+    _entries.add((declaration: declaration, annotations: annotations));
+    serializer.push(annotations);
+  }
+
+  @override
+  void trace(SnapshotSerializer serializer, Object object) {
+    throw 'Should not be called.';
+  }
+
+  @override
+  void writePreLoad(SnapshotSerializer serializer) {
+    serializer.writeUint(PredefinedClusters.annotations.index);
+  }
+
+  @override
+  void writePostLoad(SnapshotSerializer serializer, PostLoadStage stage) {
+    if (stage != .canonicalize) return;
+    serializer.writeUint(_entries.length);
+    for (final e in _entries) {
+      serializer.writeRefId(e.declaration);
+      serializer.writeRefId(e.annotations);
     }
   }
 }
@@ -2694,6 +2953,7 @@ final class ObjectPoolSerializationCluster extends SerializationCluster {
         switch (entry) {
           case NewObjectTags():
             serializer.push(entry.cls);
+            serializer.markClassAllocated(entry.cls);
           case StaticFieldOffset():
             serializer.push(entry.field);
           case ICDataCallEntry():

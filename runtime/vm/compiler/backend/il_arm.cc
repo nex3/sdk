@@ -14,10 +14,10 @@
 #include "vm/compiler/backend/locations_helpers.h"
 #include "vm/compiler/backend/range_analysis.h"
 #include "vm/compiler/compiler_state.h"
-#include "vm/compiler/ffi/native_calling_convention.h"
 #include "vm/compiler/jit/compiler.h"
 #include "vm/cpu.h"
 #include "vm/dart_entry.h"
+#include "vm/ffi/native_calling_convention.h"
 #include "vm/instructions.h"
 #include "vm/object_store.h"
 #include "vm/parser.h"
@@ -1720,7 +1720,7 @@ void FfiCallInstr::EmitNativeCode(FlowGraphCompiler* compiler) {
                   "NOTFP should be a reserved register");
     __ blx(temp1);
 
-    if (marshaller_.IsHandleCType(compiler::ffi::kResultIndex)) {
+    if (marshaller_.IsHandleCType(ffi::kResultIndex)) {
       __ Comment("Check Dart_Handle for Error.");
       compiler::Label not_error;
       ASSERT(temp1 != CallingConventions::kReturnReg);
@@ -4709,6 +4709,12 @@ DEFINE_EMIT(Simd32x4BinaryOp,
     case SimdOpInstr::kInt32x4Equal:
       __ vceqqi(compiler::kFourBytes, result, left, right);
       break;
+    case SimdOpInstr::kInt32x4Min:
+      __ vminqi(compiler::kFourBytes, result, left, right);
+      break;
+    case SimdOpInstr::kInt32x4Max:
+      __ vmaxqi(compiler::kFourBytes, result, left, right);
+      break;
     case SimdOpInstr::kInt32x4NotEqual:
       __ vceqqi(compiler::kFourBytes, result, left, right);
       // Invert the result.
@@ -5275,6 +5281,8 @@ DEFINE_EMIT(Int32x4Shift,
   CASE(Int32x4Sub)                                                             \
   CASE(Int32x4Mul)                                                             \
   CASE(Int32x4Equal)                                                           \
+  CASE(Int32x4Min)                                                             \
+  CASE(Int32x4Max)                                                             \
   CASE(Int32x4NotEqual)                                                        \
   CASE(Int32x4AndNot)                                                          \
   CASE(Int32x4GreaterThan)                                                     \

@@ -2315,7 +2315,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Test
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2392,7 +2392,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Test
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -2470,7 +2470,7 @@ CompilationUnit
       body: BlockInstanceDeclarationBody
         leftBracket: {
         members
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: Test
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4860,11 +4860,11 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -4929,11 +4929,11 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5002,11 +5002,11 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (
@@ -5075,11 +5075,11 @@ CompilationUnit
           FieldsDeclaration
             type: NamedType
               name: int
-            fields
+            variables
               Field
                 name: f
             semicolon: ;
-          ConstructorDeclaration2
+          InBodyConstructorDeclaration
             typeName: C
             formalParameters: FormalParameterList
               leftParenthesis: (

@@ -311,6 +311,8 @@ IsolateGroup::IsolateGroup(std::shared_ptr<IsolateGroupSource> source,
 #if !defined(DART_PRECOMPILED_RUNTIME)
       cached_class_table_bases_(nullptr),
       cached_class_table_bases_ta_(nullptr),
+      cached_class_table_interfaces_(nullptr),
+      cached_class_table_interfaces_ta_(nullptr),
 #endif
       class_table_allocator_(),
       embedder_data_(embedder_data),
@@ -389,6 +391,8 @@ IsolateGroup::IsolateGroup(std::shared_ptr<IsolateGroupSource> source,
 #if !defined(DART_PRECOMPILED_RUNTIME)
   cached_class_table_bases_.store(class_table_->bases());
   cached_class_table_bases_ta_.store(class_table_->bases_ta());
+  cached_class_table_interfaces_.store(class_table_->interfaces());
+  cached_class_table_interfaces_ta_.store(class_table_->interfaces_ta());
 #endif
   memset(&native_assets_api_, 0, sizeof(NativeAssetsApi));
 
@@ -1798,21 +1802,21 @@ void Isolate::FlagsCopyFrom(const Dart_IsolateFlags& api_flags) {
 
 #define REUSABLE_HANDLE_INITIALIZERS(object) object##_handle_(nullptr),
 
-class LibraryPrefixMapTraits {
+class LibraryDependencyMapTraits {
  public:
   static bool ReportStats() { return false; }
-  static const char* Name() { return "LibraryPrefixMapTraits"; }
+  static const char* Name() { return "LibraryDependencyMapTraits"; }
 
   static bool IsMatch(const Object& a, const Object& b) {
-    if (!a.IsLibraryPrefix() || !b.IsLibraryPrefix()) {
+    if (!a.IsLibraryDependency() || !b.IsLibraryDependency()) {
       return false;
     }
     return a.ptr() == b.ptr();
   }
 
   static uword Hash(const Object& obj) {
-    auto& prefix = LibraryPrefix::Cast(obj);
-    return String::Hash(prefix.name());
+    auto& dep = LibraryDependency::Cast(obj);
+    return String::Hash(dep.prefix_name());
   }
 };
 
@@ -2803,7 +2807,7 @@ Dart_IsolateGroupCleanupCallback Isolate::cleanup_group_callback_ = nullptr;
 
 Random* IsolateGroup::isolate_group_random_ = nullptr;
 Monitor* Isolate::isolate_creation_monitor_ = nullptr;
-bool Isolate::creation_enabled_ = false;
+RelaxedAtomic<bool> Isolate::creation_enabled_ = false;
 intptr_t Isolate::pending_shutdowns_ = 0;
 
 RwLock* IsolateGroup::isolate_groups_rwlock_ = nullptr;
@@ -2884,21 +2888,21 @@ void Isolate::DeferredMarkLiveTemporaries() {
 void Isolate::init_loaded_prefixes_set_storage() {
   ASSERT(loaded_prefixes_set_storage_ == nullptr);
   loaded_prefixes_set_storage_ =
-      HashTables::New<UnorderedHashSet<LibraryPrefixMapTraits>>(4);
+      HashTables::New<UnorderedHashSet<LibraryDependencyMapTraits>>(4);
 }
 
-bool Isolate::IsPrefixLoaded(const LibraryPrefix& prefix) const {
-  UnorderedHashSet<LibraryPrefixMapTraits> loaded_prefixes_set(
+bool Isolate::IsPrefixLoaded(const LibraryDependency& dep) const {
+  UnorderedHashSet<LibraryDependencyMapTraits> loaded_prefixes_set(
       loaded_prefixes_set_storage_);
-  bool result = loaded_prefixes_set.GetOrNull(prefix) != Object::null();
+  bool result = loaded_prefixes_set.GetOrNull(dep) != Object::null();
   loaded_prefixes_set.Release();
   return result;
 }
 
-void Isolate::SetPrefixIsLoaded(const LibraryPrefix& prefix) {
-  UnorderedHashSet<LibraryPrefixMapTraits> loaded_prefixes_set(
+void Isolate::SetPrefixIsLoaded(const LibraryDependency& dep) {
+  UnorderedHashSet<LibraryDependencyMapTraits> loaded_prefixes_set(
       loaded_prefixes_set_storage_);
-  loaded_prefixes_set.InsertOrGet(prefix);
+  loaded_prefixes_set.InsertOrGet(dep);
   loaded_prefixes_set_storage_ = loaded_prefixes_set.Release().ptr();
 }
 
@@ -3724,11 +3728,6 @@ void Isolate::EnableIsolateCreation() {
   creation_enabled_ = true;
 }
 
-bool Isolate::IsolateCreationEnabled() {
-  MonitorLocker ml(isolate_creation_monitor_);
-  return creation_enabled_;
-}
-
 bool IsolateGroup::IsSystemIsolateGroup(const IsolateGroup* group) {
   return group->source()->flags.is_system_isolate;
 }
@@ -3973,6 +3972,8 @@ void IsolateGroup::CloneClassTableForReload() {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   set_cached_class_table_bases(nullptr);
   set_cached_class_table_bases_ta(nullptr);
+  set_cached_class_table_interfaces(nullptr);
+  set_cached_class_table_interfaces_ta(nullptr);
 #endif
 }
 
@@ -3984,6 +3985,8 @@ void IsolateGroup::RestoreOriginalClassTable() {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   set_cached_class_table_bases(class_table_->bases());
   set_cached_class_table_bases_ta(class_table_->bases_ta());
+  set_cached_class_table_interfaces(class_table_->interfaces());
+  set_cached_class_table_interfaces_ta(class_table_->interfaces_ta());
 #endif
 }
 
@@ -3995,6 +3998,8 @@ void IsolateGroup::DropOriginalClassTable() {
 #if !defined(DART_PRECOMPILED_RUNTIME)
   set_cached_class_table_bases(class_table_->bases());
   set_cached_class_table_bases_ta(class_table_->bases_ta());
+  set_cached_class_table_interfaces(class_table_->interfaces());
+  set_cached_class_table_interfaces_ta(class_table_->interfaces_ta());
 #endif
 }
 #endif

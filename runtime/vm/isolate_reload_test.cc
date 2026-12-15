@@ -4058,10 +4058,10 @@ TEST_CASE(IsolateReload_ChangeInstanceFormat6) {
   EXPECT_ERROR(lib, "type parameters have changed");
 }
 
-// Tests reload succeeds when type parameters are changed for allocated class.
+// Tests reload fails when type parameters are changed even for an unallocated
+// (unfinalized) class.
 // Change: Foo<A,B> {a, b} -> Foo<A> {a}
-// Validate: return value from main is correct.
-// Please note: This test works because no instances are created from Foo.
+// Validate: the right error message is returned.
 TEST_CASE(IsolateReload_ChangeInstanceFormat7) {
   const char* kScript =
       "class Foo<A, B> {\n"
@@ -4077,7 +4077,7 @@ TEST_CASE(IsolateReload_ChangeInstanceFormat7) {
       "  var a;\n"
       "}\n";
   lib = TestCase::ReloadTestScript(kReloadScript);
-  EXPECT_VALID(lib);
+  EXPECT_ERROR(lib, "type parameters have changed");
 }
 
 // Regression for handle sharing bug: Change the shape of two classes and see
@@ -7113,6 +7113,212 @@ TEST_CASE(IsolateReload_SuperclassBaseTables) {
               {kInstanceCid, base_cid, a_cid, d_cid, e_cid});
 }
 
+TEST_CASE(IsolateReload_SuperclassInterfaceTables) {
+  Dart_SourceFile sourcefiles[] = {
+      {
+          "file:///test-app.dart",
+          "import 'test-sub.dart';\n"
+          "main() => useD();\n",
+      },
+      {
+          "file:///test-lib.dart",
+          "class I<T> {}\n"
+          "class A implements I<int> {}\n",
+      },
+      {
+          "file:///test-sub.dart",
+          "import 'test-lib.dart';\n"
+          "class D extends A {}\n"
+          "class E implements A {}\n"
+          "useD() => D().toString();\n",
+      },
+  };
+
+  Dart_Handle lib = TestCase::LoadTestScriptWithDFE(
+      sizeof(sourcefiles) / sizeof(Dart_SourceFile), sourcefiles,
+      /*resolver=*/nullptr, /*finalize=*/true, /*incrementally=*/true);
+  EXPECT_VALID(lib);
+  EXPECT_VALID(Dart_Invoke(lib, NewString("main"), 0, nullptr));
+
+  auto check_interfaces = [&](const char* uri, const char* cls_name,
+                              const std::vector<classid_t>& expected,
+                              const char* expected_last_ta) {
+    TransitionNativeToVM transition(thread);
+    Zone* zone = thread->zone();
+    const Library& l = Library::Handle(
+        zone,
+        Library::LookupLibrary(thread, String::Handle(zone, String::New(uri))));
+    EXPECT(!l.IsNull());
+    const Class& cls = Class::Handle(
+        zone,
+        l.LookupClass(String::Handle(zone, Symbols::New(thread, cls_name))));
+    EXPECT(!cls.IsNull());
+    ClassTable* class_table = thread->isolate_group()->class_table();
+    classid_t* interfaces = class_table->GetInterfaces(cls.id());
+    const Array& interfaces_ta =
+        Array::Handle(zone, class_table->GetInterfacesTA(cls.id()));
+    EXPECT(!interfaces_ta.IsNull());
+    EXPECT(interfaces_ta.IsOld());
+    if (expected.empty()) {
+      EXPECT(interfaces == nullptr);
+      EXPECT(interfaces_ta.ptr() == Object::empty_array().ptr());
+      return;
+    }
+    EXPECT(interfaces != nullptr);
+    if (interfaces == nullptr) {
+      return;
+    }
+    const classid_t expected_size = static_cast<classid_t>(expected.size());
+    EXPECT_EQ(expected_size, interfaces[ClassTable::kInterfacesLengthIndex]);
+    EXPECT_EQ(static_cast<intptr_t>(expected.size()), interfaces_ta.Length());
+    if (interfaces[ClassTable::kInterfacesLengthIndex] != expected_size) {
+      return;
+    }
+    for (size_t i = 0; i < expected.size(); i++) {
+      EXPECT_EQ(expected[i],
+                interfaces[ClassTable::kInterfacesFirstElementIndex + i]);
+    }
+    const Object& elem =
+        Object::Handle(zone, interfaces_ta.At(expected.size() - 1));
+    if (expected_last_ta == nullptr) {
+      EXPECT(elem.IsNull());
+    } else {
+      EXPECT(elem.IsTypeArguments());
+      if (!elem.IsTypeArguments()) {
+        return;
+      }
+      const TypeArguments& ta = TypeArguments::Cast(elem);
+      EXPECT(ta.IsOld());
+      EXPECT(ta.IsCanonical());
+      EXPECT_STREQ(expected_last_ta,
+                   AbstractType::Handle(zone, ta.TypeAt(0)).ToCString());
+    }
+  };
+  auto get_cid = [&](const char* uri, const char* cls_name) -> classid_t {
+    TransitionNativeToVM transition(thread);
+    Zone* zone = thread->zone();
+    const Library& l = Library::Handle(
+        zone,
+        Library::LookupLibrary(thread, String::Handle(zone, String::New(uri))));
+    EXPECT(!l.IsNull());
+    const Class& cls = Class::Handle(
+        zone,
+        l.LookupClass(String::Handle(zone, Symbols::New(thread, cls_name))));
+    EXPECT(!cls.IsNull());
+    return static_cast<classid_t>(cls.id());
+  };
+
+  const classid_t i_cid = get_cid("file:///test-lib.dart", "I");
+  const classid_t a_cid = get_cid("file:///test-lib.dart", "A");
+
+  check_interfaces("file:///test-lib.dart", "A", {i_cid}, "Type: int");
+  check_interfaces("file:///test-sub.dart", "D", {i_cid}, "Type: int");
+  check_interfaces("file:///test-sub.dart", "E", {a_cid, i_cid}, "Type: int");
+
+  // Reload ONLY test-lib.dart, dropping `implements I<int>` from A.
+  Dart_SourceFile updated_drop[] = {
+      {
+          "file:///test-lib.dart",
+          "class I<T> {}\n"
+          "class A {}\n",
+      },
+  };
+  {
+    const uint8_t* kernel_buffer = nullptr;
+    intptr_t kernel_buffer_size = 0;
+    char* error = TestCase::CompileTestScriptWithDFE(
+        "file:///test-app.dart", sizeof(updated_drop) / sizeof(Dart_SourceFile),
+        updated_drop, &kernel_buffer, &kernel_buffer_size,
+        /*incrementally=*/true);
+    EXPECT(error == nullptr);
+    EXPECT_NOTNULL(kernel_buffer);
+    lib = TestCase::ReloadTestKernel(kernel_buffer, kernel_buffer_size);
+    EXPECT_VALID(lib);
+  }
+
+  check_interfaces("file:///test-lib.dart", "A", {}, nullptr);
+  check_interfaces("file:///test-sub.dart", "D", {}, nullptr);
+  check_interfaces("file:///test-sub.dart", "E", {a_cid}, nullptr);
+
+  // Reload test-lib.dart adding `implements I<String>` to A.
+  Dart_SourceFile updated_add[] = {
+      {
+          "file:///test-lib.dart",
+          "class I<T> {}\n"
+          "class A implements I<String> {}\n",
+      },
+  };
+  {
+    const uint8_t* kernel_buffer = nullptr;
+    intptr_t kernel_buffer_size = 0;
+    char* error = TestCase::CompileTestScriptWithDFE(
+        "file:///test-app.dart", sizeof(updated_add) / sizeof(Dart_SourceFile),
+        updated_add, &kernel_buffer, &kernel_buffer_size,
+        /*incrementally=*/true);
+    EXPECT(error == nullptr);
+    EXPECT_NOTNULL(kernel_buffer);
+    lib = TestCase::ReloadTestKernel(kernel_buffer, kernel_buffer_size);
+    EXPECT_VALID(lib);
+  }
+
+  check_interfaces("file:///test-lib.dart", "A", {i_cid}, "Type: String");
+  check_interfaces("file:///test-sub.dart", "D", {i_cid}, "Type: String");
+  check_interfaces("file:///test-sub.dart", "E", {a_cid, i_cid},
+                   "Type: String");
+}
+
+TEST_CASE(
+    IsolateReload_SuperclassInterfaceTables_UnfinalizedRemovedImplementor) {
+  const char* kScript =
+      "class I<T> {}\n"
+      "class B implements I<int> {}\n";
+
+  Dart_Handle lib = TestCase::LoadTestScript(kScript, nullptr);
+  EXPECT_VALID(lib);
+
+  auto verify_rolled_back = [&]() {
+    TransitionNativeToVM transition(thread);
+    Zone* zone = thread->zone();
+    const Library& root_lib = Library::Handle(
+        zone, thread->isolate_group()->object_store()->root_library());
+    const Class& cls_i = Class::Handle(
+        zone,
+        root_lib.LookupClass(String::Handle(zone, Symbols::New(thread, "I"))));
+    const Class& cls_b = Class::Handle(
+        zone,
+        root_lib.LookupClass(String::Handle(zone, Symbols::New(thread, "B"))));
+    ClassTable* class_table = thread->isolate_group()->class_table();
+    const classid_t* interfaces_b = class_table->GetInterfaces(cls_b.id());
+    EXPECT(interfaces_b != nullptr);
+    if (interfaces_b == nullptr) {
+      return;
+    }
+    EXPECT_EQ(1, interfaces_b[ClassTable::kInterfacesLengthIndex]);
+    EXPECT_EQ(cls_i.id(),
+              interfaces_b[ClassTable::kInterfacesFirstElementIndex]);
+    const Array& interfaces_ta =
+        Array::Handle(zone, class_table->GetInterfacesTA(cls_b.id()));
+    EXPECT(!interfaces_ta.IsNull());
+    EXPECT_EQ(1, interfaces_ta.Length());
+    const TypeArguments& ta = TypeArguments::Handle(
+        zone, TypeArguments::RawCast(interfaces_ta.At(0)));
+    EXPECT_EQ(1, ta.Length());
+    EXPECT_STREQ("Type: int",
+                 AbstractType::Handle(zone, ta.TypeAt(0)).ToCString());
+  };
+
+  // Neither I nor B is finalized, only type-finalized. Changing I's
+  // NumTypeParameters (growing or shrinking) while removing B must be rejected
+  // cleanly rather than crashing when rebuilding B's interface tables.
+  lib = TestCase::ReloadTestScript("class I<T, U> {}\n");
+  EXPECT_ERROR(lib, "type parameters have changed");
+  verify_rolled_back();
+
+  lib = TestCase::ReloadTestScript("class I {}\n");
+  EXPECT_ERROR(lib, "type parameters have changed");
+  verify_rolled_back();
+}
+
 TEST_CASE(IsolateReload_SuperclassBaseTables_GenericSuperTypeArgChange) {
   Dart_SourceFile sourcefiles[] = {
       {
@@ -7279,9 +7485,39 @@ TEST_CASE(IsolateReload_SuperclassBaseTables_UnfinalizedSubclassInOtherLib) {
       },
   };
 
+  auto verify_rolled_back = [&]() {
+    TransitionNativeToVM transition(thread);
+    Zone* zone = thread->zone();
+    const Library& lib_l = Library::Handle(
+        zone, Library::LookupLibrary(
+                  thread,
+                  String::Handle(zone, String::New("file:///test-lib.dart"))));
+    const Library& sub_l = Library::Handle(
+        zone, Library::LookupLibrary(
+                  thread,
+                  String::Handle(zone, String::New("file:///test-sub.dart"))));
+    const Class& a_cls = Class::Handle(
+        zone,
+        lib_l.LookupClass(String::Handle(zone, Symbols::New(thread, "A"))));
+    const Class& b_cls = Class::Handle(
+        zone,
+        sub_l.LookupClass(String::Handle(zone, Symbols::New(thread, "B"))));
+    ClassTable* class_table = thread->isolate_group()->class_table();
+    const classid_t* bases_b = class_table->GetBases(b_cls.id());
+    EXPECT(bases_b != nullptr);
+    EXPECT_EQ(3, bases_b[ClassTable::kBasesLengthIndex]);
+    EXPECT_EQ(kInstanceCid, bases_b[ClassTable::kBasesFirstElementIndex]);
+    EXPECT_EQ(a_cls.id(), bases_b[ClassTable::kBasesFirstElementIndex + 1]);
+    EXPECT_EQ(b_cls.id(), bases_b[ClassTable::kBasesFirstElementIndex + 2]);
+    const Array& bases_ta =
+        Array::Handle(zone, class_table->GetBasesTA(b_cls.id()));
+    EXPECT(!bases_ta.IsNull());
+    EXPECT_EQ(3, bases_ta.Length());
+    EXPECT(bases_ta.At(2) == Object::sentinel().ptr());
+  };
+
   // First: reload ONLY test-lib.dart without reloading test-sub.dart.
-  // Unfinalized subclass B is not replaced, so changing A's NumTypeArguments
-  // must be rejected cleanly.
+  // Changing A's NumTypeArguments must be rejected cleanly.
   {
     const uint8_t* kernel_buffer = nullptr;
     intptr_t kernel_buffer_size = 0;
@@ -7293,9 +7529,10 @@ TEST_CASE(IsolateReload_SuperclassBaseTables_UnfinalizedSubclassInOtherLib) {
     lib = TestCase::ReloadTestKernel(kernel_buffer, kernel_buffer_size);
     EXPECT_ERROR(lib, "type parameters have changed");
   }
+  verify_rolled_back();
 
-  // Second: recompiling the full program (including test-sub.dart) replaces B
-  // together with A; reload succeeds and B's super tables are updated.
+  // Second: recompiling the full program (including test-sub.dart) is also
+  // rejected because type-finalized classes cannot change NumTypeArguments.
   Dart_SourceFile updated_all[] = {
       sourcefiles[0],
       updated[0],
@@ -7311,51 +7548,9 @@ TEST_CASE(IsolateReload_SuperclassBaseTables_UnfinalizedSubclassInOtherLib) {
     EXPECT(error == nullptr);
     EXPECT_NOTNULL(kernel_buffer);
     lib = TestCase::ReloadTestKernel(kernel_buffer, kernel_buffer_size);
-    EXPECT_VALID(lib);
+    EXPECT_ERROR(lib, "type parameters have changed");
   }
-
-  {
-    TransitionNativeToVM transition(thread);
-    Zone* zone = thread->zone();
-    const Library& lib_l = Library::Handle(
-        zone, Library::LookupLibrary(
-                  thread,
-                  String::Handle(zone, String::New("file:///test-lib.dart"))));
-    const Library& sub_l = Library::Handle(
-        zone, Library::LookupLibrary(
-                  thread,
-                  String::Handle(zone, String::New("file:///test-sub.dart"))));
-    const Class& base_cls = Class::Handle(
-        zone,
-        lib_l.LookupClass(String::Handle(zone, Symbols::New(thread, "Base"))));
-    const Class& a_cls = Class::Handle(
-        zone,
-        lib_l.LookupClass(String::Handle(zone, Symbols::New(thread, "A"))));
-    const Class& b_cls = Class::Handle(
-        zone,
-        sub_l.LookupClass(String::Handle(zone, Symbols::New(thread, "B"))));
-    ClassTable* class_table = thread->isolate_group()->class_table();
-    const classid_t* bases_b = class_table->GetBases(b_cls.id());
-    EXPECT(bases_b != nullptr);
-    EXPECT_EQ(4, bases_b[ClassTable::kBasesLengthIndex]);
-    EXPECT_EQ(kInstanceCid, bases_b[ClassTable::kBasesFirstElementIndex]);
-    EXPECT_EQ(base_cls.id(), bases_b[ClassTable::kBasesFirstElementIndex + 1]);
-    EXPECT_EQ(a_cls.id(), bases_b[ClassTable::kBasesFirstElementIndex + 2]);
-    EXPECT_EQ(b_cls.id(), bases_b[ClassTable::kBasesFirstElementIndex + 3]);
-
-    const Array& bases_ta =
-        Array::Handle(zone, class_table->GetBasesTA(b_cls.id()));
-    EXPECT(!bases_ta.IsNull());
-    EXPECT_EQ(4, bases_ta.Length());
-    const TypeArguments& base_ta =
-        TypeArguments::Handle(zone, TypeArguments::RawCast(bases_ta.At(1)));
-    EXPECT_EQ(2, base_ta.Length());
-    EXPECT_STREQ("Type: int",
-                 AbstractType::Handle(zone, base_ta.TypeAt(0)).ToCString());
-    EXPECT_STREQ("Type: String",
-                 AbstractType::Handle(zone, base_ta.TypeAt(1)).ToCString());
-    EXPECT(bases_ta.At(3) == Object::sentinel().ptr());
-  }
+  verify_rolled_back();
 }
 
 TEST_CASE(IsolateReload_SuperclassBaseTables_UnfinalizedTypeParamGrow) {
@@ -7370,39 +7565,69 @@ TEST_CASE(IsolateReload_SuperclassBaseTables_UnfinalizedTypeParamGrow) {
   // Populate Bar.declaration_type_ without finalizing Bar.
   EXPECT_STREQ("Bar", SimpleInvokeStr(lib, "main"));
 
-  // Unfinalized classes with no subclasses can change type parameters (both
-  // generic -> generic and non-generic -> generic); make sure stale
-  // declaration_type_ is not kept on the replacement class.
-  const char* kReloadScript =
+  auto verify_rolled_back = [&]() {
+    EXPECT_STREQ("Bar", SimpleInvokeStr(lib, "main"));
+    TransitionNativeToVM transition(thread);
+    Zone* zone = thread->zone();
+    const Library& root_lib = Library::Handle(
+        zone, thread->isolate_group()->object_store()->root_library());
+    const Class& foo_cls =
+        Class::Handle(zone, root_lib.LookupClass(String::Handle(
+                                zone, Symbols::New(thread, "Foo"))));
+    EXPECT(!foo_cls.IsNull());
+    const Array& foo_bases_ta = Array::Handle(
+        zone, thread->isolate_group()->class_table()->GetBasesTA(foo_cls.id()));
+    EXPECT(!foo_bases_ta.IsNull());
+    EXPECT_EQ(3, foo_bases_ta.Length());
+    const TypeArguments& base_ta =
+        TypeArguments::Handle(zone, TypeArguments::RawCast(foo_bases_ta.At(1)));
+    EXPECT_EQ(1, base_ta.Length());
+    EXPECT_STREQ("Type: int",
+                 AbstractType::Handle(zone, base_ta.TypeAt(0)).ToCString());
+    EXPECT(foo_bases_ta.At(2) == Object::sentinel().ptr());
+
+    const Class& bar_cls =
+        Class::Handle(zone, root_lib.LookupClass(String::Handle(
+                                zone, Symbols::New(thread, "Bar"))));
+    EXPECT(!bar_cls.IsNull());
+    const Array& bar_bases_ta = Array::Handle(
+        zone, thread->isolate_group()->class_table()->GetBasesTA(bar_cls.id()));
+    EXPECT(!bar_bases_ta.IsNull());
+    EXPECT_EQ(2, bar_bases_ta.Length());
+    EXPECT(bar_bases_ta.At(1) == Object::sentinel().ptr());
+  };
+
+  // Changing type parameters on type-finalized (even unfinalized) classes must
+  // be rejected cleanly (generic -> generic, non-generic -> generic, and
+  // generic -> non-generic with a type reference) without corrupting
+  // rolled-back super tables or declaration_type_.
+  const char* kReloadGrowFoo =
       "class Base<T> {}\n"
       "class Foo<A, B> extends Base<int> {}\n"
+      "class Bar {}\n"
+      "main() => '$Bar';\n";
+  Dart_Handle reload_result = TestCase::ReloadTestScript(kReloadGrowFoo);
+  EXPECT_ERROR(reload_result, "type parameters have changed");
+  verify_rolled_back();
+
+  const char* kReloadGrowBar =
+      "class Base<T> {}\n"
+      "class Foo<A> extends Base<int> {}\n"
       "class Bar<A> extends Base<String> {}\n"
       "main() => '$Bar';\n";
-  lib = TestCase::ReloadTestScript(kReloadScript);
-  EXPECT_VALID(lib);
+  reload_result = TestCase::ReloadTestScript(kReloadGrowBar);
+  EXPECT_ERROR(reload_result, "type parameters have changed");
+  verify_rolled_back();
 
-  TransitionNativeToVM transition(thread);
-  Zone* zone = thread->zone();
-  const Library& root_lib = Library::Handle(
-      zone, thread->isolate_group()->object_store()->root_library());
-  auto check_cls = [&](const char* name, const char* expected_base_arg) {
-    const Class& cls = Class::Handle(
-        zone,
-        root_lib.LookupClass(String::Handle(zone, Symbols::New(thread, name))));
-    EXPECT(!cls.IsNull());
-    const Array& bases_ta = Array::Handle(
-        zone, thread->isolate_group()->class_table()->GetBasesTA(cls.id()));
-    EXPECT(!bases_ta.IsNull());
-    EXPECT_EQ(3, bases_ta.Length());
-    const TypeArguments& base_ta =
-        TypeArguments::Handle(zone, TypeArguments::RawCast(bases_ta.At(1)));
-    EXPECT_EQ(1, base_ta.Length());
-    EXPECT_STREQ(expected_base_arg,
-                 AbstractType::Handle(zone, base_ta.TypeAt(0)).ToCString());
-    EXPECT(bases_ta.At(2) == Object::sentinel().ptr());
-  };
-  check_cls("Foo", "Type: int");
-  check_cls("Bar", "Type: String");
+  const char* kReloadDropFooTypeParam =
+      "class Base<T> {}\n"
+      "class Foo extends Base<int> {}\n"
+      "class Sub extends Foo {}\n"
+      "class Bar {}\n"
+      "main() => '$Bar';\n";
+  reload_result = TestCase::ReloadTestScript(kReloadDropFooTypeParam);
+  EXPECT_ERROR(reload_result, "type parameters have changed");
+  verify_rolled_back();
 }
 
 #endif  // !defined(PRODUCT) && !defined(DART_PRECOMPILED_RUNTIME)

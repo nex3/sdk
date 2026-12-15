@@ -43,9 +43,12 @@
 
 #if !defined(DART_PRECOMPILED_RUNTIME)
 #include "vm/compiler/backend/locations.h"
-#include "vm/compiler/ffi/marshaller.h"
 #include "vm/deopt_instructions.h"
 #endif  // !defined(DART_PRECOMPILED_RUNTIME)
+
+#if !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
+#include "vm/ffi/marshaller.h"
+#endif  // !defined(DART_PRECOMPILED_RUNTIME) || defined(DART_DYNAMIC_MODULES)
 
 namespace dart {
 
@@ -1269,8 +1272,6 @@ DEFINE_RUNTIME_ENTRY(ResolveExternalCall, 2) {
 
 #if defined(DART_DYNAMIC_MODULES)
 
-#if !defined(DART_PRECOMPILED_RUNTIME)
-
 struct FfiCallArguments {
   uword stack_area;
   uword stack_area_end;
@@ -1333,29 +1334,29 @@ void FfiCallTrampoline(FfiCallArguments* args) {
 #endif
 
 static int64_t TruncateFfiInt(int64_t value,
-                              compiler::ffi::PrimitiveType type,
+                              ffi::PrimitiveType type,
                               bool is_return) {
 #if defined(HOST_ARCH_RISCV64)
   // 64-bit RISC-V represents C uint32 as sign-extended to 64 bits.
-  if (!is_return && (type == compiler::ffi::kUint32)) {
+  if (!is_return && (type == ffi::kUint32)) {
     return static_cast<int32_t>(static_cast<uint32_t>(value));
   }
 #endif
   switch (type) {
-    case compiler::ffi::kInt8:
+    case ffi::kInt8:
       return static_cast<int8_t>(value);
-    case compiler::ffi::kUint8:
+    case ffi::kUint8:
       return static_cast<uint8_t>(value);
-    case compiler::ffi::kInt16:
+    case ffi::kInt16:
       return static_cast<int16_t>(value);
-    case compiler::ffi::kUint16:
+    case ffi::kUint16:
       return static_cast<uint16_t>(value);
-    case compiler::ffi::kInt32:
+    case ffi::kInt32:
       return static_cast<int32_t>(value);
-    case compiler::ffi::kUint32:
+    case ffi::kUint32:
       return static_cast<uint32_t>(value);
-    case compiler::ffi::kInt64:
-    case compiler::ffi::kUint64:
+    case ffi::kInt64:
+    case ffi::kUint64:
       return value;
     default:
       UNREACHABLE();
@@ -1376,7 +1377,7 @@ static void* GetDataAddress(const Instance& inst, intptr_t offset_in_bytes) {
 
 static ObjectPtr FfiConvertPrimitiveToDart(
     Thread* thread,
-    const compiler::ffi::BaseMarshaller& marshaller,
+    const ffi::BaseMarshaller& marshaller,
     intptr_t arg_index,
     uword value) {
   const auto& loc = marshaller.Location(arg_index);
@@ -1396,14 +1397,13 @@ static ObjectPtr FfiConvertPrimitiveToDart(
   } else if (marshaller.IsVoid(arg_index)) {
     return Object::null();
   } else {
-    auto const rep = marshaller.RepInDart(arg_index);
-    if (RepresentationUtils::IsUnboxedInteger(rep)) {
-      value = TruncateFfiInt(
-          value, loc.payload_type().AsPrimitive().representation(), is_return);
+    const auto& payload_type = loc.payload_type().AsPrimitive();
+    if (payload_type.IsInt()) {
+      value = TruncateFfiInt(value, payload_type.representation(), is_return);
       return Integer::New(value);
-    } else if (rep == kUnboxedDouble) {
+    } else if (payload_type.representation() == ffi::kDouble) {
       return Double::New(bit_cast<double, uword>(value));
-    } else if (rep == kUnboxedFloat) {
+    } else if (payload_type.representation() == ffi::kFloat) {
       float f = bit_cast<float, uint32_t>(static_cast<uint32_t>(value));
       return Double::New(static_cast<double>(f));
     } else {
@@ -1412,18 +1412,17 @@ static ObjectPtr FfiConvertPrimitiveToDart(
   }
 }
 
-static uword FfiConvertPrimitiveToNative(
-    Thread* thread,
-    const compiler::ffi::BaseMarshaller& marshaller,
-    intptr_t arg_index,
-    const Object& obj) {
+static uword FfiConvertPrimitiveToNative(Thread* thread,
+                                         const ffi::BaseMarshaller& marshaller,
+                                         intptr_t arg_index,
+                                         const Object& obj) {
   Zone* const zone = thread->zone();
   // Error values should only be possible for returns in callbacks.
-  ASSERT(!obj.IsError() || arg_index == compiler::ffi::kResultIndex);
+  ASSERT(!obj.IsError() || arg_index == ffi::kResultIndex);
   // First, handle the cases that allow Error values the same as in
   // FlowGraphBuilder::BuildGraphOfSyncFfiCallback.
   if (marshaller.IsVoid(arg_index)) {
-    ASSERT_EQUAL(arg_index, compiler::ffi::kResultIndex);
+    ASSERT_EQUAL(arg_index, ffi::kResultIndex);
     // Ignore the return value or exception and return 0.
     if (obj.IsError()) {
       PRINT_IF_TRACING_INTERPRETER(
@@ -1475,16 +1474,15 @@ static uword FfiConvertPrimitiveToNative(
   } else if (marshaller.IsBool(arg_index)) {
     return static_cast<uword>(Bool::Cast(obj).value());
   } else {
-    const auto rep = marshaller.RepInDart(arg_index);
-    if (RepresentationUtils::IsUnboxedInteger(rep)) {
-      const auto& loc = marshaller.Location(arg_index);
+    const auto& loc = marshaller.Location(arg_index);
+    const auto& payload_type = loc.payload_type().AsPrimitive();
+    if (payload_type.IsInt()) {
       const bool is_return = marshaller.ArgumentIndexIsReturn(arg_index);
       return TruncateFfiInt(Integer::Cast(obj).Value(),
-                            loc.payload_type().AsPrimitive().representation(),
-                            is_return);
-    } else if (rep == kUnboxedDouble) {
+                            payload_type.representation(), is_return);
+    } else if (payload_type.representation() == ffi::kDouble) {
       return bit_cast<uint64_t, double>(Double::Cast(obj).value());
-    } else if (rep == kUnboxedFloat) {
+    } else if (payload_type.representation() == ffi::kFloat) {
       return bit_cast<uint32_t, float>(
           static_cast<float>(Double::Cast(obj).value()));
     } else {
@@ -1493,11 +1491,10 @@ static uword FfiConvertPrimitiveToNative(
   }
 }
 
-static void SetLocationInFfiCallArguments(
-    Thread* thread,
-    FfiCallArguments* args,
-    const compiler::ffi::NativeLocation& loc,
-    uword value) {
+static void SetLocationInFfiCallArguments(Thread* thread,
+                                          FfiCallArguments* args,
+                                          const ffi::NativeLocation& loc,
+                                          uword value) {
   if (loc.IsRegisters()) {
     ASSERT_EQUAL(loc.AsRegisters().num_regs(), 1);
     const auto dst_reg = loc.AsRegisters().reg_at(0);
@@ -1520,7 +1517,7 @@ static void SetLocationInFfiCallArguments(
 static void PassFfiCallCompoundArgumentPortion(
     Thread* thread,
     FfiCallArguments* args,
-    const compiler::ffi::NativeLocation& loc,
+    const ffi::NativeLocation& loc,
     const Instance& compound_contents,
     intptr_t offset_in_bytes) {
   auto const size = loc.payload_type().SizeInBytes();
@@ -1556,12 +1553,11 @@ static void PassFfiCallCompoundArgumentPortion(
   }
 }
 
-static void PassFfiCallArguments(
-    Thread* thread,
-    const compiler::ffi::CallMarshaller& marshaller,
-    ObjectPtr* argv,
-    FfiCallArguments* args,
-    bool is_leaf) {
+static void PassFfiCallArguments(Thread* thread,
+                                 const ffi::CallMarshaller& marshaller,
+                                 ObjectPtr* argv,
+                                 FfiCallArguments* args,
+                                 bool is_leaf) {
   Zone* zone = thread->zone();
   // Fields needed for working with compound values.
   auto* const object_store = thread->isolate_group()->object_store();
@@ -1622,7 +1618,7 @@ static void PassFfiCallArguments(
 #endif  // defined(TARGET_ARCH_X64)
 
   if (marshaller.ReturnsCompound()) {
-    const intptr_t arg_index = compiler::ffi::kResultIndex;
+    const intptr_t arg_index = ffi::kResultIndex;
     const auto& loc = marshaller.Location(arg_index);
     if (loc.IsPointerToMemory()) {
       // Pass a pointer to the space allocated in stack_area to native code.
@@ -1641,7 +1637,7 @@ static void PassFfiCallArguments(
 static uword RetrieveLocationFromFfiCallArguments(
     Thread* thread,
     const FfiCallArguments& args,
-    const compiler::ffi::NativeLocation& loc) {
+    const ffi::NativeLocation& loc) {
   if (loc.IsRegisters()) {
     ASSERT_EQUAL(loc.AsRegisters().num_regs(), 1);
     const auto src_reg = loc.AsRegisters().reg_at(0);
@@ -1656,12 +1652,11 @@ static uword RetrieveLocationFromFfiCallArguments(
   }
 }
 
-static ObjectPtr ReceiveFfiCallResult(
-    Thread* thread,
-    const compiler::ffi::CallMarshaller& marshaller,
-    const FfiCallArguments& args) {
+static ObjectPtr ReceiveFfiCallResult(Thread* thread,
+                                      const ffi::CallMarshaller& marshaller,
+                                      const FfiCallArguments& args) {
   auto* const zone = thread->zone();
-  const intptr_t arg_index = compiler::ffi::kResultIndex;
+  const intptr_t arg_index = ffi::kResultIndex;
   const auto& loc = marshaller.Location(arg_index);
   PRINT_IF_TRACING_INTERPRETER("%s", args.ToCString(zone));
   PRINT_IF_TRACING_INTERPRETER("Return value <- %s\n", loc.ToCString());
@@ -1769,7 +1764,6 @@ static uword ResolveFfiNativeTarget(Thread* thread, const Instance& native) {
                                native_type.ToCString(), address);
   return address;
 }
-#endif  // !defined(DART_PRECOMPILED_RUNTIME)
 #endif  // defined(DART_DYNAMIC_MODULES)
 
 // Resolve a native function from the interpreter.
@@ -1780,7 +1774,7 @@ static uword ResolveFfiNativeTarget(Thread* thread, const Instance& native) {
 // This method does not return anything, but instead caches the resolved
 // entry point in the object pool entry.
 DEFINE_RUNTIME_ENTRY(ResolveNativeFunction, 3) {
-#if defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#if defined(DART_DYNAMIC_MODULES)
   const auto& instance = Instance::CheckedHandle(zone, arguments.ArgAt(0));
   const auto& function = Function::CheckedZoneHandle(zone, arguments.ArgAt(1));
   const intptr_t pool_index =
@@ -1796,14 +1790,14 @@ DEFINE_RUNTIME_ENTRY(ResolveNativeFunction, 3) {
   pool.SetRawValueAt(pool_index, target);
 #else
   UNREACHABLE();
-#endif  // defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // defined(DART_DYNAMIC_MODULES)
 }
 
 // Perform FFI call from the interpreter.
 // Arg0: function.
 // Arg1: constant pool index to store resolved target.
 DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
-#if defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#if defined(DART_DYNAMIC_MODULES)
   const auto& function = Function::CheckedZoneHandle(zone, arguments.ArgAt(0));
   const intptr_t pool_index =
       Smi::CheckedHandle(zone, arguments.ArgAt(1)).Value();
@@ -1851,7 +1845,7 @@ DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
   const bool is_leaf = function.FfiIsLeaf();
 
   const char* error = nullptr;
-  const auto marshaller_ptr = compiler::ffi::CallMarshaller::FromFunction(
+  const auto marshaller_ptr = ffi::CallMarshaller::FromFunction(
       zone, function, first_argument_parameter_offset, c_signature, &error);
   // AbiSpecificTypes can have an incomplete mapping.
   if (error != nullptr) {
@@ -1904,7 +1898,7 @@ DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
   arguments.SetReturn(result);
 #else
   UNREACHABLE();
-#endif  // defined(DART_DYNAMIC_MODULES) && !defined(DART_PRECOMPILED_RUNTIME)
+#endif  // defined(DART_DYNAMIC_MODULES)
 }
 
 #if defined(HOST_ARCH_ARM64) && defined(DART_DYNAMIC_MODULES)
@@ -1912,7 +1906,7 @@ DEFINE_RUNTIME_ENTRY(FfiCall, 2) {
 static void CopyLocationFromCallbackContextStack(
     void* dst,
     const CallbackContext& ctxt,
-    const compiler::ffi::NativeStackLocation& loc) {
+    const ffi::NativeStackLocation& loc) {
   auto* const sp = reinterpret_cast<const uint8_t*>(ctxt.sp);
   const intptr_t offset = loc.offset_in_bytes();
   const intptr_t size = loc.payload_type().SizeInBytes();
@@ -1923,8 +1917,8 @@ static uword RetrieveLocationFromCallbackContext(
     Thread* thread,
     const CallbackContext& ctxt,
     intptr_t arg_index,
-    const compiler::ffi::NativeLocation& loc) {
-  const bool is_return = arg_index == compiler::ffi::kResultIndex;
+    const ffi::NativeLocation& loc) {
+  const bool is_return = arg_index == ffi::kResultIndex;
   if (loc.IsRegisters()) {
     ASSERT_EQUAL(loc.AsRegisters().num_regs(), 1);
     const auto dst_reg = loc.AsRegisters().reg_at(0);
@@ -1963,7 +1957,7 @@ static uword RetrieveLocationFromCallbackContext(
 static ObjectPtr ReceiveFfiCallbackArgument(
     Thread* thread,
     const CallbackContext& ctxt,
-    const compiler::ffi::CallbackMarshaller& marshaller,
+    const ffi::CallbackMarshaller& marshaller,
     intptr_t arg_index) {
   ASSERT(!marshaller.IsVoid(arg_index));
   auto* const zone = thread->zone();
@@ -2038,11 +2032,10 @@ static ObjectPtr ReceiveFfiCallbackArgument(
   }
 }
 
-static void SetLocationInCallbackContext(
-    Thread* thread,
-    CallbackContext* ctxt,
-    const compiler::ffi::NativeLocation& loc,
-    uword value) {
+static void SetLocationInCallbackContext(Thread* thread,
+                                         CallbackContext* ctxt,
+                                         const ffi::NativeLocation& loc,
+                                         uword value) {
   if (loc.IsRegisters()) {
     ASSERT_EQUAL(loc.AsRegisters().num_regs(), 1);
     const auto dst_reg = loc.AsRegisters().reg_at(0);
@@ -2061,7 +2054,7 @@ static void SetLocationInCallbackContext(
 static void PassFfiCallbackCompoundReturnPortion(
     Thread* thread,
     CallbackContext* ctxt,
-    const compiler::ffi::NativeLocation& loc,
+    const ffi::NativeLocation& loc,
     const Instance& compound_contents,
     intptr_t offset_in_bytes) {
   auto const size = loc.payload_type().SizeInBytes();
@@ -2089,12 +2082,11 @@ static void PassFfiCallbackCompoundReturnPortion(
   }
 }
 
-static void PassFfiCallbackResult(
-    Thread* thread,
-    CallbackContext* ctxt,
-    const compiler::ffi::CallbackMarshaller& marshaller,
-    const Object& result) {
-  const intptr_t arg_index = compiler::ffi::kResultIndex;
+static void PassFfiCallbackResult(Thread* thread,
+                                  CallbackContext* ctxt,
+                                  const ffi::CallbackMarshaller& marshaller,
+                                  const Object& result) {
+  const intptr_t arg_index = ffi::kResultIndex;
   auto* const zone = thread->zone();
   const auto& loc = marshaller.Location(arg_index);
   PRINT_IF_TRACING_INTERPRETER("Return value -> %s\n", loc.ToCString());
@@ -2185,7 +2177,7 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
 
   const char* error = nullptr;
   auto* const marshaller_ptr =
-      compiler::ffi::CallbackMarshaller::FromFunction(zone, function, &error);
+      ffi::CallbackMarshaller::FromFunction(zone, function, &error);
   // AbiSpecificTypes can have an incomplete mapping.
   if (error != nullptr) {
     const auto& language_error = LanguageError::Handle(
@@ -2260,12 +2252,12 @@ extern "C" void DLRT_DoInterpretedFfiCallback(
         result = function.FfiCallbackExceptionalReturn();
         PRINT_IF_TRACING_INTERPRETER("returning %s instead\n",
                                      result.ToCString());
-      } else if (marshaller.IsHandleCType(compiler::ffi::kResultIndex)) {
+      } else if (marshaller.IsHandleCType(ffi::kResultIndex)) {
         PRINT_IF_TRACING_INTERPRETER("returning exception as handle\n");
       } else {
-        ASSERT(marshaller.IsVoid(compiler::ffi::kResultIndex) ||
-               marshaller.IsPointerPointer(compiler::ffi::kResultIndex) ||
-               marshaller.IsCompoundCType(compiler::ffi::kResultIndex));
+        ASSERT(marshaller.IsVoid(ffi::kResultIndex) ||
+               marshaller.IsPointerPointer(ffi::kResultIndex) ||
+               marshaller.IsCompoundCType(ffi::kResultIndex));
         // PassFfiCallbackResult prints an appropriate trace statement.
       }
     } else {
@@ -6438,21 +6430,12 @@ DEFINE_LEAF_RUNTIME_ENTRY(PropagateError,
                           DLRT_PropagateError);
 
 DEFINE_RUNTIME_ENTRY(InitializeSharedField, 1) {
-  // Running the initializer means running arbitrary Dart code that might yield
-  // to a reload safepoint or have its active mutator slot stolen. Make sure we
-  // likewise yield while waiting for the lock to avoid the holder of the lock
-  // being blocked on locker-waiters for reload or a mutator slot.
-  ReloadableStealableWriteRwLocker locker(
-      thread, thread->isolate_group()->shared_field_initializer_rwlock());
   const Field& field = Field::CheckedHandle(zone, arguments.ArgAt(0));
-  Object& result = Object::Handle(zone, field.StaticValue());
-  if (result.ptr() == Object::sentinel().ptr()) {
-    // Haven't lost a race to set the initial value.
-    result = field.InitializeStatic();
-    ThrowIfError(result);
-    result = field.StaticValue();
-    ASSERT(result.ptr() != Object::sentinel().ptr());
-  }
+  ASSERT(field.is_shared());
+  Object& result = Object::Handle(zone, field.InitializeStatic());
+  ThrowIfError(result);
+  result = field.StaticValue();
+  ASSERT(result.ptr() != Object::sentinel().ptr());
   arguments.SetReturn(result);
 }
 
